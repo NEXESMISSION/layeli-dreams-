@@ -1,0 +1,352 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Download, MapPin, Phone, StickyNote, Truck, User as UserIcon, ExternalLink } from "lucide-react";
+import { requireUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { getSettings } from "@/lib/settings";
+import { publicTrackingUrl } from "@/lib/courier";
+import { ORDER_STATUSES, STATUS_LABELS, GOVERNORATES, type OrderStatus } from "@/lib/constants";
+import { formatDate, formatPrice, millimesToDt, prettyPhone, telLink, whatsappLink, cn } from "@/lib/format";
+import { parsePersonalization, personalizationLines } from "@/lib/orders";
+import { PageHeader, StatusBadge } from "@/components/admin/ui";
+import { FieldError, StatefulForm, SubmitButton } from "@/components/admin/forms";
+import { WhatsAppIcon } from "@/components/icons";
+import {
+  addOrderNote,
+  assignOrder,
+  deleteOrder,
+  saveTracking,
+  sendOrderToCourier,
+  syncCourierStatus,
+  updateOrderDetails,
+  updateOrderStatus,
+} from "@/app/admin/actions";
+
+export const metadata = { title: "Commande" };
+
+const FLOW: OrderStatus[] = ["new", "confirmed", "in_production", "ready", "shipped", "delivered"];
+const NEXT_LABEL: Partial<Record<OrderStatus, string>> = {
+  new: "Confirmer la commande",
+  confirmed: "Lancer la création",
+  in_production: "Marquer comme prête",
+  ready: "Marquer comme expédiée",
+  shipped: "Marquer comme livrée",
+};
+
+export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
+  const user = await requireUser();
+  const { id } = await params;
+  const [order, team, settings] = await Promise.all([
+    db.order.findUnique({
+      where: { id },
+      include: {
+        items: { include: { photos: true, story: { select: { coverUrl: true, slug: true, custom: true } } } },
+        events: { orderBy: { createdAt: "desc" }, include: { user: { select: { name: true } } } },
+      },
+    }),
+    db.user.findMany({ where: { active: true }, select: { id: true, name: true }, orderBy: { name: "asc" } }),
+    getSettings(),
+  ]);
+  if (!order) notFound();
+
+  const status = order.status as OrderStatus;
+  const idx = FLOW.indexOf(status);
+  const next = idx >= 0 && idx < FLOW.length - 1 ? FLOW[idx + 1] : null;
+  const firstName = order.customerName.split(" ")[0];
+  const arabic = order.lang === "ar";
+  const waConfirm = arabic
+    ? `مرحبًا ${firstName} 👋 معكم ${settings.shopName}. استلمنا طلبكم ${order.code} (${formatPrice(order.total, "ar")}، الدفع عند الاستلام). هل يمكنكم تأكيد العنوان: ${order.address}، ${order.city}، ${order.governorate}؟`
+    : `Bonjour ${firstName} 👋 C'est ${settings.shopName}. Nous avons bien reçu votre commande ${order.code} (${formatPrice(order.total)}, paiement à la livraison). Pouvez-vous nous confirmer l'adresse : ${order.address}, ${order.city}, ${order.governorate} ?`;
+  const trackingLink = publicTrackingUrl(settings.courierTrackingUrl, order.trackingNumber);
+  const booksCount = order.items.reduce((n, i) => n + i.quantity, 0);
+
+  return (
+    <>
+      <PageHeader
+        back={{ href: "/admin/commandes", label: "Commandes" }}
+        title={
+          <span className="flex flex-wrap items-center gap-3">
+            {order.code} <StatusBadge status={order.status} className="text-sm" />
+            <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-extrabold ring-1 ring-inset", arabic ? "bg-amber-50 text-amber-800 ring-amber-200" : "bg-sky-50 text-sky-800 ring-sky-200")}>
+              {arabic ? "Client en arabe — appeler en arabe" : "Client en français"}
+            </span>
+          </span>
+        }
+        subtitle={`Passée le ${formatDate(order.createdAt)} · ${booksCount} livre${booksCount > 1 ? "s" : ""} · ${formatPrice(order.total)}`}
+      />
+
+      {/* Actions rapides */}
+      <div className="mb-4 grid grid-cols-2 gap-2 sm:flex">
+        <a href={telLink(order.phone)} className="a-btn-primary min-h-12">
+          <Phone className="size-4" /> Appeler
+        </a>
+        <a href={whatsappLink(order.phone, waConfirm)} target="_blank" rel="noopener noreferrer" className="a-btn min-h-12 bg-[#25D366] text-white hover:brightness-95">
+          <WhatsAppIcon className="size-4" /> WhatsApp
+        </a>
+      </div>
+
+      <div className="grid gap-4 lg:grid-cols-[1fr_360px] lg:items-start">
+        <div className="space-y-4">
+          {/* Statut */}
+          <section className="a-card p-5">
+            <h2 className="font-sans text-[15px] font-extrabold">Avancement</h2>
+            <ol className="mt-4 flex items-center gap-1" aria-label="Étapes">
+              {FLOW.map((s, i) => (
+                <li key={s} className="flex flex-1 flex-col items-center gap-1.5">
+                  <span className={cn("h-1.5 w-full rounded-full", status !== "cancelled" && i <= idx ? "bg-emerald-500" : "bg-ink/10")} />
+                  <span className={cn("hidden text-center text-[11px] font-bold sm:block", i === idx ? "text-ink" : "text-muted")}>{STATUS_LABELS[s]}</span>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {next && status !== "cancelled" && (
+                <form action={updateOrderStatus} className="flex-1 sm:flex-none">
+                  <input type="hidden" name="orderId" value={order.id} />
+                  <input type="hidden" name="status" value={next} />
+                  <SubmitButton className="a-btn-primary min-h-11 w-full">{NEXT_LABEL[status]} →</SubmitButton>
+                </form>
+              )}
+              <form action={updateOrderStatus} className="flex flex-1 gap-2 sm:flex-none">
+                <input type="hidden" name="orderId" value={order.id} />
+                <label htmlFor="status-select" className="sr-only">Changer le statut</label>
+                <select id="status-select" name="status" defaultValue={order.status} className="a-field min-h-11 flex-1 py-2 sm:w-48">
+                  {ORDER_STATUSES.map((s) => (
+                    <option key={s} value={s}>{STATUS_LABELS[s]}</option>
+                  ))}
+                </select>
+                <SubmitButton className="a-btn-ghost min-h-11">OK</SubmitButton>
+              </form>
+            </div>
+          </section>
+
+          {/* Articles */}
+          <section className="a-card divide-y divide-ink/[0.06]">
+            <h2 className="px-5 pt-5 pb-3 font-sans text-[15px] font-extrabold">Histoires commandées</h2>
+            {order.items.map((item) => {
+              const p = parsePersonalization(item.personalization);
+              const lines = personalizationLines(p, item.audience);
+              const isCustom = item.story?.custom || Boolean(p.idea);
+              return (
+                <div key={item.id} className="p-5">
+                  <div className="flex gap-4">
+                    {item.story?.coverUrl && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={item.story.coverUrl} alt="" className="h-20 w-[60px] shrink-0 rounded-lg object-cover" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <p className="font-extrabold">
+                          {item.storyTitle}
+                          {isCustom && (
+                            <span className="ms-2 rounded-full bg-night-800 px-2 py-0.5 align-middle text-[11px] font-extrabold text-white">
+                              ✨ Sur mesure · {item.audience === "couples" ? "couple" : "enfant"}
+                            </span>
+                          )}
+                        </p>
+                        <p className="shrink-0 text-sm font-extrabold tabular-nums">
+                          {item.quantity} × {formatPrice(item.unitPrice)}
+                        </p>
+                      </div>
+                      {p.idea && (
+                        <div className="mt-2 rounded-xl bg-gold/15 px-3 py-2.5 text-sm" dir="auto">
+                          <p className="mb-0.5 text-xs font-extrabold tracking-wide text-amber-800 uppercase">Idée du client</p>
+                          <p className="whitespace-pre-line">{p.idea}</p>
+                        </div>
+                      )}
+                      <dl className="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
+                        {lines.map((l) => (
+                          <div key={l.label} className={l.label === "Dédicace" ? "sm:col-span-2" : ""}>
+                            <dt className="inline text-muted">{l.label} : </dt>
+                            <dd className="inline font-semibold">{l.label === "Dédicace" ? `« ${l.value} »` : l.value}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                    </div>
+                  </div>
+                  <div className="mt-4">
+                    <p className="mb-2 text-xs font-extrabold tracking-wide text-muted uppercase">Photos du client ({item.photos.length})</p>
+                    <div className="flex flex-wrap gap-2">
+                      {item.photos.map((p, i) => (
+                        <div key={p.id} className="group relative">
+                          <a href={`/api/admin/photos/${p.id}`} target="_blank" rel="noopener noreferrer">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={`/api/admin/photos/${p.id}`} alt={`Photo ${i + 1}`} loading="lazy" className="size-28 rounded-xl bg-ink/5 object-cover ring-1 ring-ink/10" />
+                          </a>
+                          <a
+                            href={`/api/admin/photos/${p.id}?download=1`}
+                            className="absolute right-1.5 bottom-1.5 flex size-8 items-center justify-center rounded-lg bg-white/95 text-ink shadow"
+                            aria-label={`Télécharger la photo ${i + 1}`}
+                            title="Télécharger"
+                          >
+                            <Download className="size-4" />
+                          </a>
+                        </div>
+                      ))}
+                      {item.photos.length === 0 && <p className="text-sm text-muted">Aucune photo.</p>}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+            <dl className="space-y-1 px-5 py-4 text-sm">
+              <div className="flex justify-between text-muted"><dt>Sous-total</dt><dd className="tabular-nums">{formatPrice(order.subtotal)}</dd></div>
+              <div className="flex justify-between text-muted"><dt>Livraison</dt><dd className="tabular-nums">{order.deliveryFee ? formatPrice(order.deliveryFee) : "Gratuite"}</dd></div>
+              <div className="flex justify-between text-base font-extrabold"><dt>À encaisser</dt><dd className="tabular-nums">{formatPrice(order.total)}</dd></div>
+            </dl>
+          </section>
+
+          {/* Historique & notes */}
+          <section className="a-card p-5">
+            <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold"><StickyNote className="size-4 text-night-400" /> Notes & historique</h2>
+            <form action={addOrderNote} className="mt-3 flex gap-2">
+              <input type="hidden" name="orderId" value={order.id} />
+              <label htmlFor="note" className="sr-only">Note interne</label>
+              <input id="note" name="note" placeholder="Ajouter une note interne (ex : client rappelé, veut livraison samedi)" className="a-field" maxLength={1000} />
+              <SubmitButton className="a-btn-primary shrink-0">Ajouter</SubmitButton>
+            </form>
+            <ol className="mt-4 space-y-3">
+              {order.events.map((e) => (
+                <li key={e.id} className="flex gap-3 text-sm">
+                  <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", e.type === "note" ? "bg-gold" : e.type === "status" ? "bg-night-500" : e.type === "courier" ? "bg-sky-500" : "bg-ink/20")} />
+                  <div>
+                    <p className={e.type === "note" ? "font-semibold" : ""}>{e.message}</p>
+                    <p className="text-xs text-muted">{formatDate(e.createdAt)}{e.user ? ` · ${e.user.name}` : ""}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <div className="space-y-4">
+          {/* Client */}
+          <section className="a-card p-5">
+            <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold"><UserIcon className="size-4 text-night-400" /> Client</h2>
+            <p className="mt-3 font-extrabold">{order.customerName}</p>
+            <p className="mt-1 text-sm">
+              <a href={telLink(order.phone)} className="font-bold text-night-600">{prettyPhone(order.phone)}</a>
+              {order.phone2 && <> · <a href={telLink(order.phone2)} className="font-bold text-night-600">{prettyPhone(order.phone2)}</a></>}
+            </p>
+            {order.email && <p className="mt-1 text-sm text-muted">{order.email}</p>}
+            <p className="mt-3 flex gap-2 text-sm">
+              <MapPin className="mt-0.5 size-4 shrink-0 text-muted" />
+              <span>{order.address}<br />{order.city}, {order.governorate}</span>
+            </p>
+            {order.notes && <p className="mt-3 rounded-xl bg-gold/15 px-3 py-2 text-sm">💬 {order.notes}</p>}
+
+            <details className="mt-4 group">
+              <summary className="cursor-pointer text-sm font-bold text-night-600">Modifier les coordonnées</summary>
+              <StatefulForm action={updateOrderDetails} className="mt-3 space-y-3">
+                <input type="hidden" name="orderId" value={order.id} />
+                <Input label="Nom" name="customerName" defaultValue={order.customerName} />
+                <div className="grid grid-cols-2 gap-2">
+                  <Input label="Téléphone" name="phone" defaultValue={order.phone} />
+                  <Input label="Téléphone 2" name="phone2" defaultValue={order.phone2 ?? ""} />
+                </div>
+                <Input label="Email" name="email" defaultValue={order.email ?? ""} />
+                <div>
+                  <label className="a-label" htmlFor="governorate">Gouvernorat</label>
+                  <select id="governorate" name="governorate" defaultValue={order.governorate} className="a-field">
+                    {GOVERNORATES.map((g) => <option key={g}>{g}</option>)}
+                  </select>
+                </div>
+                <Input label="Ville" name="city" defaultValue={order.city} />
+                <Input label="Adresse" name="address" defaultValue={order.address} />
+                <Input label="Remarque client" name="notes" defaultValue={order.notes ?? ""} />
+                <Input label="Frais de livraison (DT)" name="deliveryFee" defaultValue={millimesToDt(order.deliveryFee)} inputMode="decimal" />
+                <SubmitButton className="a-btn-primary w-full">Enregistrer</SubmitButton>
+              </StatefulForm>
+            </details>
+          </section>
+
+          {/* Livraison */}
+          <section className="a-card p-5" id="livraison">
+            <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold"><Truck className="size-4 text-night-400" /> Livraison</h2>
+            {order.trackingNumber ? (
+              <div className="mt-3 rounded-xl bg-[#f6f5fa] p-3 text-sm">
+                <p className="text-muted">{order.courierName || "Livreur"}</p>
+                <p className="font-extrabold">Suivi : {order.trackingNumber}</p>
+                {order.courierStatus && <p className="mt-0.5">Statut livreur : <strong>{order.courierStatus}</strong></p>}
+                {order.courierSyncedAt && <p className="text-xs text-muted">Mis à jour {formatDate(order.courierSyncedAt)}</p>}
+                {trackingLink && (
+                  <a href={trackingLink} target="_blank" rel="noopener noreferrer" className="mt-1 inline-flex items-center gap-1 font-bold text-night-600">
+                    Ouvrir chez le livreur <ExternalLink className="size-3.5" />
+                  </a>
+                )}
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-muted">Pas encore envoyé au livreur.</p>
+            )}
+
+            {settings.courierMode === "api" && (
+              <div className="mt-3 grid gap-2">
+                {!order.trackingNumber ? (
+                  <StatefulForm action={sendOrderToCourier}>
+                    <input type="hidden" name="orderId" value={order.id} />
+                    <SubmitButton className="a-btn-primary w-full" confirm={`Créer le colis chez ${settings.courierName || "le livreur"} pour ${formatPrice(order.total)} à encaisser ?`}>
+                      <Truck className="size-4" /> Envoyer au livreur
+                    </SubmitButton>
+                  </StatefulForm>
+                ) : (
+                  <StatefulForm action={syncCourierStatus}>
+                    <input type="hidden" name="orderId" value={order.id} />
+                    <SubmitButton className="a-btn-ghost w-full">Actualiser le statut livreur</SubmitButton>
+                  </StatefulForm>
+                )}
+              </div>
+            )}
+
+            <details className="mt-3" open={settings.courierMode === "manual" && !order.trackingNumber}>
+              <summary className="cursor-pointer text-sm font-bold text-night-600">
+                {order.trackingNumber ? "Modifier le n° de suivi" : "Saisir le n° de suivi à la main"}
+              </summary>
+              <form action={saveTracking} className="mt-3 space-y-2">
+                <input type="hidden" name="orderId" value={order.id} />
+                <Input label="Société" name="courierName" defaultValue={order.courierName ?? settings.courierName} />
+                <Input label="N° de suivi" name="trackingNumber" defaultValue={order.trackingNumber ?? ""} placeholder="Collez le code du bordereau" />
+                <SubmitButton className="a-btn-primary w-full">Enregistrer</SubmitButton>
+                <p className="text-xs text-muted">Le statut passe automatiquement à « Expédiée ».</p>
+              </form>
+            </details>
+          </section>
+
+          {/* Assignation */}
+          <section className="a-card p-5">
+            <h2 className="font-sans text-[15px] font-extrabold">Responsable</h2>
+            <form action={assignOrder} className="mt-3 flex gap-2">
+              <input type="hidden" name="orderId" value={order.id} />
+              <label htmlFor="assign" className="sr-only">Assigner à</label>
+              <select id="assign" name="assignedToId" defaultValue={order.assignedToId ?? ""} className="a-field">
+                <option value="">Personne</option>
+                {team.map((m) => (
+                  <option key={m.id} value={m.id}>{m.name}{m.id === user.id ? " (moi)" : ""}</option>
+                ))}
+              </select>
+              <SubmitButton className="a-btn-ghost shrink-0">OK</SubmitButton>
+            </form>
+          </section>
+
+          {user.role === "admin" && (
+            <form action={deleteOrder} className="px-1">
+              <input type="hidden" name="orderId" value={order.id} />
+              <SubmitButton className="a-btn-danger w-full" confirm={`Supprimer définitivement la commande ${order.code} ? Cette action est irréversible.`}>
+                Supprimer la commande
+              </SubmitButton>
+            </form>
+          )}
+          <Link href="/admin/commandes" className="block text-center text-sm font-bold text-muted lg:hidden">← Retour aux commandes</Link>
+        </div>
+      </div>
+    </>
+  );
+}
+
+function Input({ label, name, ...rest }: { label: string; name: string } & React.InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div>
+      <label htmlFor={`f-${name}`} className="a-label">{label}</label>
+      <input id={`f-${name}`} name={name} className="a-field" {...rest} />
+      <FieldError name={name} />
+    </div>
+  );
+}

@@ -1,0 +1,64 @@
+type P = { className?: string };
+
+/* Logo Layeli Dreams (créé avec ChatGPT — fichiers dans public/brand, originaux dans design/) */
+
+/** L'icône seule : la lune qui tient un livre */
+export function LogoMark({ className = "h-10 w-auto" }: P) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/brand/logo-mark.png" alt="" width={262} height={256} className={className} />;
+}
+
+/** Icône + texte « Layeli Dreams » côte à côte (en-tête, pied de page) */
+export function Logo({ className = "" }: P) {
+  return (
+    <span className={`inline-flex items-center gap-2 ${className}`} dir="ltr">
+      <LogoMark className="h-11 w-auto" />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/brand/logo-word.png" alt="Layeli Dreams" width={336} height={160} className="h-9 w-auto" />
+    </span>
+  );
+}
+
+/** Logo complet (icône au-dessus du texte) */
+export function LogoFull({ className = "w-40" }: P) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src="/brand/logo.png" alt="Layeli Dreams" width={720} height={774} className={`h-auto ${className}`} />;
+}
+
+export function WhatsAppIcon({ className = "size-5" }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.88-.79-1.48-1.76-1.66-2.06-.17-.3-.02-.46.13-.6.13-.14.3-.35.45-.52.15-.18.2-.3.3-.5.1-.2.05-.37-.03-.52-.07-.15-.67-1.6-.92-2.2-.24-.58-.49-.5-.67-.5h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.48.71.31 1.26.49 1.7.63.71.22 1.36.19 1.87.12.57-.09 1.76-.72 2-1.41.25-.7.25-1.29.17-1.41-.07-.13-.27-.2-.57-.35M12.05 21.5h-.01a9.4 9.4 0 0 1-4.8-1.31l-.34-.2-3.57.93.95-3.48-.22-.36a9.43 9.43 0 0 1-1.45-5.03c0-5.2 4.24-9.44 9.45-9.44 2.52 0 4.89.99 6.67 2.77a9.37 9.37 0 0 1 2.76 6.68c0 5.2-4.24 9.44-9.44 9.44m8.04-17.48A11.3 11.3 0 0 0 12.04.7C5.78.7.68 5.8.68 12.06c0 2 .52 3.96 1.52 5.68L.58 23.7l6.1-1.6a11.3 11.3 0 0 0 5.36 1.37h.01c6.26 0 11.36-5.1 11.36-11.36 0-3.04-1.18-5.89-3.32-8.04" />
+    </svg>
+  );
+}
+
+export function InstagramIcon({ className = "size-5" }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+export function FacebookIcon({ className = "size-5" }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.86.25-1.45 1.5-1.45h1.55V4.5a20 20 0 0 0-2.26-.12c-2.24 0-3.78 1.37-3.78 3.88v2.24H8v3h2.51V21z" />
+    </svg>
+  );
+}
+
+export function Stars({ className = "" }: P) {
+  return (
+    <svg viewBox="0 0 120 40" className={className} aria-hidden fill="currentColor">
+      <path d="M12 6l1.8 5 5 1.8-5 1.8L12 19.6l-1.8-5-5-1.8 5-1.8z" />
+      <path d="M60 2l1.2 3.3 3.3 1.2-3.3 1.2L60 11l-1.2-3.3L55.5 6.5l3.3-1.2z" opacity=".7" />
+      <path d="M100 14l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z" />
+      <circle cx="34" cy="28" r="1.8" opacity=".6" />
+      <circle cx="82" cy="34" r="1.5" opacity=".6" />
+    </svg>
+  );
+}

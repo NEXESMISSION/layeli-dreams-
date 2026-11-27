@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffe0e5"/>
+      <stop offset="1" stop-color="#f27a8f"/>
+    </linearGradient>
+    <path id="h" d="M0-20C-25-60-90-40-70 10-55 45 0 80 0 100 0 80 55 45 70 10 90-40 25-60 0-20Z"/>
+    <path id="st" d="M0-12L3-3 12 0 3 3 0 12-3 3-12 0-3-3Z"/>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <circle cx="300" cy="380" r="230" fill="#fff" opacity=".18"/>
+  <use href="#h" transform="translate(250 360) scale(2.1) rotate(-12)" fill="#fff"/>
+  <use href="#h" transform="translate(360 400) scale(1.7) rotate(14)" fill="#c2185b" opacity=".85"/>
+  <g fill="#fff">
+    <use href="#st" x="110" y="150"/><use href="#st" x="500" y="180" opacity=".85"/><use href="#st" x="470" y="620" opacity=".9"/><use href="#st" x="120" y="580" opacity=".7"/>
+    <circle cx="200" cy="120" r="4"/><circle cx="420" cy="110" r="3"/><circle cx="530" cy="430" r="3"/><circle cx="70" cy="420" r="4"/>
+  </g>
+  <path d="M100 700C200 650 400 650 500 700" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="2 14" stroke-linecap="round" opacity=".8"/>
+  <rect width="26" height="800" fill="#000" opacity=".1"/><rect x="26" width="3" height="800" fill="#fff" opacity=".3"/>
+</svg>

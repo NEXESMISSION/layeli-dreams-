@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2a2463"/>
+      <stop offset=".55" stop-color="#6556c4"/>
+      <stop offset="1" stop-color="#f26f4f"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffe7a3" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#ffe7a3" stop-opacity="0"/>
+    </radialGradient>
+    <path id="st" d="M0-14L3.5-3.5 14 0 3.5 3.5 0 14-3.5 3.5-14 0-3.5-3.5Z"/>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <circle cx="390" cy="300" r="190" fill="url(#glow)"/>
+  <!-- livre ouvert -->
+  <g transform="translate(300 560)">
+    <path d="M0-20C-60-60-150-60-210-30V110C-150 80-60 80 0 120Z" fill="#fff"/>
+    <path d="M0-20C60-60 150-60 210-30V110C150 80 60 80 0 120Z" fill="#fbf7f2"/>
+    <path d="M0-20V120" stroke="#cbc5ef" stroke-width="4"/>
+    <g stroke="#cbc5ef" stroke-width="6" stroke-linecap="round">
+      <path d="M-170-10C-130-25-80-25-40-5M-170 25C-130 10-80 10-40 30M-170 60C-130 45-80 45-40 65"/>
+      <path d="M40-5C80-25 130-25 170-10M40 30C80 10 130 10 170 25M40 65C80 45 130 45 170 60"/>
+    </g>
+  </g>
+  <!-- baguette magique -->
+  <g transform="translate(250 420) rotate(-38)">
+    <rect x="-9" y="-10" width="18" height="230" rx="9" fill="#1b1842"/>
+    <rect x="-9" y="-10" width="18" height="36" rx="9" fill="#f5c451"/>
+  </g>
+  <g fill="#f5c451">
+    <use href="#st" transform="translate(395 250) scale(3.2)"/>
+  </g>
+  <g fill="#fff">
+    <use href="#st" x="470" y="160"/><use href="#st" x="320" y="170" opacity=".8"/><use href="#st" x="500" y="340" opacity=".9"/>
+    <use href="#st" x="120" y="200" opacity=".7"/><use href="#st" x="160" y="330" opacity=".6"/>
+    <circle cx="430" cy="380" r="5"/><circle cx="350" cy="330" r="4"/><circle cx="460" cy="250" r="3"/><circle cx="90" cy="110" r="3"/><circle cx="540" cy="90" r="3"/>
+  </g>
+  <path d="M330 350C350 330 360 320 395 300" stroke="#fff" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" fill="none" opacity=".8"/>
+  <rect width="26" height="800" fill="#000" opacity=".15"/><rect x="26" width="3" height="800" fill="#fff" opacity=".15"/>
+</svg>

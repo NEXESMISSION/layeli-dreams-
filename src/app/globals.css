@@ -1,0 +1,207 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  --color-cream: #fff8ee;
+  --color-lavender: #e9e3f5;
+  --color-sand: #f3ece3;
+  --color-ink: #1e1b3a;
+  --color-muted: #6b6880;
+
+  --color-night-50: #f3f2fb;
+  --color-night-100: #e6e3f8;
+  --color-night-200: #cbc5ef;
+  --color-night-300: #a89fe2;
+  --color-night-400: #8477d4;
+  --color-night-500: #6556c4;
+  --color-night-600: #4f41a8;
+  --color-night-700: #3a3086;
+  --color-night-800: #2a2463;
+  --color-night-900: #1b1842;
+
+  --color-coral-50: #fff4f0;
+  --color-coral-100: #ffe5dc;
+  --color-coral-200: #ffcab9;
+  --color-coral-300: #ffa98f;
+  --color-coral-400: #fb8a6b;
+  --color-coral-500: #f26f4f;
+  --color-coral-600: #dd573a;
+  --color-coral-700: #b8432b;
+
+  --color-gold: #f5c451;
+  --color-rose-soft: #fde8ec;
+  --color-sky-soft: #e6f1fd;
+
+  --shadow-soft: 0 1px 2px rgb(30 27 58 / 0.04), 0 8px 24px -8px rgb(30 27 58 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(30 27 58 / 0.06), 0 18px 40px -12px rgb(30 27 58 / 0.25);
+
+  --animate-slide-up: slide-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-slide-in: slide-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-pop: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.4);
+  --animate-shake: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  --animate-step: step-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes shake {
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-6px); }
+    40%, 60% { transform: translateX(6px); }
+  }
+  @keyframes step-in {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slide-up {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  @keyframes slide-in {
+    from { transform: translateX(100%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes pop {
+    0% { transform: scale(0.6); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-cream text-ink font-sans antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-night-500;
+  }
+  input, select, textarea, button {
+    font: inherit;
+  }
+}
+
+@utility btn {
+  @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-[15px] font-bold transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-60;
+}
+
+@utility a-btn {
+  @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold whitespace-nowrap transition active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50;
+}
+
+@layer components {
+  .container-x {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10;
+  }
+  .btn-primary {
+    @apply btn bg-coral-500 text-white shadow-[0_8px_20px_-8px_rgb(242_111_79/0.8)] hover:bg-coral-600;
+  }
+  .btn-dark {
+    @apply btn bg-night-800 text-white hover:bg-night-900;
+  }
+  .btn-ghost {
+    @apply btn bg-white text-ink ring-1 ring-ink/10 hover:bg-sand;
+  }
+  .btn-sm {
+    @apply min-h-10 px-4 text-sm;
+  }
+  .field {
+    @apply block w-full rounded-2xl border-0 bg-white px-4 py-3.5 text-base text-ink ring-1 ring-ink/10 transition placeholder:text-muted/60 focus:ring-2 focus:ring-night-400 focus:outline-none;
+  }
+  .field-error {
+    @apply ring-2 ring-coral-400;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-bold text-ink;
+  }
+  .card {
+    @apply rounded-3xl bg-white shadow-soft;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold;
+  }
+
+  /* Admin */
+  .a-card {
+    @apply rounded-2xl bg-white ring-1 ring-ink/[0.06];
+  }
+  .a-field {
+    @apply block w-full rounded-xl border-0 bg-white px-3.5 py-2.5 text-[15px] text-ink ring-1 ring-ink/15 transition placeholder:text-muted/60 focus:ring-2 focus:ring-night-500 focus:outline-none;
+  }
+  .a-label {
+    @apply mb-1 block text-[13px] font-bold text-ink/80;
+  }
+  .a-btn-primary {
+    @apply a-btn bg-night-700 text-white hover:bg-night-800;
+  }
+  .a-btn-ghost {
+    @apply a-btn bg-white text-ink ring-1 ring-ink/15 hover:bg-night-50;
+  }
+  .a-btn-danger {
+    @apply a-btn bg-white text-coral-700 ring-1 ring-coral-200 hover:bg-coral-50;
+  }
+}
+
+/* Polices : latines en français, arabes en arabe (l'admin reste en français) */
+[dir="ltr"] {
+  --font-sans: var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+}
+[dir="rtl"] {
+  --font-sans: var(--font-cairo), var(--font-nunito), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-cairo), ui-sans-serif, sans-serif;
+}
+[dir="rtl"] :is(h1, h2, h3) {
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+[dir="rtl"] .animate-slide-in {
+  animation-name: slide-in-rtl;
+}
+@keyframes slide-in-rtl {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
+
+/* Champ en erreur : contour rouge qui « respire » pour attirer l'œil */
+.attention {
+  animation: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97), attention-glow 1.6s ease-out 2;
+}
+@keyframes attention-glow {
+  0% { box-shadow: 0 0 0 0 rgb(242 111 79 / 0.55); }
+  100% { box-shadow: 0 0 0 12px rgb(242 111 79 / 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}

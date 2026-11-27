@@ -1,0 +1,93 @@
+import "server-only";
+import { cache } from "react";
+import { db } from "./db";
+
+export type ShopSettings = {
+  shopName: string;
+  phone: string;
+  whatsapp: string;
+  email: string;
+  instagram: string;
+  facebook: string;
+  address: string;
+  /** millimes */
+  deliveryFee: number;
+  /** millimes, 0 = jamais gratuit */
+  freeDeliveryFrom: number;
+  deliveryDelay: string;
+  deliveryDelayAr: string;
+  courierName: string;
+  /** "manual" = numéro de suivi saisi à la main, "api" = envoi automatique */
+  courierMode: "manual" | "api";
+  courierCreateUrl: string;
+  courierStatusUrl: string;
+  courierTrackingUrl: string;
+};
+
+/** Secret : jamais envoyé au navigateur, lu uniquement côté serveur. */
+export const COURIER_TOKEN_KEY = "courierApiToken";
+
+export const DEFAULT_SETTINGS: ShopSettings = {
+  shopName: "Layeli Dreams",
+  phone: "",
+  whatsapp: "",
+  email: "",
+  instagram: "",
+  facebook: "",
+  address: "Sfax, Tunisie",
+  deliveryFee: 8000,
+  freeDeliveryFrom: 150000,
+  deliveryDelay: "Création 3 à 5 jours + livraison 24 à 72 h",
+  deliveryDelayAr: "الإنجاز من 3 إلى 5 أيام + التوصيل من 24 إلى 72 ساعة",
+  courierName: "Best Delivery",
+  courierMode: "manual",
+  courierCreateUrl: "",
+  courierStatusUrl: "",
+  courierTrackingUrl: "",
+};
+
+const NUMERIC_KEYS = new Set<keyof ShopSettings>(["deliveryFee", "freeDeliveryFrom"]);
+
+export const getSettings = cache(async (): Promise<ShopSettings> => {
+  const rows = await db.setting.findMany();
+  const s: Record<string, unknown> = { ...DEFAULT_SETTINGS };
+  for (const r of rows) {
+    if (!(r.key in DEFAULT_SETTINGS)) continue;
+    s[r.key] = NUMERIC_KEYS.has(r.key as keyof ShopSettings) ? Number(r.value) || 0 : r.value;
+  }
+  if (s.courierMode !== "api") s.courierMode = "manual";
+  return s as ShopSettings;
+});
+
+export async function getCourierToken(): Promise<string> {
+  const row = await db.setting.findUnique({ where: { key: COURIER_TOKEN_KEY } });
+  return row?.value ?? "";
+}
+
+export async function saveSettings(values: Partial<ShopSettings> & { [COURIER_TOKEN_KEY]?: string }) {
+  await db.$transaction(
+    Object.entries(values)
+      .filter(([, v]) => v !== undefined)
+      .map(([key, value]) =>
+        db.setting.upsert({
+          where: { key },
+          create: { key, value: String(value) },
+          update: { value: String(value) },
+        }),
+      ),
+  );
+}
+
+export function deliveryFeeFor(subtotal: number, s: Pick<ShopSettings, "deliveryFee" | "freeDeliveryFrom">) {
+  if (s.freeDeliveryFrom > 0 && subtotal >= s.freeDeliveryFrom) return 0;
+  return s.deliveryFee;
+}
+
+/** Réglages publics (sans secret) pour le site */
+export type PublicSettings = Omit<ShopSettings, "courierCreateUrl" | "courierStatusUrl" | "courierMode">;
+
+export function toPublicSettings(s: ShopSettings): PublicSettings {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { courierCreateUrl, courierStatusUrl, courierMode, ...pub } = s;
+  return pub;
+}

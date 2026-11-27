@@ -1,0 +1,178 @@
+// Layeli Dreams — schéma de base de données (Postgres Supabase, schéma privé "app")
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+/// Membres de l'équipe qui accèdent à l'admin
+model User {
+  id           String       @id @default(cuid())
+  name         String
+  email        String       @unique
+  passwordHash String
+  /// "admin" (tout) ou "staff" (commandes, histoires, messages)
+  role         String       @default("staff")
+  active       Boolean      @default(true)
+  /// Incrémenté pour déconnecter toutes les sessions (changement de mot de passe, désactivation)
+  tokenVersion Int          @default(0)
+  lastLoginAt  DateTime?
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  events       OrderEvent[]
+  assigned     Order[]      @relation("AssignedOrders")
+}
+
+/// Une histoire du catalogue
+model Story {
+  id             String      @id @default(cuid())
+  slug           String      @unique
+  title          String
+  tagline        String
+  description    String
+  /// Version arabe (si vide, le français est affiché)
+  titleAr        String?
+  taglineAr      String?
+  descriptionAr  String?
+  /// "kids" ou "couples"
+  audience       String
+  ageRange       String?
+  pages          Int         @default(24)
+  /// Prix en millimes (59900 = 59,900 DT)
+  price          Int
+  coverUrl       String
+  /// Nombre minimum de photos demandées au client
+  photosRequired Int         @default(1)
+  featured       Boolean     @default(false)
+  active         Boolean     @default(true)
+  /// Histoire « sur mesure » : le client raconte sa propre idée (bouton « Sur mesure » du site)
+  custom         Boolean     @default(false)
+  sortOrder      Int         @default(0)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  items          OrderItem[]
+}
+
+model Order {
+  id              String       @id @default(cuid())
+  /// Code lisible donné au client (ex : LD-7K3QX9)
+  code            String       @unique
+  /// new | confirmed | in_production | ready | shipped | delivered | cancelled
+  status          String       @default("new")
+  /// Langue du client sur le site : "fr" ou "ar" (pour l'appeler dans la bonne langue)
+  lang            String       @default("fr")
+  customerName    String
+  phone           String
+  phone2          String?
+  email           String?
+  governorate     String
+  city            String
+  address         String
+  notes           String?
+  /// Montants en millimes
+  subtotal        Int
+  deliveryFee     Int
+  total           Int
+  courierName     String?
+  trackingNumber  String?
+  courierStatus   String?
+  courierSyncedAt DateTime?
+  assignedToId    String?
+  assignedTo      User?        @relation("AssignedOrders", fields: [assignedToId], references: [id], onDelete: SetNull)
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  items           OrderItem[]
+  events          OrderEvent[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id              String   @id @default(cuid())
+  orderId         String
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  storyId         String?
+  story           Story?   @relation(fields: [storyId], references: [id], onDelete: SetNull)
+  /// Copie du titre et du prix au moment de la commande
+  storyTitle      String
+  audience        String
+  unitPrice       Int
+  quantity        Int
+  /// JSON : prénoms, âge, dédicace…
+  personalization String
+  photos          Upload[]
+}
+
+/// Photo envoyée par un client (privée : visible uniquement par l'équipe)
+model Upload {
+  /// UUID aléatoire, impossible à deviner
+  id          String     @id
+  fileName    String
+  mimeType    String
+  size        Int
+  orderItemId String?
+  orderItem   OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+  createdAt   DateTime   @default(now())
+}
+
+/// Historique d'une commande (changement de statut, notes internes, livraison)
+model OrderEvent {
+  id        String   @id @default(cuid())
+  orderId   String
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  /// "status" | "note" | "courier" | "created" | "assign"
+  type      String
+  /// Pour type "status" : le nouveau statut
+  status    String?
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
+/// Demande d'histoire sur mesure : le client dit pour qui, l'équipe le rappelle / continue sur WhatsApp
+model CustomRequest {
+  id        String   @id @default(cuid())
+  /// Code lisible (ex : SM-7K3QX)
+  code      String   @unique
+  /// love | partner | family | child | friend | other
+  forWhom   String
+  name      String
+  phone     String
+  note      String?
+  /// "whatsapp" ou "call"
+  channel   String
+  lang      String   @default("fr")
+  /// new | contacted | ordered | closed
+  status    String   @default("new")
+  adminNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}
+
+/// Messages du formulaire de contact
+model Message {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  email     String?
+  body      String
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+/// Réglages modifiables depuis l'admin (clé / valeur)
+model Setting {
+  key   String @id
+  value String
+}

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#bfe6ff"/>
+      <stop offset="1" stop-color="#ffd7b5"/>
+    </linearGradient>
+    <clipPath id="ball"><path d="M300 120C400 120 460 200 460 290 460 380 360 430 330 480H270C240 430 140 380 140 290 140 200 200 120 300 120Z"/></clipPath>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <g fill="#fff" opacity=".9">
+    <circle cx="100" cy="190" r="26"/><circle cx="135" cy="178" r="34"/><circle cx="170" cy="194" r="24"/><rect x="74" y="190" width="120" height="28" rx="14"/>
+    <circle cx="480" cy="460" r="24"/><circle cx="512" cy="448" r="32"/><circle cx="545" cy="462" r="22"/><rect x="456" y="460" width="112" height="26" rx="13"/>
+  </g>
+  <g clip-path="url(#ball)">
+    <rect x="140" y="120" width="320" height="360" fill="#ff7a6b"/>
+    <rect x="200" y="120" width="50" height="360" fill="#ffd166"/>
+    <rect x="300" y="120" width="50" height="360" fill="#ffd166"/>
+    <rect x="400" y="120" width="60" height="360" fill="#ffd166"/>
+  </g>
+  <path d="M270 480L280 540M330 480L320 540" stroke="#7c4a2d" stroke-width="4"/>
+  <rect x="272" y="540" width="56" height="44" rx="8" fill="#a0673f"/>
+  <rect x="272" y="540" width="56" height="10" rx="4" fill="#7c4a2d"/>
+  <path d="M0 700L120 600 220 690 330 590 460 700 540 640 600 690V800H0Z" fill="#8fb7a8"/>
+  <path d="M0 740Q150 700 300 740T600 730V800H0Z" fill="#6c9c8b"/>
+  <g transform="translate(470 120) rotate(-12)">
+    <path d="M-40 0H40L50 6-40 8Z" fill="#fff"/><path d="M-5 4L-25 30H-12L15 5Z" fill="#fff"/><path d="M-35 3L-44-12H-36L-24 3Z" fill="#fff"/>
+  </g>
+  <path d="M100 110Q260 60 400 130" stroke="#fff" stroke-width="3" fill="none" stroke-dasharray="6 10"/>
+  <rect width="26" height="800" fill="#000" opacity=".1"/><rect x="26" width="3" height="800" fill="#fff" opacity=".3"/>
+</svg>

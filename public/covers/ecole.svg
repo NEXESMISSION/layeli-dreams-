@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4cc"/>
+      <stop offset="1" stop-color="#ffc56b"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <circle cx="470" cy="150" r="62" fill="#ff9f43"/>
+  <g stroke="#ff9f43" stroke-width="8" stroke-linecap="round">
+    <path d="M470 50V70M470 230V250M370 150H390M550 150H570M400 80L414 94M526 206L540 220M540 80L526 94M414 206L400 220"/>
+  </g>
+  <g fill="#fff" opacity=".95">
+    <circle cx="120" cy="170" r="30"/><circle cx="160" cy="155" r="40"/><circle cx="200" cy="175" r="28"/><rect x="90" y="170" width="140" height="32" rx="16"/>
+  </g>
+  <path d="M0 600Q150 540 300 590T600 560V800H0Z" fill="#8bd17c"/>
+  <path d="M0 690Q200 650 380 690T600 670V800H0Z" fill="#5fb85a"/>
+  <g transform="translate(300 520)">
+    <rect x="-130" y="-90" width="260" height="170" fill="#ff8a7a"/>
+    <path d="M-160-90L0-200 160-90Z" fill="#d9534f"/>
+    <rect x="-28" y="0" width="56" height="80" rx="6" fill="#7c4a2d"/>
+    <g fill="#bfe6ff" stroke="#fff" stroke-width="6"><rect x="-105" y="-60" width="54" height="48" rx="6"/><rect x="51" y="-60" width="54" height="48" rx="6"/></g>
+    <circle cy="-125" r="24" fill="#fff"/><path d="M0-125V-140M0-125L10-118" stroke="#d9534f" stroke-width="4" stroke-linecap="round"/>
+    <path d="M100-150V-270" stroke="#7c4a2d" stroke-width="6"/><path d="M100-270H160L148-252 160-234H100Z" fill="#4f7cff"/>
+  </g>
+  <g transform="translate(80 640) rotate(-20)"><rect width="22" height="120" fill="#ffd166"/><path d="M0 120L11 150 22 120Z" fill="#f3d9a4"/><path d="M7 140L11 150 15 140Z" fill="#333"/><rect width="22" height="16" fill="#ff7a9c"/></g>
+  <g transform="translate(500 620) rotate(18)"><rect width="22" height="120" fill="#7cc4ff"/><path d="M0 120L11 150 22 120Z" fill="#f3d9a4"/><path d="M7 140L11 150 15 140Z" fill="#333"/><rect width="22" height="16" fill="#ff7a9c"/></g>
+  <rect width="26" height="800" fill="#000" opacity=".1"/><rect x="26" width="3" height="800" fill="#fff" opacity=".3"/>
+</svg>

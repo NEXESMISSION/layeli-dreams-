@@ -1,0 +1,39 @@
+{
+  "name": "layeli-dreams",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Layeli Dreams — boutique d'histoires personnalisées pour enfants et couples",
+  "scripts": {
+    "dev": "next dev",
+    "build": "prisma generate && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "db:push": "prisma db push && npm run db:secure",
+    "db:secure": "prisma db execute --file prisma/secure.sql --schema prisma/schema.prisma",
+    "db:seed": "tsx prisma/seed.ts",
+    "setup": "prisma db push && npm run db:secure && tsx prisma/seed.ts",
+    "postinstall": "prisma generate"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.3",
+    "@supabase/supabase-js": "^2.119.2",
+    "bcryptjs": "3.0.3",
+    "jose": "6.2.18",
+    "lucide-react": "1.82.0",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "prisma": "6.19.3",
+    "tailwindcss": "4.3.5",
+    "tsx": "^4",
+    "typescript": "5.9.3"
+  }
+}

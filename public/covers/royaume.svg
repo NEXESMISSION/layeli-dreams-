@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd3de"/>
+      <stop offset="1" stop-color="#a98bf5"/>
+    </linearGradient>
+    <path id="st" d="M0-12L3-3 12 0 3 3 0 12-3 3-12 0-3-3Z"/>
+  </defs>
+  <rect width="600" height="800" fill="url(#bg)"/>
+  <g fill="#fff">
+    <use href="#st" x="110" y="110"/><use href="#st" x="480" y="90"/><use href="#st" x="520" y="260" opacity=".8"/><use href="#st" x="70" y="330" opacity=".7"/>
+  </g>
+  <g fill="#fff" opacity=".9">
+    <circle cx="140" cy="230" r="40"/><circle cx="190" cy="215" r="52"/><circle cx="245" cy="235" r="36"/><rect x="100" y="230" width="180" height="40" rx="20"/>
+    <circle cx="430" cy="170" r="30"/><circle cx="470" cy="160" r="40"/><circle cx="510" cy="175" r="28"/><rect x="400" y="170" width="140" height="30" rx="15"/>
+  </g>
+  <g transform="translate(300 560)">
+    <rect x="-150" y="-60" width="300" height="200" fill="#fff"/>
+    <rect x="-190" y="-150" width="70" height="290" fill="#fff"/>
+    <rect x="120" y="-150" width="70" height="290" fill="#fff"/>
+    <rect x="-45" y="-200" width="90" height="140" fill="#fff"/>
+    <path d="M-200-150L-155-240-110-150Z" fill="#7c5cd6"/>
+    <path d="M110-150L155-240 200-150Z" fill="#7c5cd6"/>
+    <path d="M-55-200L0-300 55-200Z" fill="#ff7a9c"/>
+    <path d="M0-300V-340" stroke="#7c5cd6" stroke-width="5"/><path d="M0-340H36L28-330 36-320H0Z" fill="#ffd166"/>
+    <path d="M-40 140V60A40 40 0 0 1 40 60V140Z" fill="#7c5cd6"/>
+    <g fill="#ffc6d6"><rect x="-170" y="-110" width="30" height="44" rx="15"/><rect x="140" y="-110" width="30" height="44" rx="15"/><rect x="-15" y="-160" width="30" height="44" rx="15"/><rect x="-110" y="-10" width="30" height="40" rx="15"/><rect x="80" y="-10" width="30" height="40" rx="15"/></g>
+    <g fill="#fff"><rect x="-150" y="-80" width="30" height="24"/><rect x="-95" y="-80" width="30" height="24"/><rect x="65" y="-80" width="30" height="24"/><rect x="120" y="-80" width="30" height="24"/></g>
+  </g>
+  <path d="M0 720Q300 660 600 720V800H0Z" fill="#8a6de0"/>
+  <rect width="26" height="800" fill="#000" opacity=".12"/><rect x="26" width="3" height="800" fill="#fff" opacity=".25"/>
+</svg>

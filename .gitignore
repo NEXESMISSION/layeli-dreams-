@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+next-env.d.ts
+*.tsbuildinfo
+
+# secrets (mots de passe, clés Supabase, jeton GitHub) — ne jamais publier
+.env
+.env.local
+.env.*.local
+.claude/settings.local.json
+*.log
+
+# base de données locale et fichiers envoyés (photos clients)
+prisma/*.db
+prisma/*.db-journal
+storage/
