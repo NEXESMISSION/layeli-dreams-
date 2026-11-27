@@ -10,6 +10,7 @@ next-env.d.ts
 .env.*.local
 .claude/settings.local.json
 *.log
+.vercel
 
 # base de données locale et fichiers envoyés (photos clients)
 prisma/*.db
