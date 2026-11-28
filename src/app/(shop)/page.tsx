@@ -158,7 +158,7 @@ export default async function HomePage() {
       <section className="container-x mt-14 max-w-3xl" aria-labelledby="faq">
         <h2 id="faq" className="text-2xl font-semibold sm:text-3xl">{t("home.faq")}</h2>
         <div className="mt-5 space-y-2.5">
-          {[1, 2, 3, 4, 5, 6].map((n) => (
+          {[7, 1, 2, 3, 4, 5, 6].map((n) => (
             <details key={n} className="group card px-5 py-1 open:pb-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 font-extrabold [&::-webkit-details-marker]:hidden">
                 {t(`faq.${n}.q`)}

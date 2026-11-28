@@ -28,6 +28,76 @@ const FRAMES = [
   { origin: "62% 16%", zoom: 1.65 },
 ];
 
+/** Où passe la frontière « à colorier / colorié » sur chaque page : [haut %, bas %] */
+const SPLITS: [number, number][] = [
+  [62, 38],
+  [44, 70],
+  [70, 46],
+  [36, 60],
+  [56, 34],
+  [66, 52],
+  [40, 64],
+  [58, 40],
+];
+const CRAYONS = ["#f26f4f", "#f5c451", "#6556c4", "#2e9e5b", "#e888a0", "#3a5bd9"];
+
+/**
+ * Page de coloriage : une partie encore « à colorier » (dessin sans couleur),
+ * l'autre déjà coloriée, avec un crayon sur la frontière.
+ */
+export function ColoringIllustration({
+  src,
+  index,
+  label,
+  className = "",
+  zoomed = true,
+}: {
+  src: string;
+  index: number;
+  label?: string;
+  className?: string;
+  zoomed?: boolean;
+}) {
+  const frame = FRAMES[index % FRAMES.length];
+  const [top, bottom] = SPLITS[index % SPLITS.length];
+  const crayon = CRAYONS[index % CRAYONS.length];
+  const imgStyle = zoomed ? { transformOrigin: frame.origin, transform: `scale(${frame.zoom})` } : undefined;
+  return (
+    <div className={cn("relative overflow-hidden bg-white", className)} dir="ltr">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={src} alt="" className="absolute inset-0 size-full object-cover" style={imgStyle} />
+      {/* partie « à colorier » */}
+      <div className="absolute inset-0" style={{ clipPath: `polygon(0 0, ${top}% 0, ${bottom}% 100%, 0 100%)` }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt=""
+          className="absolute inset-0 size-full object-cover"
+          style={{ ...imgStyle, filter: "grayscale(1) contrast(1.35) brightness(1.45)" }}
+        />
+        <div className="absolute inset-0 bg-white/25" />
+      </div>
+      {/* trait de crayon sur la frontière */}
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 size-full" aria-hidden>
+        <line x1={top} y1="0" x2={bottom} y2="100" stroke={crayon} strokeWidth="3" strokeLinecap="round" strokeDasharray="1 6" vectorEffect="non-scaling-stroke" />
+      </svg>
+      {/* le crayon */}
+      <svg viewBox="0 0 24 120" className="pointer-events-none absolute h-[38%] drop-shadow-md" style={{ left: `calc(${bottom}% - 4%)`, bottom: "-4%", transform: `rotate(${top > bottom ? 22 : -22}deg)` }} aria-hidden>
+        <rect x="4" y="0" width="16" height="84" rx="3" fill={crayon} />
+        <rect x="4" y="12" width="16" height="6" fill="#fff" opacity=".55" />
+        <rect x="4" y="66" width="16" height="6" fill="#fff" opacity=".55" />
+        <path d="M4 84h16l-8 26z" fill="#f3d9a4" />
+        <path d="M9.5 101.5h5L12 110z" fill={crayon} />
+      </svg>
+      {label && (
+        <span className="absolute start-3 top-3 rounded-full bg-white/95 px-3 py-1.5 text-[12px] font-extrabold text-night-800 shadow" dir="auto">
+          🖍️ {label}
+        </span>
+      )}
+    </div>
+  );
+}
+
 const STAR = "M0-12L3-3 12 0 3 3 0 12-3 3-12 0-3-3Z";
 const HEART = "M0-6C-3-11-11-9-9-2-7 3 0 7 0 9 0 7 7 3 9-2 11-9 3-11 0-6Z";
 
@@ -183,7 +253,7 @@ export function BookReader({ story, content }: { story: ReaderStory; content: St
           go((dx < 0) !== rtl ? 1 : -1);
         }}
       >
-        <div key={page} className="relative flex h-full max-h-[760px] w-full max-w-5xl animate-step flex-col overflow-hidden rounded-[22px] bg-[#fffaf2] text-ink shadow-2xl md:grid md:h-auto md:max-h-none md:aspect-[16/10] md:grid-cols-2">
+        <div key={page} className="relative flex h-full max-h-[760px] w-full max-w-5xl animate-step flex-col overflow-hidden rounded-[22px] bg-[#fffaf2] text-ink shadow-2xl md:grid md:max-h-[680px] md:w-auto md:aspect-[16/10] md:grid-cols-2">
           {page === 0 && (
             <>
               <div className="relative h-[46%] shrink-0 overflow-hidden md:h-auto">
@@ -208,17 +278,9 @@ export function BookReader({ story, content }: { story: ReaderStory; content: St
           {page >= 1 && page <= total && (
             <>
               {/* Illustration */}
-              <div className="relative h-[44%] shrink-0 overflow-hidden md:h-auto" style={{ background: `linear-gradient(${content.colors[0]}, ${content.colors[1]})` }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={story.coverUrl}
-                  alt=""
-                  className="size-full object-cover"
-                  style={{ transformOrigin: FRAMES[(page - 1) % FRAMES.length].origin, transform: `scale(${FRAMES[(page - 1) % FRAMES.length].zoom})` }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent" />
-                <Motif type={content.motif} className="opacity-70" />
-                <span className="absolute start-3 bottom-3 max-w-[85%] rounded-full bg-white/90 px-3 py-1.5 text-[12px] leading-tight font-bold text-night-800 shadow">
+              <div className="relative h-[44%] shrink-0 md:h-auto">
+                <ColoringIllustration src={story.coverUrl} index={page - 1} label={t("reader.to_color")} className="size-full" />
+                <span className="absolute start-3 bottom-3 max-w-[70%] rounded-full bg-white/95 px-3 py-1.5 text-[12px] leading-tight font-bold text-night-800 shadow">
                   ✨ {heroHere}
                 </span>
               </div>

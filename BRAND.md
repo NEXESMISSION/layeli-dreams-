@@ -2,6 +2,14 @@
 
 Created with ChatGPT (logo + identity + covers), then applied to the site.
 
+## The product
+- **Main product:** a small personalized book that is **a story and a coloring book at the same time**. Every page has the story text plus a drawing to colour, where the child (or the couple) appears with **their real face**, drawn from the customer's photo. The cover is in colour.
+- **Custom stories ("Sur mesure"):** a story written for the customer (love story, partner, family…), built together on WhatsApp or by phone. Not necessarily a coloring book.
+- On the site, the book preview shows each page "half coloured" (part to colour, part coloured, a crayon on the line) to show the idea.
+
+### Making the real coloring pages with ChatGPT
+For each page, send the colour illustration with: "Transform this illustration into a clean black-and-white coloring book page for children: thick, smooth black outlines on a pure white background, no shading, no grey, no text, large simple areas easy to colour. Keep the child's face recognisable from the reference photo."
+
 ## Brand
 - **Meaning:** "Layeli" = "my nights" in Tunisian Arabic.
 - **Promise:** We turn your favourite photos and memories into magical illustrated books where you and your loved ones become the heroes of your own story.

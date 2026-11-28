@@ -12,13 +12,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const { lang } = await getI18n();
   return lang === "ar"
     ? {
-        title: { default: "Layeli Dreams — قصص مخصّصة للأطفال والأزواج", template: "%s · Layeli Dreams" },
-        description: "أرسلوا صورة ونحن نصنع قصة مصوّرة فريدة يكون فيها طفلكم أو أنتما الأبطال. توصيل إلى كل أنحاء تونس والدفع عند الاستلام.",
+        title: { default: "Layeli Dreams — قصص للقراءة والتلوين بوجه طفلكم", template: "%s · Layeli Dreams" },
+        description: "أرسلوا صورة ونحن نصنع كتابًا هو في نفس الوقت قصة وكتاب تلوين، بوجه طفلكم أو وجهيكما. وقصص حسب الطلب. توصيل إلى كل أنحاء تونس والدفع عند الاستلام.",
       }
     : {
-        title: { default: "Layeli Dreams — Histoires personnalisées pour enfants et couples", template: "%s · Layeli Dreams" },
+        title: { default: "Layeli Dreams — Histoires à lire et à colorier, avec le visage de votre enfant", template: "%s · Layeli Dreams" },
         description:
-          "Envoyez une photo, nous créons une histoire illustrée unique où votre enfant ou votre couple est le héros. Livraison partout en Tunisie, paiement à la livraison.",
+          "Envoyez une photo : nous créons un livre qui est à la fois une histoire et un livre de coloriage, avec le visage de votre enfant ou de votre couple. Et des histoires sur mesure. Livraison partout en Tunisie, paiement à la livraison.",
       };
 }
 

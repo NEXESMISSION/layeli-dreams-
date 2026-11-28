@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ArrowRight, BookOpen, ChevronLeft, Banknote, Truck, Users, Baby } from "lucide-react";
 import { getStoryContent, personalize } from "@/content/stories";
-import { Motif } from "@/components/shop/BookReader";
+import { ColoringIllustration } from "@/components/shop/BookReader";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
@@ -112,14 +112,7 @@ export default async function StoryPage({ params, searchParams }: Props) {
           {/* Aperçu : les 2 premières pages, avec un prénom d'exemple */}
           {content && (
             <Link href={`/histoires/${story.slug}/lire`} className="group mt-6 block overflow-hidden rounded-3xl bg-[#fffaf2] shadow-soft ring-1 ring-ink/5">
-              <div className="relative h-36 overflow-hidden" style={{ background: `linear-gradient(${content.colors[0]}, ${content.colors[1]})` }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={story.coverUrl} alt="" className="size-full object-cover" style={{ transformOrigin: "50% 30%", transform: "scale(1.5)" }} />
-                <Motif type={content.motif} className="opacity-60" />
-                <span className="absolute start-3 top-3 chip bg-white/90 text-night-800">
-                  <BookOpen className="size-3.5" /> {t("reader.preview_title")}
-                </span>
-              </div>
+              <ColoringIllustration src={story.coverUrl} index={0} label={t("reader.preview_title")} className="h-44" />
               <div className="space-y-3 p-5">
                 {content.pages.slice(0, 2).map((pg, i) => (
                   <p key={i} className="font-display text-[1.1rem] leading-relaxed text-ink/85">
