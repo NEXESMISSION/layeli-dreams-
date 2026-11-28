@@ -22,10 +22,19 @@ export type ShopSettings = {
   courierCreateUrl: string;
   courierStatusUrl: string;
   courierTrackingUrl: string;
+  /* Référencement & publicité */
+  googleVerification: string;
+  bingVerification: string;
+  gaMeasurementId: string;
+  metaPixelId: string;
+  metaTestEventCode: string;
+  tiktokPixelId: string;
 };
 
 /** Secret : jamais envoyé au navigateur, lu uniquement côté serveur. */
 export const COURIER_TOKEN_KEY = "courierApiToken";
+/** Secret : jeton de l'API Conversions de Meta (envoi des commandes côté serveur). */
+export const META_CAPI_TOKEN_KEY = "metaCapiToken";
 
 export const DEFAULT_SETTINGS: ShopSettings = {
   shopName: "Layeli Dreams",
@@ -44,6 +53,12 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   courierCreateUrl: "",
   courierStatusUrl: "",
   courierTrackingUrl: "",
+  googleVerification: "",
+  bingVerification: "",
+  gaMeasurementId: "",
+  metaPixelId: "",
+  metaTestEventCode: "",
+  tiktokPixelId: "",
 };
 
 const NUMERIC_KEYS = new Set<keyof ShopSettings>(["deliveryFee", "freeDeliveryFrom"]);
@@ -64,7 +79,12 @@ export async function getCourierToken(): Promise<string> {
   return row?.value ?? "";
 }
 
-export async function saveSettings(values: Partial<ShopSettings> & { [COURIER_TOKEN_KEY]?: string }) {
+export async function getMetaCapiToken(): Promise<string> {
+  const row = await db.setting.findUnique({ where: { key: META_CAPI_TOKEN_KEY } });
+  return row?.value ?? "";
+}
+
+export async function saveSettings(values: Partial<ShopSettings> & { [COURIER_TOKEN_KEY]?: string; [META_CAPI_TOKEN_KEY]?: string }) {
   await db.$transaction(
     Object.entries(values)
       .filter(([, v]) => v !== undefined)
@@ -84,10 +104,13 @@ export function deliveryFeeFor(subtotal: number, s: Pick<ShopSettings, "delivery
 }
 
 /** Réglages publics (sans secret) pour le site */
-export type PublicSettings = Omit<ShopSettings, "courierCreateUrl" | "courierStatusUrl" | "courierMode">;
+export type PublicSettings = Omit<
+  ShopSettings,
+  "courierCreateUrl" | "courierStatusUrl" | "courierMode" | "metaTestEventCode" | "googleVerification" | "bingVerification"
+>;
 
 export function toPublicSettings(s: ShopSettings): PublicSettings {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { courierCreateUrl, courierStatusUrl, courierMode, ...pub } = s;
+  const { courierCreateUrl, courierStatusUrl, courierMode, metaTestEventCode, googleVerification, bingVerification, ...pub } = s;
   return pub;
 }

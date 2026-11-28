@@ -8,6 +8,7 @@ import { ErrorText } from "./PhotoSlot";
 import { WhatsAppIcon } from "@/components/icons";
 import { CUSTOM_FOR_WHOM } from "@/lib/validation";
 import { cn, prettyPhone, whatsappLink } from "@/lib/format";
+import { track } from "@/lib/track";
 
 const EMOJI: Record<string, string> = { love: "💑", partner: "❤️", family: "👨‍👩‍👧", child: "🧒", friend: "🎁", other: "✨" };
 
@@ -41,8 +42,11 @@ export function CustomRequestForm() {
 
   /* Réponse du serveur */
   useEffect(() => {
+    if (state.ok && state.code) track({ type: "lead", id: state.code });
     if (state.ok && state.code && state.channel === "whatsapp" && hasWhatsApp) {
-      window.location.href = waLink(state.code);
+      // petit délai : laisse partir le suivi pub avant d'ouvrir WhatsApp
+      const href = waLink(state.code);
+      setTimeout(() => (window.location.href = href), 350);
     }
     if (state.errors) show(state.errors);
     // eslint-disable-next-line react-hooks/exhaustive-deps

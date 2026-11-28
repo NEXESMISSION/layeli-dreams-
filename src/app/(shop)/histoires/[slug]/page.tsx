@@ -12,6 +12,9 @@ import { getI18n, localizeStory } from "@/i18n/server";
 import { StoryWizard } from "@/components/shop/StoryWizard";
 import { StoryCard, ageLabel } from "@/components/shop/StoryCard";
 import { InCartChip } from "@/components/shop/InCartChip";
+import { TrackOnView } from "@/components/shop/Tracking";
+import { pageMeta, jsonLd } from "@/lib/seo";
+import { SITE_NAME, SITE_URL, absUrl, dtValue, withLang } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -19,10 +22,17 @@ type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ modifi
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const [story, { lang }] = await Promise.all([db.story.findUnique({ where: { slug } }), getI18n()]);
+  const [story, { lang, t }] = await Promise.all([db.story.findUnique({ where: { slug } }), getI18n()]);
   if (!story) return {};
   const s = localizeStory(story, lang);
-  return { title: s.title, description: s.tagline };
+  const couples = story.audience === "couples";
+  return pageMeta({
+    title: t(couples ? "seo.story_title_couples" : "seo.story_title_kids", { title: s.title }),
+    description: t(couples ? "seo.story_desc_couples" : "seo.story_desc_kids", { tagline: s.tagline, price: formatPrice(story.price, lang) }),
+    path: `/histoires/${story.slug}`,
+    lang,
+    image: `/og/${story.slug}`,
+  });
 }
 
 export default async function StoryPage({ params, searchParams }: Props) {
@@ -51,8 +61,60 @@ export default async function StoryPage({ params, searchParams }: Props) {
     ? [t("wz.heroes"), t("wz.photos"), t("wz.message"), t("wz.step_review")]
     : [t("wz.hero"), t("wz.photos"), t("wz.message"), t("wz.step_review")];
 
+  const url = absUrl(withLang(`/histoires/${story.slug}`, lang));
+  const listPath = couples ? "/histoires?pour=couples" : "/histoires?pour=enfants";
+  const ages = story.ageRange?.match(/\d+/g)?.map(Number) ?? [];
+  // fiche produit pour Google Shopping, Bing et les assistants IA
+  const productLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "@id": `${url}#product`,
+        name: title,
+        description,
+        sku: story.slug,
+        url,
+        image: [absUrl(`/og/${story.slug}`), absUrl(story.coverUrl)],
+        brand: { "@type": "Brand", name: SITE_NAME },
+        category: couples ? "Livres personnalisés pour couples" : "Livres personnalisés pour enfants",
+        audience: couples
+          ? { "@type": "PeopleAudience", suggestedMinAge: 18 }
+          : { "@type": "PeopleAudience", ...(ages[0] ? { suggestedMinAge: ages[0] } : {}), ...(ages[1] ? { suggestedMaxAge: ages[1] } : {}) },
+        additionalProperty: [
+          { "@type": "PropertyValue", name: lang === "ar" ? "عدد الصفحات" : "Pages", value: story.pages },
+          { "@type": "PropertyValue", name: lang === "ar" ? "النوع" : "Format", value: lang === "ar" ? "قصة + كتاب تلوين" : "Histoire + coloriage" },
+        ],
+        offers: {
+          "@type": "Offer",
+          url,
+          price: dtValue(story.price),
+          priceCurrency: "TND",
+          availability: "https://schema.org/InStock",
+          itemCondition: "https://schema.org/NewCondition",
+          seller: { "@id": `${SITE_URL}/#store` },
+          shippingDetails: {
+            "@type": "OfferShippingDetails",
+            shippingRate: { "@type": "MonetaryAmount", value: dtValue(settings.deliveryFee), currency: "TND" },
+            shippingDestination: { "@type": "DefinedRegion", addressCountry: "TN" },
+          },
+        },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: t("seo.home"), item: absUrl(withLang("/", lang)) },
+          { "@type": "ListItem", position: 2, name: couples ? t("home.couples_title") : t("home.kids_title"), item: absUrl(withLang(listPath, lang)) },
+          { "@type": "ListItem", position: 3, name: title, item: url },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="container-x pt-4 pb-28 md:pt-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(productLd)} />
+      <TrackOnView event={{ type: "view_item", item: { id: story.slug, name: story.title, price: story.price } }} />
       <Link href={couples ? "/histoires?pour=couples" : "/histoires?pour=enfants"} className="inline-flex items-center gap-1 text-sm font-bold text-muted">
         <ChevronLeft className="size-4 rtl:rotate-180" /> {couples ? t("home.couples_title") : t("home.kids_title")}
       </Link>

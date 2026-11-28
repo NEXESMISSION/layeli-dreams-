@@ -17,6 +17,14 @@ export function LangSwitch({ className = "" }: { className?: string }) {
       type="button"
       onClick={() => {
         setLangCookie(lang === "ar" ? "fr" : "ar");
+        // adresse avec ?lang=… (lien partagé, Google) : on l'enlève pour que le nouveau choix s'applique
+        const params = new URLSearchParams(window.location.search);
+        if (params.has("lang")) {
+          params.delete("lang");
+          const q = params.toString();
+          window.location.replace(window.location.pathname + (q ? `?${q}` : ""));
+          return;
+        }
         start(() => router.refresh());
       }}
       aria-label={t("lang.other_aria")}

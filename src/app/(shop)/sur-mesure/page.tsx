@@ -5,12 +5,14 @@ import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { getI18n, localizeStory } from "@/i18n/server";
 import { CustomRequestForm } from "@/components/shop/CustomRequestForm";
+import { pageMeta, jsonLd } from "@/lib/seo";
+import { SITE_URL, absUrl, dtValue, withLang } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return { title: t("custom.title"), description: t("custom.text") };
+  const { t, lang } = await getI18n();
+  return pageMeta({ title: t("seo.custom_title"), description: t("custom.text"), path: "/sur-mesure", lang, image: "/og/histoire-sur-mesure" });
 }
 
 /** Histoire sur mesure : on explique, le client dit pour qui, puis on continue sur WhatsApp ou au téléphone */
@@ -26,8 +28,21 @@ export default async function CustomStoryPage() {
     { icon: PenLine, t: t("sm.how3_t"), d: t("sm.how3_d") },
   ];
 
+  const serviceLd = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: title,
+    description: t("custom.text"),
+    url: absUrl(withLang("/sur-mesure", lang)),
+    image: absUrl(story.coverUrl),
+    provider: { "@id": `${SITE_URL}/#store` },
+    areaServed: { "@type": "Country", name: "Tunisia" },
+    offers: { "@type": "Offer", price: dtValue(story.price), priceCurrency: "TND" },
+  };
+
   return (
     <div className="container-x pt-6 pb-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(serviceLd)} />
       <div className="grid gap-8 lg:grid-cols-[1fr_440px] lg:items-start lg:gap-12">
         <div>
           <div className="flex items-start gap-4">

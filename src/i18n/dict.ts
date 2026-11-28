@@ -467,6 +467,48 @@ export const DICT = {
   "nf.title": ["Cette page s'est endormie…", "هذه الصفحة نامت…"],
   "nf.text": ["Elle n'existe pas ou a été déplacée.", "إنها غير موجودة أو تمّ نقلها."],
   "nf.home": ["Retour à l'accueil", "العودة إلى الرئيسية"],
+
+  /* ---------- Référencement (Google, Bing, IA) ---------- */
+  "seo.home_title": ["Livre personnalisé pour enfant en Tunisie · histoire + coloriage | Layeli Dreams", "كتاب مخصص لطفلك في تونس · قصة وكتاب تلوين | Layeli Dreams"],
+  "seo.home_desc": [
+    "Un livre à lire et à colorier où votre enfant est le héros, avec son vrai visage et son prénom. Envoyez une photo, on crée le livre. Livraison partout en Tunisie, paiement à la livraison.",
+    "كتاب للقراءة والتلوين يكون فيه طفلكم هو البطل، بوجهه الحقيقي واسمه. أرسلوا صورة ونحن نصنع الكتاب. توصيل إلى كل أنحاء تونس والدفع عند الاستلام.",
+  ],
+  "seo.keywords": [
+    "livre personnalisé Tunisie, livre personnalisé enfant, livre de coloriage personnalisé, coloriage avec photo, cadeau personnalisé Tunisie, cadeau enfant Tunisie, cadeau anniversaire enfant, histoire personnalisée, livre avec prénom, cadeau couple personnalisé, cadeau naissance, Sfax, Tunis",
+    "كتاب مخصص, قصة مخصصة للأطفال, كتاب تلوين مخصص, كتاب باسم طفلك, هدية مخصصة تونس, هدية عيد ميلاد طفل, هدية للزوجين, هدية ولادة, قصة بصورة طفلك, صفاقس, تونس",
+  ],
+  "seo.kids_title": ["Livres personnalisés pour enfants : histoire + coloriage", "كتب مخصصة للأطفال: قصة وكتاب تلوين"],
+  "seo.kids_desc": [
+    "Pompier, pilote, pirate, explorateur, docteur… Choisissez l'histoire : votre enfant en est le héros avec son vrai visage, puis il colorie son propre livre. Livraison partout en Tunisie.",
+    "رجل إطفاء، طيّار، قرصان، مستكشف، طبيب… اختاروا القصة: طفلكم هو البطل بوجهه الحقيقي، ومن بعد يلوّن كتابه بنفسه. توصيل إلى كل أنحاء تونس.",
+  ],
+  "seo.couples_title": ["Cadeau couple personnalisé : votre histoire d'amour en livre", "هدية مخصصة للزوجين: قصة حبكم في كتاب"],
+  "seo.couples_desc": [
+    "Votre rencontre, votre mariage, un bébé qui arrive… racontés dans un livre illustré avec vos vrais visages. Un cadeau unique, livré partout en Tunisie, paiement à la livraison.",
+    "تعارفكم، عرسكم، بيبي في الطريق… في كتاب مصوّر بوجوهكم الحقيقية. هدية ما كيفها حتى هدية، توصيل إلى كل أنحاء تونس والدفع عند الاستلام.",
+  ],
+  "seo.all_desc": [
+    "Livres personnalisés pour enfants et couples, à lire et à colorier, avec le vrai visage de vos proches. Envoyez une photo, on s'occupe du reste. Paiement à la livraison partout en Tunisie.",
+    "كتب مخصصة للأطفال وللزوجين، للقراءة والتلوين، بوجوه أحبابكم الحقيقية. أرسلوا صورة ونحن نتكفّل بالباقي. الدفع عند الاستلام في كل أنحاء تونس.",
+  ],
+  "seo.story_title_kids": ["{title} · livre personnalisé à colorier", "{title} · كتاب مخصص للقراءة والتلوين"],
+  "seo.story_title_couples": ["{title} · livre personnalisé pour couple", "{title} · كتاب مخصص للزوجين"],
+  "seo.story_desc_kids": [
+    "{tagline} Une histoire à lire et à colorier avec le vrai visage de votre enfant. {price}, livraison partout en Tunisie, paiement à la livraison.",
+    "{tagline} قصة للقراءة والتلوين بوجه طفلكم الحقيقي. {price}، توصيل إلى كل أنحاء تونس والدفع عند الاستلام.",
+  ],
+  "seo.story_desc_couples": [
+    "{tagline} Votre histoire en livre illustré, avec vos vrais visages. {price}, livraison partout en Tunisie, paiement à la livraison.",
+    "{tagline} حكايتكم في كتاب مصوّر بوجوهكم الحقيقية. {price}، توصيل إلى كل أنحاء تونس والدفع عند الاستلام.",
+  ],
+  "seo.read_desc": ["Feuilletez gratuitement « {title} » page par page, avec vos prénoms, avant de commander.", "تصفّحوا «{title}» مجانًا صفحة بصفحة، بأسمائكم، قبل ما تطلبوا."],
+  "seo.custom_title": ["Histoire sur mesure : un livre personnalisé écrit pour vous", "قصة حسب الطلب: كتاب مخصص مكتوب ليكم"],
+  "seo.contact_desc": [
+    "Une question ? Écrivez-nous sur WhatsApp, appelez-nous ou laissez un message. Réponse rapide, en français ou en arabe.",
+    "عندكم سؤال؟ ابعثولنا على واتساب، كلّمونا ولا خلّيو رسالة. نجاوبو بسرعة بالعربي ولا بالفرنسي.",
+  ],
+  "seo.home": ["Accueil", "الرئيسية"],
 } satisfies Record<string, readonly [string, string]>;
 
 export type DictKey = keyof typeof DICT;

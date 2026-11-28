@@ -9,6 +9,7 @@ import { generateOrderCode } from "@/lib/orders";
 import { publicTrackingUrl } from "@/lib/courier";
 import { ORDER_STATUSES, type OrderStatus } from "@/lib/constants";
 import { getLang } from "@/i18n/server";
+import { sendMetaEvent } from "@/lib/meta-capi";
 
 /**
  * Les messages renvoyés sont des clés de traduction (src/i18n/dict.ts).
@@ -24,7 +25,8 @@ export type FormState = {
 
 /* ---------------------------------- Commande ---------------------------------- */
 
-export type OrderState = FormState & { code?: string };
+/** total : montant réel (millimes) recalculé par le serveur, pour le suivi publicitaire */
+export type OrderState = FormState & { code?: string; total?: number };
 
 export async function placeOrder(_prev: OrderState, formData: FormData): Promise<OrderState> {
   // piège à robots : champ invisible pour les humains
@@ -127,7 +129,17 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
     select: { id: true },
   });
 
-  return { ok: true, code };
+  // Facebook / Instagram : commande envoyée aussi côté serveur (même event_id que le pixel)
+  sendMetaEvent({
+    name: "Purchase",
+    eventId: code,
+    value: subtotal + deliveryFee,
+    contentIds: [...new Set(data.items.map((i) => byId.get(i.storyId)!.slug))],
+    numItems: data.items.reduce((n, i) => n + i.quantity, 0),
+    user: { phone: data.phone, name: data.customerName, city: data.city, governorate: data.governorate },
+  });
+
+  return { ok: true, code, total: subtotal + deliveryFee };
 }
 
 /* ---------------------------------- Contact ---------------------------------- */
@@ -174,6 +186,7 @@ export async function requestCustomStory(_prev: CustomRequestState, formData: Fo
   if (!code) return { ok: false, message: "err.generic" };
 
   await db.customRequest.create({ data: { ...parsed.data, code, lang } });
+  sendMetaEvent({ name: "Lead", eventId: code, user: { phone: parsed.data.phone, name: parsed.data.name } });
   return { ok: true, code, channel: parsed.data.channel, phone: parsed.data.phone };
 }
 

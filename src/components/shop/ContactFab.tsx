@@ -7,6 +7,13 @@ import { MessageCircle, Phone, Mail, X, ShoppingBag, ArrowRight } from "lucide-r
 import { WhatsAppIcon, InstagramIcon, FacebookIcon } from "@/components/icons";
 import { useShop } from "./ShopProvider";
 import { telLink, whatsappLink, cn } from "@/lib/format";
+import { track } from "@/lib/track";
+
+/** WhatsApp et appel = événement « Contact » pour la pub */
+export function trackContactClick(key: string) {
+  if (key === "wa") track({ type: "contact", method: "whatsapp" });
+  else if (key === "tel") track({ type: "contact", method: "phone" });
+}
 
 /** Liens de contact construits à partir des réglages de la boutique */
 export function useContactLinks() {
@@ -83,11 +90,11 @@ export function ContactFab() {
               return (
                 <li key={l.key} className="animate-pop" style={{ animationDelay: `${(links.length - i) * 30}ms` }}>
                   {l.external ? (
-                    <a href={l.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3" onClick={() => setOpen(false)}>
+                    <a href={l.href} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3" onClick={() => { trackContactClick(l.key); setOpen(false); }}>
                       {inner}
                     </a>
                   ) : (
-                    <Link href={l.href} className="flex items-center gap-3" onClick={() => setOpen(false)}>
+                    <Link href={l.href} className="flex items-center gap-3" onClick={() => { trackContactClick(l.key); setOpen(false); }}>
                       {inner}
                     </Link>
                   )}

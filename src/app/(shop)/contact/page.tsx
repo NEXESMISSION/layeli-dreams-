@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { ContactButtons } from "@/components/shop/ContactButtons";
 import { ContactForm } from "@/components/shop/ContactForm";
 import { getSettings } from "@/lib/settings";
@@ -7,8 +8,8 @@ import { getI18n } from "@/i18n/server";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return { title: t("nav.contact") };
+  const { t, lang } = await getI18n();
+  return pageMeta({ title: t("nav.contact"), description: t("seo.contact_desc"), path: "/contact", lang });
 }
 
 export default async function ContactPage() {

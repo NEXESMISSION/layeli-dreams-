@@ -5,12 +5,18 @@ import { getI18n } from "@/i18n/server";
 import { StoryCard } from "@/components/shop/StoryCard";
 import { CustomStoryBanner } from "@/components/shop/CustomStoryBanner";
 import { cn } from "@/lib/format";
+import { pageMeta, jsonLd } from "@/lib/seo";
+import { absUrl, withLang } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return { title: t("cat.all_title") };
+export async function generateMetadata({ searchParams }: { searchParams: Promise<{ pour?: string }> }): Promise<Metadata> {
+  const [{ pour }, { t, lang }] = await Promise.all([searchParams, getI18n()]);
+  if (pour === "enfants")
+    return pageMeta({ title: t("seo.kids_title"), description: t("seo.kids_desc"), path: "/histoires?pour=enfants", lang });
+  if (pour === "couples")
+    return pageMeta({ title: t("seo.couples_title"), description: t("seo.couples_desc"), path: "/histoires?pour=couples", lang });
+  return pageMeta({ title: t("cat.all_title"), description: t("seo.all_desc"), path: "/histoires", lang });
 }
 
 const TABS = [
@@ -21,15 +27,27 @@ const TABS = [
 
 export default async function StoriesPage({ searchParams }: { searchParams: Promise<{ pour?: string }> }) {
   const { pour } = await searchParams;
-  const { t } = await getI18n();
+  const { t, lang } = await getI18n();
   const tab = TABS.find((x) => x.key === pour) ?? TABS[0];
   const stories = await db.story.findMany({
     where: { active: true, custom: false, ...(tab.audience ? { audience: tab.audience } : {}) },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
   });
 
+  const listLd = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    itemListElement: stories.map((s, i) => ({
+      "@type": "ListItem",
+      position: i + 1,
+      url: absUrl(withLang(`/histoires/${s.slug}`, lang)),
+      name: lang === "ar" ? s.titleAr || s.title : s.title,
+    })),
+  };
+
   return (
     <div className="container-x pt-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(listLd)} />
       <h1 className="text-3xl font-semibold sm:text-4xl">
         {tab.key === "enfants" ? t("home.kids_title") : tab.key === "couples" ? t("home.couples_title") : t("cat.all_title")}
       </h1>

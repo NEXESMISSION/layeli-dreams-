@@ -11,6 +11,7 @@ import { placeOrder, type OrderState } from "@/app/(shop)/actions";
 import { GOVERNORATES } from "@/lib/constants";
 import { customerSchema, firstErrors, CUSTOMER_FIELDS } from "@/lib/validation";
 import { cn } from "@/lib/format";
+import { track } from "@/lib/track";
 
 function flash(el: HTMLElement | null) {
   if (!el) return;
@@ -28,10 +29,21 @@ export function CheckoutForm() {
   const [tried, setTried] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const sentPhone = useRef("");
+  const checkoutTracked = useRef(false);
+  const trackItems = () => items.map((i) => ({ id: i.slug, name: i.titles.fr, price: i.unitPrice, quantity: i.quantity }));
+
+  /* Suivi pub : la cliente arrive sur la commande avec son panier */
+  useEffect(() => {
+    if (!ready || items.length === 0 || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    track({ type: "begin_checkout", items: trackItems(), value: total });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, items.length]);
 
   /* Commande envoyée → page merci */
   useEffect(() => {
     if (state.ok && state.code) {
+      track({ type: "purchase", id: state.code, items: trackItems(), value: state.total ?? total });
       try {
         sessionStorage.setItem("ld_last_order", JSON.stringify({ code: state.code, heroes: items.map(itemHeroes), phone: sentPhone.current }));
       } catch {

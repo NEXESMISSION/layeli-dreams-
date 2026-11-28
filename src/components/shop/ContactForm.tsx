@@ -1,16 +1,20 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { sendMessage, type FormState } from "@/app/(shop)/actions";
 import { useShop } from "./ShopProvider";
 import { ErrorText } from "./PhotoSlot";
 import { cn } from "@/lib/format";
+import { track } from "@/lib/track";
 
 export function ContactForm() {
   const { t } = useShop();
   const [state, action, pending] = useActionState<FormState, FormData>(sendMessage, {});
   const e = state.errors ?? {};
+  useEffect(() => {
+    if (state.ok) track({ type: "contact", method: "form" });
+  }, [state.ok]);
 
   if (state.ok) {
     return (

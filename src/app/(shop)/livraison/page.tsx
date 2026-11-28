@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Banknote, Clock, MapPin, Truck } from "lucide-react";
 import { getSettings } from "@/lib/settings";
 import { getI18n } from "@/i18n/server";
@@ -9,8 +10,8 @@ import { formatPrice } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
-  return { title: t("dl.title"), description: t("dl.subtitle") };
+  const { t, lang } = await getI18n();
+  return pageMeta({ title: t("dl.title"), description: t("dl.subtitle"), path: "/livraison", lang });
 }
 
 export default async function DeliveryPage() {

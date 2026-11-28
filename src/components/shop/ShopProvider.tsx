@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { PublicSettings } from "@/lib/settings";
 import { makeT, type Lang, type Messages, type TFunction } from "@/i18n/dict";
 import { formatPrice as fp } from "@/lib/format";
+import { track } from "@/lib/track";
 
 export type CartPhoto = { id: string; thumb: string };
 
@@ -100,6 +101,7 @@ export function ShopProvider({
   const addItem = useCallback((item: Omit<CartItem, "lineId">) => {
     const lineId = crypto.randomUUID();
     setItems((prev) => [...prev, { ...item, lineId }]);
+    track({ type: "add_to_cart", item: { id: item.slug, name: item.titles.fr, price: item.unitPrice, quantity: item.quantity } });
     return lineId;
   }, []);
 

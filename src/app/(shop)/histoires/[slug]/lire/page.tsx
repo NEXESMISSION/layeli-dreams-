@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { getI18n, localizeStory } from "@/i18n/server";
 import { getStoryContent } from "@/content/stories";
 import { BookReader } from "@/components/shop/BookReader";
+import { pageMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const [story, { lang, t }] = await Promise.all([db.story.findUnique({ where: { slug } }), getI18n()]);
   if (!story) return {};
-  return { title: `${t("reader.read")} · ${localizeStory(story, lang).title}` };
+  const title = localizeStory(story, lang).title;
+  return pageMeta({
+    title: `${t("reader.read")} · ${title}`,
+    description: t("seo.read_desc", { title }),
+    path: `/histoires/${story.slug}/lire`,
+    lang,
+    image: `/og/${story.slug}`,
+  });
 }
 
 /** Lecture de l'histoire complète, avec le prénom de l'enfant */

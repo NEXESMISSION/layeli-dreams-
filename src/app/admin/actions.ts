@@ -1,6 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -10,7 +11,8 @@ import { ORDER_STATUSES, STATUS_LABELS, GOVERNORATES, type OrderStatus } from "@
 import { firstErrors, tnPhone } from "@/lib/validation";
 import { dtToMillimes, slugify } from "@/lib/format";
 import { publicMediaUrl, saveFile, sniffImage } from "@/lib/storage";
-import { COURIER_TOKEN_KEY, saveSettings } from "@/lib/settings";
+import { COURIER_TOKEN_KEY, META_CAPI_TOKEN_KEY, saveSettings } from "@/lib/settings";
+import { allPublicUrls, pingIndexNow, storyUrls } from "@/lib/indexnow";
 import { createCourierShipment, fetchCourierStatus } from "@/lib/courier";
 
 export type ActionState = { ok?: boolean; message?: string; errors?: Record<string, string> };
@@ -269,6 +271,7 @@ export async function saveStory(_prev: ActionState, fd: FormData): Promise<Actio
   if (id) await db.story.update({ where: { id }, data });
   else await db.story.create({ data: { ...data, coverUrl: coverUrl! } });
 
+  after(() => pingIndexNow(storyUrls(slug)));
   revalidatePath("/", "layout");
   redirect("/admin/histoires?ok=1");
 }
@@ -280,6 +283,7 @@ export async function toggleStory(fd: FormData) {
   const story = await db.story.findUnique({ where: { id } });
   if (!story) return;
   await db.story.update({ where: { id }, data: { [field]: !story[field] } });
+  after(() => pingIndexNow(storyUrls(story.slug)));
   revalidatePath("/", "layout");
 }
 
@@ -287,7 +291,8 @@ export async function deleteStory(fd: FormData) {
   await requireUser({ admin: true });
   const id = str(fd, "id");
   // l'histoire sur mesure fait marcher le bouton « Sur mesure » : on la masque plutôt que de la supprimer
-  await db.story.delete({ where: { id, custom: false } }).catch(() => null);
+  const removed = await db.story.delete({ where: { id, custom: false } }).catch(() => null);
+  if (removed) after(() => pingIndexNow(storyUrls(removed.slug)));
   revalidatePath("/", "layout");
   redirect("/admin/histoires");
 }
@@ -418,6 +423,23 @@ export async function updateOwnName(fd: FormData) {
 /* ================================ Paramètres ================================ */
 
 const urlOrEmpty = z.union([z.literal(""), z.url("Lien invalide (commencez par https://)")]);
+const verificationCode = z.union([z.literal(""), z.string().regex(/^[A-Za-z0-9_-]{8,120}$/, "Collez la balise meta entière ou seulement le code")]);
+
+/** Accepte la balise entière <meta name="…" content="CODE" /> ou seulement le code */
+function metaContent(v: string) {
+  const m = v.match(/contents*=s*["']([^"']+)["']/i);
+  return (m ? m[1] : v).trim();
+}
+
+/** Bouton « Prévenir les moteurs de recherche » : envoie toutes les pages à Bing (IndexNow) */
+export async function notifySearchEngines(_prev: ActionState): Promise<ActionState> {
+  await requireUser({ admin: true });
+  const urls = await allPublicUrls();
+  const ok = await pingIndexNow(urls);
+  return ok
+    ? { ok: true, message: `${urls.length} pages envoyées à Bing, Yandex et Seznam (IndexNow). Google lit le plan du site tout seul.` }
+    : { ok: false, message: "Envoi impossible pour le moment (réessayez plus tard)." };
+}
 
 export async function saveShopSettings(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireUser({ admin: true });
@@ -440,6 +462,12 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
       courierCreateUrl: urlOrEmpty,
       courierStatusUrl: z.string().trim().max(400),
       courierTrackingUrl: z.string().trim().max(400),
+      googleVerification: verificationCode,
+      bingVerification: verificationCode,
+      gaMeasurementId: z.union([z.literal(""), z.string().regex(/^G-[A-Z0-9]{4,16}$/, "Format attendu : G-XXXXXXXXXX")]),
+      metaPixelId: z.union([z.literal(""), z.string().regex(/^d{10,20}$/, "Uniquement des chiffres (15 ou 16 en général)")]),
+      metaTestEventCode: z.union([z.literal(""), z.string().regex(/^[A-Z0-9]{3,20}$/, "Code invalide (ex. TEST12345)")]),
+      tiktokPixelId: z.union([z.literal(""), z.string().regex(/^[A-Z0-9]{10,30}$/, "ID TikTok invalide")]),
     })
     .safeParse({
       shopName: str(fd, "shopName"),
@@ -458,6 +486,12 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
       courierCreateUrl: str(fd, "courierCreateUrl"),
       courierStatusUrl: str(fd, "courierStatusUrl"),
       courierTrackingUrl: str(fd, "courierTrackingUrl"),
+      googleVerification: metaContent(str(fd, "googleVerification")),
+      bingVerification: metaContent(str(fd, "bingVerification")),
+      gaMeasurementId: str(fd, "gaMeasurementId").toUpperCase(),
+      metaPixelId: str(fd, "metaPixelId").replace(/s/g, ""),
+      metaTestEventCode: str(fd, "metaTestEventCode").toUpperCase(),
+      tiktokPixelId: str(fd, "tiktokPixelId").toUpperCase(),
     });
   if (!parsed.success) return { ok: false, errors: firstErrors(parsed.error), message: "Vérifiez les champs en rouge." };
   const d = parsed.data;
@@ -468,7 +502,9 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
     return { ok: false, errors: { courierCreateUrl: "Obligatoire en mode API" } };
   }
   const token = String(fd.get("courierApiToken") ?? "").trim();
+  const capi = String(fd.get("metaCapiToken") ?? "").trim().slice(0, 600);
   await saveSettings({
+    ...(capi ? { [META_CAPI_TOKEN_KEY]: capi === "-" ? "" : capi } : {}),
     ...d,
     deliveryFee: dtToMillimes(d.deliveryFee),
     freeDeliveryFrom: dtToMillimes(d.freeDeliveryFrom),

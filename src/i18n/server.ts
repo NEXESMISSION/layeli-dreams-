@@ -5,11 +5,15 @@ import { makeT, messagesFor, type Lang } from "./dict";
 
 export const LANG_COOKIE = "ld_lang";
 
-/** Langue du visiteur : choix enregistré, sinon langue du téléphone, sinon français */
+/** Langue du visiteur : ?lang= dans l'adresse, sinon choix enregistré, sinon langue du téléphone, sinon français */
 export const getLang = cache(async (): Promise<Lang> => {
+  const h = await headers();
+  // posé par src/proxy.ts quand l'adresse contient ?lang=ar ou ?lang=fr
+  const forced = h.get("x-ld-lang");
+  if (forced === "ar" || forced === "fr") return forced;
   const c = (await cookies()).get(LANG_COOKIE)?.value;
   if (c === "ar" || c === "fr") return c;
-  const accept = (await headers()).get("accept-language") ?? "";
+  const accept = h.get("accept-language") ?? "";
   return /^\s*ar\b/i.test(accept) ? "ar" : "fr";
 });
 

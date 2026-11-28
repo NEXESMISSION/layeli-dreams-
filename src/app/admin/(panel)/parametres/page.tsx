@@ -1,16 +1,17 @@
-import { Store, Truck, Phone, PlugZap } from "lucide-react";
+import { Store, Truck, Phone, PlugZap, Search, Megaphone, Send } from "lucide-react";
 import { requireUser } from "@/lib/auth";
-import { getCourierToken, getSettings } from "@/lib/settings";
+import { getCourierToken, getMetaCapiToken, getSettings } from "@/lib/settings";
+import { SITE_URL } from "@/lib/site";
 import { millimesToDt } from "@/lib/format";
 import { PageHeader } from "@/components/admin/ui";
 import { FieldError, StatefulForm, SubmitButton } from "@/components/admin/forms";
-import { saveShopSettings } from "@/app/admin/actions";
+import { notifySearchEngines, saveShopSettings } from "@/app/admin/actions";
 
 export const metadata = { title: "Paramètres" };
 
 export default async function SettingsPage() {
   await requireUser({ admin: true });
-  const [s, token] = await Promise.all([getSettings(), getCourierToken()]);
+  const [s, token, capi] = await Promise.all([getSettings(), getCourierToken(), getMetaCapiToken()]);
 
   return (
     <>
@@ -64,9 +65,45 @@ export default async function SettingsPage() {
           </div>
         </section>
 
+        <section className="a-card grid gap-4 p-5 sm:grid-cols-2" id="referencement">
+          <div className="sm:col-span-2">
+            <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold"><Search className="size-4 text-night-400" /> Google & Bing (référencement)</h2>
+            <p className="mt-1 text-sm text-muted">
+              Pour prouver que le site est à vous. Choisissez la méthode « Balise HTML » puis collez la balise entière ou seulement le code.
+              Plan du site à déclarer : <span className="font-mono text-ink">{SITE_URL}/sitemap.xml</span>
+            </p>
+          </div>
+          <Field label="Google Search Console" name="googleVerification" defaultValue={s.googleVerification} placeholder='<meta name="google-site-verification" content="…" />' autoComplete="off" hint="search.google.com/search-console → Ajouter une propriété → Préfixe d'URL" />
+          <Field label="Bing Webmaster Tools" name="bingVerification" defaultValue={s.bingVerification} placeholder='<meta name="msvalidate.01" content="…" />' autoComplete="off" hint="bing.com/webmasters → Ajouter un site → Balise meta" />
+          <Field label="Google Analytics 4 (ID de mesure)" name="gaMeasurementId" defaultValue={s.gaMeasurementId} placeholder="G-XXXXXXXXXX" autoComplete="off" hint="analytics.google.com → Admin → Flux de données → Web" />
+        </section>
+
+        <section className="a-card grid gap-4 p-5 sm:grid-cols-2" id="pixels">
+          <div className="sm:col-span-2">
+            <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold"><Megaphone className="size-4 text-night-400" /> Publicité : pixels Facebook / Instagram et TikTok</h2>
+            <p className="mt-1 text-sm text-muted">
+              Dès qu&apos;un ID est collé ici, le site envoie : vue d&apos;une histoire, ajout au panier, début de commande, commande validée (avec le montant),
+              demande sur mesure et clic WhatsApp / appel. Laissez vide pour désactiver.
+            </p>
+          </div>
+          <Field label="Meta Pixel — ID du pixel" name="metaPixelId" defaultValue={s.metaPixelId} placeholder="123456789012345" inputMode="numeric" autoComplete="off" hint="business.facebook.com → Gestionnaire d'événements → votre pixel (15-16 chiffres)" />
+          <Field label="Meta — jeton de l'API Conversions" name="metaCapiToken" type="password" autoComplete="off" placeholder={capi ? "•••••••• (enregistré — laissez vide pour garder)" : "Optionnel, recommandé"} hint={capi ? "Tapez « - » pour l'effacer" : "Pixel → Paramètres → API Conversions → Générer un jeton d'accès. Les commandes arrivent même avec un bloqueur de pub."} />
+          <Field label="Meta — code de test (optionnel)" name="metaTestEventCode" defaultValue={s.metaTestEventCode} placeholder="TEST12345" autoComplete="off" hint="Seulement pendant un test dans « Tester les événements », puis videz-le" />
+          <Field label="TikTok Pixel — ID" name="tiktokPixelId" defaultValue={s.tiktokPixelId} placeholder="CXXXXXXXXXXXXXXXXXXX" autoComplete="off" hint="ads.tiktok.com → Outils → Événements → Web" />
+        </section>
+
         <div className="sticky bottom-20 z-10 lg:bottom-4">
           <SubmitButton className="a-btn-primary min-h-12 w-full shadow-lift">Enregistrer les paramètres</SubmitButton>
         </div>
+      </StatefulForm>
+
+      <StatefulForm action={notifySearchEngines} className="a-card mt-4 p-5">
+        <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold"><Send className="size-4 text-night-400" /> Prévenir les moteurs de recherche</h2>
+        <p className="mt-1 mb-3 text-sm text-muted">
+          Envoie toutes les pages du site à Bing (qui alimente aussi ChatGPT et Copilot), Yandex et Seznam. C&apos;est déjà fait tout seul quand une histoire change ;
+          utile après de gros changements. Résumé pour les IA : <span className="font-mono text-ink">{SITE_URL}/llms.txt</span>
+        </p>
+        <SubmitButton className="a-btn-ghost">Envoyer toutes les pages</SubmitButton>
       </StatefulForm>
     </>
   );

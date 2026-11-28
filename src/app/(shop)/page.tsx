@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { pageMeta, jsonLd } from "@/lib/seo";
 import { ArrowRight, Banknote, BookOpen, Camera, ChevronDown, Gift, Heart, ShieldCheck, Sparkles, Truck, WandSparkles } from "lucide-react";
 import { CustomStoryBanner } from "@/components/shop/CustomStoryBanner";
 import { db } from "@/lib/db";
@@ -10,9 +12,21 @@ import { Stars } from "@/components/icons";
 export const dynamic = "force-dynamic";
 
 const STEP_ICONS = [BookOpen, Camera, Gift];
+const FAQ = [7, 1, 2, 3, 4, 5, 6];
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { t, lang } = await getI18n();
+  return pageMeta({ title: t("seo.home_title"), description: t("seo.home_desc"), path: "/", lang, absoluteTitle: true });
+}
 
 export default async function HomePage() {
   const { t } = await getI18n();
+  // questions fréquentes lisibles par Google et les assistants IA
+  const faqLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map((n) => ({ "@type": "Question", name: t(`faq.${n}.q`), acceptedAnswer: { "@type": "Answer", text: t(`faq.${n}.a`) } })),
+  };
   const [featured, covers] = await Promise.all([
     db.story.findMany({ where: { active: true, featured: true, custom: false }, orderBy: { sortOrder: "asc" }, take: 8 }),
     db.story.findMany({ where: { active: true, custom: false }, orderBy: { sortOrder: "asc" }, take: 3, select: { coverUrl: true } }),
@@ -28,6 +42,7 @@ export default async function HomePage() {
 
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(faqLd)} />
       {/* HERO */}
       <section className="relative overflow-hidden">
         <Stars className="pointer-events-none absolute end-4 top-6 w-28 text-gold/70" />
@@ -158,7 +173,7 @@ export default async function HomePage() {
       <section className="container-x mt-14 max-w-3xl" aria-labelledby="faq">
         <h2 id="faq" className="text-2xl font-semibold sm:text-3xl">{t("home.faq")}</h2>
         <div className="mt-5 space-y-2.5">
-          {[7, 1, 2, 3, 4, 5, 6].map((n) => (
+          {FAQ.map((n) => (
             <details key={n} className="group card px-5 py-1 open:pb-4">
               <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 font-extrabold [&::-webkit-details-marker]:hidden">
                 {t(`faq.${n}.q`)}
