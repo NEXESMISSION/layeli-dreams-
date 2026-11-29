@@ -8,7 +8,7 @@ import { ErrorText } from "./PhotoSlot";
 import type { OrderStatus } from "@/lib/constants";
 import { cn, formatDate } from "@/lib/format";
 
-const FLOW: OrderStatus[] = ["new", "confirmed", "in_production", "ready", "shipped", "delivered"];
+const FLOW: OrderStatus[] = ["new", "confirmed", "preview", "in_production", "ready", "shipped", "delivered"];
 
 export function TrackForm() {
   const { t, lang, price } = useShop();

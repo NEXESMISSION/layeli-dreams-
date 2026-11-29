@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ArrowRight, BookOpen, ChevronLeft, Banknote, Truck, Users, Baby } from "lucide-react";
+import { ArrowRight, BookOpen, ChevronLeft, Banknote, Eye, Truck, Users, Baby } from "lucide-react";
 import { getStoryContent, personalize } from "@/content/stories";
 import { ColoringIllustration } from "@/components/shop/BookReader";
 import { db } from "@/lib/db";
@@ -83,7 +83,7 @@ export default async function StoryPage({ params, searchParams }: Props) {
           : { "@type": "PeopleAudience", ...(ages[0] ? { suggestedMinAge: ages[0] } : {}), ...(ages[1] ? { suggestedMaxAge: ages[1] } : {}) },
         additionalProperty: [
           { "@type": "PropertyValue", name: lang === "ar" ? "عدد الصفحات" : "Pages", value: story.pages },
-          { "@type": "PropertyValue", name: lang === "ar" ? "النوع" : "Format", value: lang === "ar" ? "قصة + كتاب تلوين" : "Histoire + coloriage" },
+          { "@type": "PropertyValue", name: lang === "ar" ? "النوع" : "Format", value: lang === "ar" ? "قصة + كتاب تلوين، A4، مع 6 أقلام تلوين" : "Histoire + coloriage, A4, 6 crayons offerts" },
         ],
         offers: {
           "@type": "Offer",
@@ -188,10 +188,14 @@ export default async function StoryPage({ params, searchParams }: Props) {
             </Link>
           )}
 
-          <ul className="mt-6 grid grid-cols-3 gap-2 text-center text-[13px] font-bold">
+          <ul className="mt-6 grid grid-cols-2 gap-2 text-center text-[13px] font-bold sm:grid-cols-4">
             <li className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
               <BookOpen className="mx-auto mb-1 size-5 text-night-500" />
               {t("story.pages", { n: story.pages })}
+            </li>
+            <li className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
+              <Eye className="mx-auto mb-1 size-5 text-night-500" />
+              {t("story.preview")}
             </li>
             <li className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
               <Banknote className="mx-auto mb-1 size-5 text-night-500" />

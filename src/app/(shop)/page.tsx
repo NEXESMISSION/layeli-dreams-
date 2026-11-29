@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { pageMeta, jsonLd } from "@/lib/seo";
-import { ArrowRight, Banknote, BookOpen, Camera, ChevronDown, Gift, Heart, ShieldCheck, Sparkles, Truck, WandSparkles } from "lucide-react";
+import { ArrowRight, Banknote, BookOpen, Camera, ChevronDown, Eye, Gift, Heart, Pencil, ShieldCheck, Sparkles, Truck, WandSparkles } from "lucide-react";
 import { CustomStoryBanner } from "@/components/shop/CustomStoryBanner";
 import { db } from "@/lib/db";
 import { getI18n } from "@/i18n/server";
@@ -12,7 +12,7 @@ import { Stars } from "@/components/icons";
 export const dynamic = "force-dynamic";
 
 const STEP_ICONS = [BookOpen, Camera, Gift];
-const FAQ = [7, 1, 2, 3, 4, 5, 6];
+const FAQ = [7, 8, 1, 2, 3, 4, 5, 6];
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t, lang } = await getI18n();
@@ -36,7 +36,7 @@ export default async function HomePage() {
   const why = [
     { icon: Heart, n: 1 },
     { icon: ShieldCheck, n: 2 },
-    { icon: Truck, n: 3 },
+    { icon: Eye, n: 3 },
     { icon: Banknote, n: 4 },
   ];
 
@@ -66,6 +66,8 @@ export default async function HomePage() {
             <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-ink/70">
               <li className="flex items-center gap-1.5"><Banknote className="size-4 text-night-500" /> {t("home.cod")}</li>
               <li className="flex items-center gap-1.5"><Truck className="size-4 text-night-500" /> {t("home.everywhere")}</li>
+              <li className="flex items-center gap-1.5"><Eye className="size-4 text-night-500" /> {t("home.preview")}</li>
+              <li className="flex items-center gap-1.5"><Pencil className="size-4 text-night-500" /> {t("home.crayons")}</li>
             </ul>
           </div>
 

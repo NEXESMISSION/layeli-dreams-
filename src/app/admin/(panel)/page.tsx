@@ -23,7 +23,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
 
   const [newCount, inProgress, shipped, deliveredMonth, revenue, unread, recent, lastDays, settings, mine, newCustom] = await Promise.all([
     db.order.count({ where: { status: "new" } }),
-    db.order.count({ where: { status: { in: ["confirmed", "in_production", "ready"] } } }),
+    db.order.count({ where: { status: { in: ["confirmed", "preview", "in_production", "ready"] } } }),
     db.order.count({ where: { status: "shipped" } }),
     db.order.count({ where: { status: "delivered", updatedAt: { gte: monthStart } } }),
     db.order.aggregate({ _sum: { total: true }, where: { createdAt: { gte: monthStart }, status: { not: "cancelled" } } }),

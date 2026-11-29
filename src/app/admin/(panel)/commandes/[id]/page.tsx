@@ -24,10 +24,11 @@ import {
 
 export const metadata = { title: "Commande" };
 
-const FLOW: OrderStatus[] = ["new", "confirmed", "in_production", "ready", "shipped", "delivered"];
+const FLOW: OrderStatus[] = ["new", "confirmed", "preview", "in_production", "ready", "shipped", "delivered"];
 const NEXT_LABEL: Partial<Record<OrderStatus, string>> = {
   new: "Confirmer la commande",
-  confirmed: "Lancer la création",
+  confirmed: "Aperçu envoyé sur WhatsApp",
+  preview: "Aperçu validé : lancer l'impression",
   in_production: "Marquer comme prête",
   ready: "Marquer comme expédiée",
   shipped: "Marquer comme livrée",
@@ -57,6 +58,21 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const waConfirm = arabic
     ? `مرحبًا ${firstName} 👋 معكم ${settings.shopName}. استلمنا طلبكم ${order.code} (${formatPrice(order.total, "ar")}، الدفع عند الاستلام). هل يمكنكم تأكيد العنوان: ${order.address}، ${order.city}، ${order.governorate}؟`
     : `Bonjour ${firstName} 👋 C'est ${settings.shopName}. Nous avons bien reçu votre commande ${order.code} (${formatPrice(order.total)}, paiement à la livraison). Pouvez-vous nous confirmer l'adresse : ${order.address}, ${order.city}, ${order.governorate} ?`;
+  // Règle Layeli : on envoie l'aperçu de la couverture sur WhatsApp et on n'imprime qu'après le « OK » de la cliente
+  const heroNames = [
+    ...new Set(
+      order.items
+        .map((i) => {
+          const p = parsePersonalization(i.personalization);
+          return p.partnerName ? `${p.heroName} & ${p.partnerName}` : p.heroName;
+        })
+        .filter(Boolean),
+    ),
+  ].join(arabic ? " و" : " et ");
+  const waPreview = arabic
+    ? `عسلامة ${firstName} 🌙 معاك ${settings.shopName}. هاذا غلاف كتاب ${heroNames} (الطلب ${order.code}). كان عجبك، ابعثلنا « OK » ونبداو الطباعة. التوصيل في أيّامات قليلة والخلاص كي يوصلك.`
+    : `Bonjour ${firstName} 🌙 C'est ${settings.shopName}. Voici l'aperçu de la couverture du livre de ${heroNames} (commande ${order.code}). Si tout vous plaît, répondez « OK » et on lance l'impression. Livraison en quelques jours, paiement à la livraison.`;
+  const showPreview = status === "confirmed" || status === "preview";
   const trackingLink = publicTrackingUrl(settings.courierTrackingUrl, order.trackingNumber);
   const booksCount = order.items.reduce((n, i) => n + i.quantity, 0);
 
@@ -83,7 +99,17 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         <a href={whatsappLink(order.phone, waConfirm)} target="_blank" rel="noopener noreferrer" className="a-btn min-h-12 bg-[#25D366] text-white hover:brightness-95">
           <WhatsAppIcon className="size-4" /> WhatsApp
         </a>
+        {showPreview && (
+          <a href={whatsappLink(order.phone, waPreview)} target="_blank" rel="noopener noreferrer" className="a-btn col-span-2 min-h-12 bg-fuchsia-600 text-white hover:brightness-95">
+            <WhatsAppIcon className="size-4" /> Envoyer l&apos;aperçu
+          </a>
+        )}
       </div>
+      {showPreview && (
+        <p className="-mt-2 mb-4 rounded-xl bg-fuchsia-50 px-4 py-2.5 text-sm font-semibold text-fuchsia-900">
+          Avant d&apos;imprimer : envoyez l&apos;image de la couverture sur WhatsApp avec ce message, puis passez la commande à « Aperçu envoyé ». On imprime seulement après le « OK » de la cliente.
+        </p>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-[1fr_360px] lg:items-start">
         <div className="space-y-4">

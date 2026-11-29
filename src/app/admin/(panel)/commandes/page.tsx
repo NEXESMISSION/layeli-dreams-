@@ -13,7 +13,7 @@ const PER_PAGE = 30;
 const GROUPS: Record<string, { label: string; statuses?: OrderStatus[] }> = {
   toutes: { label: "Toutes" },
   new: { label: "Nouvelles", statuses: ["new"] },
-  "en-cours": { label: "En cours", statuses: ["confirmed", "in_production", "ready"] },
+  "en-cours": { label: "En cours", statuses: ["confirmed", "preview", "in_production", "ready"] },
   shipped: { label: "Expédiées", statuses: ["shipped"] },
   delivered: { label: "Livrées", statuses: ["delivered"] },
   cancelled: { label: "Annulées", statuses: ["cancelled"] },

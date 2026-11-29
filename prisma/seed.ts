@@ -24,7 +24,7 @@ const STORIES = [
       "Ce soir, votre enfant enfile son casque d'astronaute et décolle vers la Lune ! En chemin, il rencontre des étoiles bavardes, une comète farceuse et un petit extraterrestre qui deviendra son meilleur ami. Une histoire douce pour rêver grand avant de dormir.\n\nUne histoire à lire et à colorier : votre enfant apparaît sur chaque page avec son vrai visage, dessiné d'après sa photo, et son prénom tout au long du récit.",
     audience: "kids",
     ageRange: "3–8 ans",
-    pages: 28,
+    pages: 20,
     price: 59900,
     coverUrl: "/covers/lune.jpg",
     photosRequired: 1,
@@ -39,7 +39,7 @@ const STORIES = [
       "Sac à dos sur l'épaule, votre enfant part explorer une jungle mystérieuse. Un lion timide, un perroquet qui parle trop et une famille de singes l'aident à retrouver le trésor caché. Une histoire sur l'amitié et la confiance en soi.\n\nUne histoire à lire et à colorier : votre enfant en est le héros, avec son vrai visage et son prénom.",
     audience: "kids",
     ageRange: "3–7 ans",
-    pages: 24,
+    pages: 20,
     price: 54900,
     coverUrl: "/covers/jungle.jpg",
     photosRequired: 1,
@@ -54,7 +54,7 @@ const STORIES = [
       "Sous la mer, un petit poisson a perdu sa couleur. Votre enfant plonge avec lui à travers les coraux, les grottes et les forêts d'algues pour la retrouver. Une histoire tendre sur la générosité.\n\nIdéal pour les plus petits : phrases courtes et grands dessins faciles à colorier, avec le visage de votre enfant.",
     audience: "kids",
     ageRange: "2–6 ans",
-    pages: 24,
+    pages: 20,
     price: 54900,
     coverUrl: "/covers/ocean.jpg",
     photosRequired: 1,
@@ -69,7 +69,7 @@ const STORIES = [
       "Chaque nuit, quand votre enfant ferme les yeux, il entre dans un royaume où les nuages sont en barbe à papa et où les dragons ont peur du noir. Il devra aider tout le royaume à retrouver le sommeil.\n\nChoisissez garçon ou fille : les dessins à colorier s'adaptent à votre enfant, avec son vrai visage.",
     audience: "kids",
     ageRange: "3–8 ans",
-    pages: 28,
+    pages: 20,
     price: 59900,
     coverUrl: "/covers/royaume.jpg",
     photosRequired: 1,
@@ -99,7 +99,7 @@ const STORIES = [
       "Le premier regard, le premier rendez-vous, les fous rires et les promesses… Nous transformons votre histoire en un livre à lire et à colorier ensemble, où vous êtes les héros avec vos vrais visages.\n\nUn cadeau unique pour un anniversaire, des fiançailles, un mariage ou la Saint-Valentin.",
     audience: "couples",
     ageRange: null,
-    pages: 32,
+    pages: 20,
     price: 79900,
     coverUrl: "/covers/amour.svg",
     photosRequired: 2,
@@ -114,7 +114,7 @@ const STORIES = [
       "Paris, Istanbul, Tokyo, Djerba… Montez dans une montgolfière et faites le tour du monde à deux. Chaque page est une nouvelle destination à lire et à colorier ensemble.\n\nParfait pour un voyage de noces ou un couple qui adore voyager.",
     audience: "couples",
     ageRange: null,
-    pages: 32,
+    pages: 20,
     price: 79900,
     coverUrl: "/covers/voyage.svg",
     photosRequired: 2,
@@ -129,7 +129,7 @@ const STORIES = [
       "Lanternes dorées, palais de Médina et tapis volant : vivez votre propre conte des mille et une nuits. Une histoire romantique et magique, inspirée des contes de chez nous.\n\nNotre histoire signature, à lire et à colorier à deux — un cadeau qui laisse sans voix.",
     audience: "couples",
     ageRange: null,
-    pages: 36,
+    pages: 20,
     price: 89900,
     coverUrl: "/covers/nuits.svg",
     photosRequired: 2,
@@ -158,10 +158,10 @@ const STORIES = [
 /** 12 histoires ajoutées (métiers, aventures, famille, couples) */
 function NEW_STORIES() {
   const kid = (slug: string, title: string, tagline: string, description: string, ageRange: string, price: number, cover: string, sortOrder: number, featured = false) => ({
-    slug, title, tagline, description, audience: "kids", ageRange, pages: 24, price, coverUrl: `/covers/${cover}.svg`, photosRequired: 1, featured, sortOrder,
+    slug, title, tagline, description, audience: "kids", ageRange, pages: 20, price, coverUrl: `/covers/${cover}.svg`, photosRequired: 1, featured, sortOrder,
   });
   const couple = (slug: string, title: string, tagline: string, description: string, price: number, cover: string, sortOrder: number, featured = false) => ({
-    slug, title, tagline, description, audience: "couples", ageRange: null, pages: 32, price, coverUrl: `/covers/${cover}.svg`, photosRequired: 2, featured, sortOrder,
+    slug, title, tagline, description, audience: "couples", ageRange: null, pages: 20, price, coverUrl: `/covers/${cover}.svg`, photosRequired: 2, featured, sortOrder,
   });
   const P = "\n\nUne histoire à lire et à colorier : votre enfant est dessiné sur chaque page avec son vrai visage, d'après sa photo, et son prénom tout au long de l'histoire.";
   return [

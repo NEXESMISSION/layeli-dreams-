@@ -28,6 +28,7 @@ export const GOVERNORATES = [
 export const ORDER_STATUSES = [
   "new",
   "confirmed",
+  "preview",
   "in_production",
   "ready",
   "shipped",
@@ -40,6 +41,7 @@ export type OrderStatus = (typeof ORDER_STATUSES)[number];
 export const STATUS_LABELS: Record<OrderStatus, string> = {
   new: "Nouvelle",
   confirmed: "Confirmée",
+  preview: "Aperçu envoyé",
   in_production: "En création",
   ready: "Prête à expédier",
   shipped: "Expédiée",
@@ -50,7 +52,8 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
 /** Texte montré au client sur la page de suivi */
 export const STATUS_CUSTOMER_TEXT: Record<OrderStatus, string> = {
   new: "Commande reçue — nous allons vous appeler pour confirmer.",
-  confirmed: "Commande confirmée — votre histoire va bientôt être créée.",
+  confirmed: "Commande confirmée — nous préparons l'aperçu de la couverture.",
+  preview: "L'aperçu de la couverture vous a été envoyé sur WhatsApp. Dès que vous le validez, on imprime.",
   in_production: "Notre équipe crée et imprime votre histoire.",
   ready: "Votre livre est prêt et attend le livreur.",
   shipped: "Votre colis est chez le livreur, en route vers vous.",
@@ -61,6 +64,7 @@ export const STATUS_CUSTOMER_TEXT: Record<OrderStatus, string> = {
 export const STATUS_STYLES: Record<OrderStatus, string> = {
   new: "bg-coral-100 text-coral-700 ring-coral-200",
   confirmed: "bg-sky-100 text-sky-800 ring-sky-200",
+  preview: "bg-fuchsia-100 text-fuchsia-800 ring-fuchsia-200",
   in_production: "bg-violet-100 text-violet-800 ring-violet-200",
   ready: "bg-amber-100 text-amber-800 ring-amber-200",
   shipped: "bg-indigo-100 text-indigo-800 ring-indigo-200",

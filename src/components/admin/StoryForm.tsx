@@ -49,7 +49,7 @@ export function StoryForm({ story }: { story?: Story }) {
           </div>
           <Field label="Prix (DT)" name="price" defaultValue={story ? millimesToDt(story.price) : ""} placeholder="59.900" inputMode="decimal" />
           <Field label="Âge (enfants)" name="ageRange" defaultValue={story?.ageRange ?? ""} placeholder="3–8 ans" />
-          <Field label="Nombre de pages" name="pages" type="number" min={1} defaultValue={String(story?.pages ?? 24)} />
+          <Field label="Nombre de pages" name="pages" type="number" min={1} defaultValue={String(story?.pages ?? 20)} />
           <div>
             <label htmlFor="photosRequired" className="a-label">Photos demandées au client</label>
             <select id="photosRequired" name="photosRequired" defaultValue={String(story?.photosRequired ?? 1)} className="a-field">

@@ -7,6 +7,14 @@ Created with ChatGPT (logo + identity + covers), then applied to the site.
 - **Custom stories ("Sur mesure"):** a story written for the customer (love story, partner, family…), built together on WhatsApp or by phone. Not necessarily a coloring book.
 - On the site, the book preview shows each page "half coloured" (part to colour, part coloured, a crayon on the line) to show the idea.
 
+### Format (decided 29 Nov 2026)
+- A4 landscape, about 20 pages: for each of the 8 scenes, the story text and a large drawing to colour with the child's real face. Plus a dedication page, a "colour your portrait" page and an end page.
+- Colour soft cover, thick paper (about 160 g) so felt-tip pens don't bleed through.
+- Delivered in a pouch with a small Layeli card and 6 colouring crayons.
+
+### Preview before printing (rule)
+A personalised book can't be resold if the parcel is refused. So: after the phone confirmation, we send the cover with the child's face on WhatsApp ("Envoyer l'aperçu" button in the admin order page), set the order to "Aperçu envoyé", and print only after the customer replies "OK".
+
 ### Making the real coloring pages with ChatGPT
 For each page, send the colour illustration with: "Transform this illustration into a clean black-and-white coloring book page for children: thick, smooth black outlines on a pure white background, no shading, no grey, no text, large simple areas easy to colour. Keep the child's face recognisable from the reference photo."
 

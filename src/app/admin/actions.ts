@@ -138,7 +138,7 @@ export async function saveTracking(fd: FormData) {
   await db.order.update({ where: { id }, data: { trackingNumber, courierName } });
   if (trackingNumber && trackingNumber !== order.trackingNumber) {
     await logEvent(id, user.id, "courier", `N° de suivi ${courierName ? `${courierName} ` : ""}: ${trackingNumber}`);
-    if (["new", "confirmed", "in_production", "ready"].includes(order.status)) {
+    if (["new", "confirmed", "preview", "in_production", "ready"].includes(order.status)) {
       await db.order.update({ where: { id }, data: { status: "shipped" } });
       await logEvent(id, user.id, "status", `${STATUS_LABELS[order.status as OrderStatus]} → ${STATUS_LABELS.shipped}`, "shipped");
     }
