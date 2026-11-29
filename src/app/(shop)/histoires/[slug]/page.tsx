@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ArrowRight, BookOpen, ChevronLeft, Banknote, Eye, Truck, Users, Baby } from "lucide-react";
-import { getStoryContent, personalize } from "@/content/stories";
-import { ColoringIllustration } from "@/components/shop/BookReader";
+import { bookImage, getBook, pageFile } from "@/content/books";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
@@ -53,10 +52,8 @@ export default async function StoryPage({ params, searchParams }: Props) {
   ]);
   const couples = story.audience === "couples";
   const { title, tagline, description } = localizeStory(story, lang);
-  const content = getStoryContent(story.slug);
-  const sample = couples
-    ? { name: t("reader.default_p1"), partner: t("reader.default_p2") }
-    : { name: t("reader.default_boy"), gender: "boy" as const };
+  // vrai livre de coloriage disponible pour cette histoire ?
+  const book = getBook(story.slug);
   const steps = couples
     ? [t("wz.heroes"), t("wz.photos"), t("wz.message"), t("wz.step_review")]
     : [t("wz.hero"), t("wz.photos"), t("wz.message"), t("wz.step_review")];
@@ -164,25 +161,26 @@ export default async function StoryPage({ params, searchParams }: Props) {
               editLineId={modifier}
               autoOpen={creer === "1"}
             />
-            {content && (
+            {book && (
               <Link href={`/histoires/${story.slug}/lire`} className="btn-ghost mt-2.5 w-full text-[16px]">
                 <BookOpen className="size-5 text-night-600" /> {t("reader.read")}
               </Link>
             )}
           </div>
 
-          {/* Aperçu : les 2 premières pages, avec un prénom d'exemple */}
-          {content && (
-            <Link href={`/histoires/${story.slug}/lire`} className="group mt-6 block overflow-hidden rounded-3xl bg-[#fffaf2] shadow-soft ring-1 ring-ink/5">
-              <ColoringIllustration src={story.coverUrl} index={0} label={t("reader.preview_title")} className="h-44" />
-              <div className="space-y-3 p-5">
-                {content.pages.slice(0, 2).map((pg, i) => (
-                  <p key={i} className="font-display text-[1.1rem] leading-relaxed text-ink/85">
-                    {personalize(lang === "ar" ? pg.ar : pg.fr, sample)}
-                  </p>
+          {/* Aperçu : de vraies pages du livre de coloriage */}
+          {book && (
+            <Link href={`/histoires/${story.slug}/lire`} className="group mt-6 block rounded-3xl bg-white p-3 shadow-soft ring-1 ring-ink/5 sm:p-4">
+              <div className="grid grid-cols-3 gap-2">
+                {[0, 4, 11].map((k) => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={k} src={bookImage(book.slug, pageFile(k))} alt="" loading="lazy" className="aspect-[297/210] w-full rounded-xl bg-white object-contain ring-1 ring-ink/10" />
                 ))}
-                <span className="inline-flex items-center gap-1.5 font-extrabold text-coral-600">
-                  {t("reader.continue")} <ArrowRight className="size-4 transition group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-3 px-1">
+                <p className="text-sm text-muted">{t("book.preview_note")}</p>
+                <span className="inline-flex shrink-0 items-center gap-1.5 font-extrabold text-coral-600">
+                  {t("book.read_all", { n: book.pages.length + 4 })} <ArrowRight className="size-4 transition group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
                 </span>
               </div>
             </Link>

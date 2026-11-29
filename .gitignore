@@ -16,3 +16,8 @@ next-env.d.ts
 prisma/*.db
 prisma/*.db-journal
 storage/
+
+# Livres de coloriage : originaux ChatGPT, fichiers d'impression et PDF (privés, pas dans le dépôt public)
+design/books/*/gpt/
+design/books/*/print/
+design/books/*/out/

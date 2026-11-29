@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getI18n, localizeStory } from "@/i18n/server";
-import { getStoryContent } from "@/content/stories";
-import { BookReader } from "@/components/shop/BookReader";
+import { getBook } from "@/content/books";
+import { ColoringBookReader } from "@/components/shop/ColoringBookReader";
 import { pageMeta } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -24,23 +24,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-/** Lecture de l'histoire complète, avec le prénom de l'enfant */
-export default async function ReadStoryPage({ params }: Props) {
+/** Feuilleter le vrai livre de coloriage (seulement pour les histoires qui l'ont déjà) */
+export default async function ReadBookPage({ params }: Props) {
   const { slug } = await params;
-  const story = await db.story.findUnique({ where: { slug } });
+  const [story, { lang }] = await Promise.all([db.story.findUnique({ where: { slug } }), getI18n()]);
   if (!story || !story.active) notFound();
-  const content = getStoryContent(slug);
-  if (!content || story.custom) redirect(`/histoires/${slug}`);
+  const book = getBook(slug);
+  if (!book || story.custom) redirect(`/histoires/${slug}`);
 
   return (
-    <BookReader
-      story={{
-        slug: story.slug,
-        titles: { fr: story.title, ar: story.titleAr || story.title },
-        coverUrl: story.coverUrl,
-        audience: story.audience === "couples" ? "couples" : "kids",
-      }}
-      content={content}
+    <ColoringBookReader
+      book={book}
+      story={{ slug: story.slug, title: localizeStory(story, lang).title, coverUrl: story.coverUrl, price: story.price }}
     />
   );
 }

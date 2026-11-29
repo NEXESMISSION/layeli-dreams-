@@ -3,12 +3,13 @@ import { BookOpen } from "lucide-react";
 import type { Story } from "@prisma/client";
 import { formatPrice } from "@/lib/format";
 import { getI18n, localizeStory } from "@/i18n/server";
-import { getStoryContent } from "@/content/stories";
+import { getBook } from "@/content/books";
 
 export async function StoryCard({ story, priority = false }: { story: Story; priority?: boolean }) {
   const { t, lang } = await getI18n();
   const { title, tagline } = localizeStory(story, lang);
-  const readable = Boolean(getStoryContent(story.slug));
+  // « Feuilleter » seulement quand le vrai livre de coloriage existe
+  const readable = Boolean(getBook(story.slug));
   return (
     <div className="group">
       <Link href={`/histoires/${story.slug}`} className="block">
