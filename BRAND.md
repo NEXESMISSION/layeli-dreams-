@@ -16,7 +16,15 @@ Created with ChatGPT (logo + identity + covers), then applied to the site.
 A personalised book can't be resold if the parcel is refused. So: after the phone confirmation, we send the cover with the child's face on WhatsApp ("Envoyer l'aperçu" button in the admin order page), set the order to "Aperçu envoyé", and print only after the customer replies "OK".
 
 ### Making the real coloring pages with ChatGPT
-For each page, send the colour illustration with: "Transform this illustration into a clean black-and-white coloring book page for children: thick, smooth black outlines on a pure white background, no shading, no grey, no text, large simple areas easy to colour. Keep the child's face recognisable from the reference photo."
+The books are mainly coloring books: each page is one big drawing to colour plus one short sentence (added by our layout, never in the image).
+
+What worked for "Le voyage vers la Lune" (29 Nov 2026, 19 images in about 25 minutes, on a free account):
+1. First message: the style brief (in the Hub → Images → prompt « Livre de coloriage : brief de style ») describing the line art and the characters, with page 1 attached once it exists.
+2. Then one message per page: "PAGE N (same style, same child): <scene>". The scenes are in `src/content/books/<slug>.ts`.
+3. Extra pages: title vignette, "draw yourself" helmet, certificate frame (empty, our layout adds the text).
+4. Save the originals in `design/books/<slug>/gpt/` (kept out of the public GitHub repo), then run `node design/books/build-book.mjs <slug> fr Adam boy` to get the 20-page A4 PDF and the web images for the site reader.
+
+For a customer's order, the same chat is used with the child's photo attached, so the hero gets the child's real face.
 
 ## Brand
 - **Meaning:** "Layeli" = "my nights" in Tunisian Arabic.
