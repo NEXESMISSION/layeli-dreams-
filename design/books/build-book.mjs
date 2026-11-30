@@ -24,9 +24,9 @@ const WEB = path.join(ROOT, "public/books", slug);
 const CHROME = "C:/Program Files/Google/Chrome/Application/chrome.exe";
 for (const d of [PRINT, OUT, WEB]) fs.mkdirSync(d, { recursive: true });
 
-const { VOYAGE_VERS_LA_LUNE } = await import(pathToFileURL(path.join(ROOT, "src/content/books/voyage-vers-la-lune.ts")).href);
-const BOOKS = { "voyage-vers-la-lune": VOYAGE_VERS_LA_LUNE };
-const book = BOOKS[slug];
+// le script du livre : src/content/books/<slug>.ts (un seul export)
+const mod = await import(pathToFileURL(path.join(ROOT, "src/content/books", slug + ".ts")).href);
+const book = Object.values(mod)[0];
 if (!book) throw new Error("Livre inconnu : " + slug);
 
 /* Même règle que le site : {name} et [garçon|fille] */
@@ -85,6 +85,8 @@ Object.assign(T, {
   certText: book.certificate.text[lang],
   signed: book.certificate.signed[lang],
 });
+// où écrire sur le dessin du diplôme (chaque cadre est différent)
+const CL = book.certLayout ?? { banner: 6.8, text: 31, left: 18, right: 18, bannerInset: 30 };
 const ar = lang === "ar";
 const dedication = dedicationArg ? esc(dedicationArg) : esc(P(T.dedication));
 const img = (f) => pathToFileURL(path.join(PRINT, f + ".png")).href;
@@ -126,8 +128,8 @@ pages.push(`<section class="page portrait">
 pages.push(`<section class="page cert">
   <div class="cert-box">
     <img src="${img("certificat")}" alt="">
-    <p class="banner">${esc(P(T.banner))}</p>
-    <div class="cert-text">
+    <p class="banner" style="top:${CL.banner}%;left:${CL.bannerInset ?? 30}%;right:${CL.bannerInset ?? 30}%">${esc(P(T.banner))}</p>
+    <div class="cert-text" style="top:${CL.text}%;left:${CL.left}%;right:${CL.right}%">
       <p class="bravo">${withName(T.bravo)}</p>
       <p>${esc(P(T.certText))}</p>
       <p class="signed">${esc(T.signed)}</p>

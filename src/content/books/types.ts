@@ -17,7 +17,15 @@ export type ColoringBook = {
   portrait: Bi;
   /** dernière page : diplôme à colorier */
   certificate: { banner: Bi; bravo: Bi; text: Bi; signed: Bi };
+  /** où écrire sur le dessin du diplôme, en % du dessin (chaque cadre est différent) */
+  certLayout?: CertLayout;
+  /** enfant dessiné dans le modèle (prénom et accord par défaut du lecteur) */
+  model?: "boy" | "girl";
 };
+
+export type CertLayout = { banner: number; text: number; left: number; right: number; bannerInset?: number };
+/** Réglage du diplôme de la Lune, utilisé par défaut */
+export const DEFAULT_CERT_LAYOUT: CertLayout = { banner: 6.8, text: 31, left: 18, right: 18, bannerInset: 30 };
 
 /** Fichiers images d'un livre (public/books/<slug>/<fichier>.webp) */
 export const pageFile = (i: number) => `p${String(i + 1).padStart(2, "0")}`;

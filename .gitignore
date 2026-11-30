@@ -21,4 +21,8 @@ storage/
 design/books/*/gpt/
 design/books/*/print/
 design/books/*/out/
+design/books/*/alt/
 design/books/test-visage/
+
+# Source du Hub (artifact claude.ai, pas pour le dépôt public)
+hub/

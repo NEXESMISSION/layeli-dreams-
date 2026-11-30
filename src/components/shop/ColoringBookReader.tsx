@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ArrowLeft, ChevronLeft, ChevronRight, Pencil, Sparkles } from "lucide-react";
 import { useShop } from "./ShopProvider";
 import { personalize } from "@/content/stories";
-import { bookImage, pageFile, type Bi, type ColoringBook } from "@/content/books/types";
+import { DEFAULT_CERT_LAYOUT, bookImage, pageFile, type Bi, type ColoringBook } from "@/content/books/types";
 import { cn } from "@/lib/format";
 
 type Sheet =
@@ -36,8 +36,9 @@ export function ColoringBookReader({
   const { t, lang, price } = useShop();
   const router = useRouter();
   const rtl = lang === "ar";
-  const [name, setName] = useState(t("reader.default_boy"));
-  const [gender, setGender] = useState<"boy" | "girl">("boy");
+  const model = book.model ?? "boy";
+  const [name, setName] = useState(t(model === "girl" ? "reader.default_girl" : "reader.default_boy"));
+  const [gender, setGender] = useState<"boy" | "girl">(model);
   const [i, setI] = useState(0);
   const thumbs = useRef<(HTMLButtonElement | null)[]>([]);
   const touchX = useRef<number | null>(null);
@@ -87,6 +88,7 @@ export function ColoringBookReader({
     router.push(`/histoires/${story.slug}?creer=1`);
   }
 
+  const cert = book.certLayout ?? DEFAULT_CERT_LAYOUT;
   const s = sheets[i];
   const next = sheets[i + 1];
 
@@ -181,10 +183,16 @@ export function ColoringBookReader({
             <div className="absolute inset-[3%]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={s.img} alt="" className="size-full object-fill" draggable={false} />
-              <p className="absolute inset-x-[30%] top-[6.5%] text-center text-[clamp(7px,1.45cqw,16px)] font-extrabold tracking-wider uppercase rtl:tracking-normal">
+              <p
+                className="absolute text-center text-[clamp(7px,1.45cqw,16px)] font-extrabold tracking-wider uppercase rtl:tracking-normal"
+                style={{ top: `${cert.banner - 0.3}%`, left: `${cert.bannerInset ?? 30}%`, right: `${cert.bannerInset ?? 30}%` }}
+              >
                 {L(book.certificate.banner)}
               </p>
-              <div className="absolute inset-x-[17%] top-[29%] flex flex-col items-center gap-[1.2cqw] text-center">
+              <div
+                className="absolute flex flex-col items-center gap-[1.2cqw] text-center"
+                style={{ top: `${cert.text - 2}%`, left: `${cert.left - 1}%`, right: `${cert.right - 1}%` }}
+              >
                 <p className="font-display text-[clamp(14px,3cqw,32px)] font-semibold">{withName(L(book.certificate.bravo), shown)}</p>
                 <p className="text-[clamp(9px,1.5cqw,16px)] leading-snug font-bold text-balance">{L(book.certificate.text)}</p>
                 <p className="text-[clamp(8px,1.15cqw,12px)] font-bold text-muted">{L(book.certificate.signed)}</p>
