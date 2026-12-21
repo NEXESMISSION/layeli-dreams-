@@ -32,6 +32,18 @@ export const DICT = {
   "home.crayons": ["6 crayons offerts", "6 أقلام تلوين هدية"],
   "home.photo_to_book": ["Votre photo → votre histoire à colorier", "صورتكم ← قصتكم للتلوين"],
   "home.how_title": ["Comment ça marche ?", "كيف تتمّ الطلبية؟"],
+  // bloc « avant / après » de l'accueil (photo → portrait → page à colorier)
+  "proof.kicker": ["Avant / après", "قبل / بعد"],
+  "proof.title": ["D'une photo… à un vrai héros !", "من صورة… إلى بطل حقيقي!"],
+  "proof.text": [
+    "Vous envoyez une photo, on dessine votre enfant avec son vrai visage : ses boucles, ses lunettes, son sourire. Il se reconnaît sur chaque page, et c'est lui qui donne les couleurs.",
+    "ترسلون صورة، ونرسم طفلكم بوجهه الحقيقي: شعره، نظاراته، ابتسامته. يتعرّف على نفسه في كل صفحة، وهو من يلوّنها.",
+  ],
+  "proof.step1": ["La photo envoyée", "الصورة المُرسلة"],
+  "proof.step2": ["Son portrait de héros", "صورته كبطل"],
+  "proof.step3": ["Sa page à colorier", "صفحته للتلوين"],
+  "proof.example": ["Exemple : le livre d'Adam, « Le petit explorateur de la jungle »", "مثال: كتاب آدم، «المستكشف الصغير في الغابة»"],
+  "proof.cta": ["Créer le livre de mon enfant", "أنشئوا كتاب طفلكم"],
   "how.1.t": ["Choisissez une histoire", "اختاروا قصة"],
   "how.1.d": ["Une aventure pour votre enfant ou une histoire d'amour pour votre couple.", "مغامرة لطفلكم أو قصة حب لكما."],
   "how.2.t": ["Ajoutez une photo et le prénom", "أضيفوا صورة والاسم"],

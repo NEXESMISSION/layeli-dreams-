@@ -22,7 +22,12 @@ design/books/*/gpt/
 design/books/*/print/
 design/books/*/out/
 design/books/*/alt/
+design/books/*/tests/
+design/books/.fonts/
 design/books/test-visage/
 
 # Source du Hub (artifact claude.ai, pas pour le dépôt public)
 hub/
+
+# Kit Instagram (photos des enfants de test, images lourdes) : local seulement
+marketing/

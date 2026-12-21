@@ -96,6 +96,49 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* AVANT / APRÈS : la photo envoyée → le portrait du héros → une page à colorier */}
+      <section className="container-x mb-14" aria-labelledby="proof">
+        <div className="relative overflow-hidden rounded-[32px] bg-white px-5 py-8 shadow-soft ring-1 ring-ink/5 sm:px-10 sm:py-10">
+          <Stars className="pointer-events-none absolute end-5 top-5 w-24 text-gold/70" />
+          <p className="text-[13px] font-extrabold tracking-[.18em] text-coral-500 uppercase rtl:tracking-normal">{t("proof.kicker")}</p>
+          <h2 id="proof" className="mt-1.5 text-2xl font-semibold sm:text-3xl">{t("proof.title")}</h2>
+          <p className="mt-2 max-w-2xl text-[15px] text-muted sm:text-base">{t("proof.text")}</p>
+
+          <ol className="mt-8 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-x-2 gap-y-8 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto_minmax(0,1.7fr)] sm:gap-x-4">
+            <li className="text-center">
+              <div className="relative mx-auto w-full max-w-[200px] -rotate-3 rounded-md bg-white p-2 pb-3 shadow-lift ring-1 ring-ink/5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/demo/adam-photo.webp" alt={t("proof.step1")} width={520} height={669} loading="lazy" className="aspect-[4/5] w-full rounded-sm object-cover object-[50%_30%]" />
+              </div>
+              <p className="mt-3 text-sm font-extrabold">{t("proof.step1")}</p>
+            </li>
+            <li aria-hidden className="self-center pb-8 text-coral-400"><ArrowRight className="size-6 rtl:rotate-180 sm:size-7" /></li>
+            <li className="text-center">
+              <div className="mx-auto aspect-square w-full max-w-[200px] overflow-hidden rounded-full bg-white shadow-lift ring-[6px] ring-gold">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/demo/adam-heros.webp" alt={t("proof.step2")} width={520} height={520} loading="lazy" className="size-full object-cover" />
+              </div>
+              <p className="mt-3 text-sm font-extrabold">{t("proof.step2")}</p>
+            </li>
+            <li aria-hidden className="hidden self-center pb-8 text-coral-400 sm:block"><ArrowRight className="size-7 rtl:rotate-180" /></li>
+            <li className="col-span-3 text-center sm:col-span-1">
+              <div className="mx-auto w-full max-w-[420px] rotate-1 rounded-2xl bg-white p-2 shadow-lift ring-1 ring-ink/5">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src="/demo/adam-page.webp" alt={t("proof.step3")} width={960} height={640} loading="lazy" className="w-full rounded-xl" />
+              </div>
+              <p className="mt-3 text-sm font-extrabold">{t("proof.step3")}</p>
+            </li>
+          </ol>
+
+          <div className="mt-8 flex flex-col items-start gap-3 border-t border-ink/5 pt-6 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-sm text-muted">{t("proof.example")}</p>
+            <Link href="/histoires?pour=enfants" className="btn-primary">
+              {t("proof.cta")} <ArrowRight className="size-4 rtl:rotate-180" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* COMMENT ÇA MARCHE */}
       <section className="container-x" aria-labelledby="how">
         <h2 id="how" className="text-2xl font-semibold sm:text-3xl">{t("home.how_title")}</h2>
