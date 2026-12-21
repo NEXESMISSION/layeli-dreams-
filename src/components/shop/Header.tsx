@@ -42,12 +42,13 @@ export function LangSwitch({ className = "" }: { className?: string }) {
   );
 }
 
-export function Header() {
+/** couples : faux tant qu'aucune histoire pour couples n'est en ligne (le lien est alors caché) */
+export function Header({ couples = true }: { couples?: boolean }) {
   const { count, ready, openDrawer, t } = useShop();
   const pathname = usePathname();
   const nav = [
     { href: "/histoires?pour=enfants", label: t("nav.kids") },
-    { href: "/histoires?pour=couples", label: t("nav.couples") },
+    ...(couples ? [{ href: "/histoires?pour=couples", label: t("nav.couples") }] : []),
     { href: "/sur-mesure", label: t("custom.nav"), special: true },
     { href: "/livraison", label: t("nav.delivery"), exact: true },
     { href: "/contact", label: t("nav.contact"), exact: true },

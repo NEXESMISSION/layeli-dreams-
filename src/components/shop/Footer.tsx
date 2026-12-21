@@ -4,7 +4,7 @@ import type { PublicSettings } from "@/lib/settings";
 import { prettyPhone, telLink, whatsappLink } from "@/lib/format";
 import { getI18n } from "@/i18n/server";
 
-export async function Footer({ settings }: { settings: PublicSettings }) {
+export async function Footer({ settings, couples = true }: { settings: PublicSettings; couples?: boolean }) {
   const { t } = await getI18n();
   return (
     <footer className="mt-20 border-t border-ink/5 bg-white pb-28 md:pb-10">
@@ -34,7 +34,7 @@ export async function Footer({ settings }: { settings: PublicSettings }) {
           <p className="text-sm font-extrabold tracking-wide text-ink/50 uppercase">{t("ft.shop")}</p>
           <ul className="mt-3 space-y-2 text-[15px] font-semibold">
             <li><Link href="/histoires?pour=enfants">{t("home.kids_title")}</Link></li>
-            <li><Link href="/histoires?pour=couples">{t("home.couples_title")}</Link></li>
+            {couples && <li><Link href="/histoires?pour=couples">{t("home.couples_title")}</Link></li>}
             <li><Link href="/livraison">{t("nav.delivery")}</Link></li>
             <li><Link href="/contact">{t("nav.contact")}</Link></li>
           </ul>

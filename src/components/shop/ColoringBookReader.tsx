@@ -134,10 +134,10 @@ export function ColoringBookReader({
         </div>
       </div>
 
-      {/* La page, au format du livre (A4 à l'italienne), toujours entière à l'écran */}
-      <div className="relative mx-auto mt-5" style={{ maxWidth: "min(64rem, calc((100dvh - 16rem) * 1.414))" }}>
+      {/* La page, au format du livre (carré 20 × 20 cm), toujours entière à l'écran */}
+      <div className="relative mx-auto mt-5" style={{ maxWidth: "min(40rem, calc(100dvh - 17rem))" }}>
         <div
-          className="@container relative aspect-[297/210] w-full overflow-hidden rounded-2xl bg-white shadow-lift ring-1 ring-ink/5 select-none"
+          className="@container relative aspect-square w-full overflow-hidden rounded-2xl bg-white shadow-lift ring-1 ring-ink/5 select-none"
           onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
           onTouchEnd={(e) => {
             if (touchX.current === null) return;
@@ -147,15 +147,22 @@ export function ColoringBookReader({
           }}
         >
           {s.kind === "cover" && (
-            <div className="flex h-full items-center gap-[4%] p-[4%]">
+            <div className="relative h-full bg-cream">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={story.coverUrl} alt="" className="h-full w-auto rounded-[2cqw] object-contain shadow-lift" />
-              <div className="min-w-0 flex-1">
-                <p className="font-display text-[clamp(18px,4.2cqw,46px)] leading-tight font-semibold">{L(book.title)}</p>
-                <p className="mt-[2%] text-[clamp(12px,2cqw,22px)] font-bold text-muted">{withName(personalize(t("book.for"), p), shown)}</p>
-                <p className="mt-[4%] flex flex-wrap gap-1.5 text-[clamp(10px,1.4cqw,15px)] font-extrabold">
-                  <span className="rounded-full bg-night-50 px-2.5 py-1 text-night-700">{t("story.pages", { n: book.pages.length + 4 })}</span>
-                  <span className="rounded-full bg-coral-50 px-2.5 py-1 text-coral-700">{t("story.preview")}</span>
+              <img
+                src={story.coverUrl}
+                alt=""
+                className="absolute inset-y-0 end-0 h-full w-[58%] object-cover"
+                style={{ clipPath: rtl ? "ellipse(100% 92% at 0% 50%)" : "ellipse(100% 92% at 100% 50%)" }}
+                draggable={false}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/logo.png" alt="" className="absolute start-[7%] top-[7%] w-[16%]" draggable={false} />
+              <div className="absolute inset-y-0 start-0 flex w-[42%] flex-col justify-center ps-[7%] pt-[14%]">
+                <p className="text-[clamp(8px,1.5cqw,13px)] font-black tracking-[.18em] text-coral-600 uppercase rtl:tracking-normal">{t("book.cover_kicker")}</p>
+                <p className="mt-[5%] font-display text-[clamp(15px,4.4cqw,36px)] leading-[1.1] font-semibold text-night-800">{L(book.title)}</p>
+                <p className="mt-[5%] text-[clamp(12px,2.6cqw,22px)] font-bold text-muted">
+                  {t("book.cover_for")} <span className="font-display text-[clamp(18px,5.4cqw,44px)] leading-none font-semibold text-coral-600">{shown}</span>
                 </p>
               </div>
             </div>
@@ -164,23 +171,23 @@ export function ColoringBookReader({
           {s.kind === "story" && (
             <div className="flex h-full flex-col">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s.img} alt="" className="min-h-0 w-full flex-1 object-contain px-[3%] pt-[3%]" draggable={false} />
-              <p className="px-[6%] pt-[1.5%] pb-[3.5%] text-center text-[clamp(13px,2.15cqw,24px)] leading-snug font-extrabold text-balance">
-                {withName(L(s.text), shown)}
-              </p>
+              <img src={s.img} alt="" className="mx-[4.5%] mt-[6%] aspect-[3/2] w-[91%] object-contain" draggable={false} />
+              <div className="flex flex-1 items-center justify-center px-[8%] pb-[7%]">
+                <p className="text-center text-[clamp(13px,2.9cqw,24px)] leading-snug font-extrabold text-balance">{withName(L(s.text), shown)}</p>
+              </div>
             </div>
           )}
 
           {s.kind === "portrait" && (
             <div className="flex h-full flex-col items-center">
-              <p className="pt-[3%] font-display text-[clamp(14px,2.6cqw,28px)] font-semibold">{L(book.portrait)}</p>
+              <p className="px-[6%] pt-[8%] text-center font-display text-[clamp(14px,3.4cqw,28px)] font-semibold text-balance">{L(book.portrait)}</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={s.img} alt="" className="min-h-0 w-full flex-1 object-contain p-[2%]" draggable={false} />
+              <img src={s.img} alt="" className="mx-[4.5%] mt-[4%] aspect-[3/2] w-[91%] object-contain" draggable={false} />
             </div>
           )}
 
           {s.kind === "cert" && (
-            <div className="absolute inset-[3%]">
+            <div className="absolute inset-x-[4%] top-1/2 aspect-[3/2] -translate-y-1/2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={s.img} alt="" className="size-full object-fill" draggable={false} />
               <p
@@ -255,13 +262,13 @@ export function ColoringBookReader({
               aria-label={t("reader.page", { n: k + 1, total })}
               aria-current={k === i ? "page" : undefined}
               className={cn(
-                "relative aspect-[297/210] w-20 shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-ink/10 transition sm:w-24",
+                "relative aspect-square w-16 shrink-0 overflow-hidden rounded-lg bg-white ring-1 ring-ink/10 transition sm:w-20",
                 k === i ? "ring-2 ring-coral-500" : "opacity-75 hover:opacity-100",
               )}
             >
               {sh.kind === "cover" ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={story.coverUrl} alt="" loading="lazy" className="mx-auto h-full w-auto object-contain py-1" />
+                <img src={story.coverUrl} alt="" loading="lazy" className="size-full object-cover" />
               ) : "img" in sh ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={sh.img} alt="" loading="lazy" className="size-full object-contain p-0.5" />

@@ -7,6 +7,7 @@ import { CustomStoryBanner } from "@/components/shop/CustomStoryBanner";
 import { cn } from "@/lib/format";
 import { pageMeta, jsonLd } from "@/lib/seo";
 import { absUrl, withLang } from "@/lib/site";
+import { hasCouplesStories } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -27,8 +28,10 @@ const TABS = [
 
 export default async function StoriesPage({ searchParams }: { searchParams: Promise<{ pour?: string }> }) {
   const { pour } = await searchParams;
-  const { t, lang } = await getI18n();
-  const tab = TABS.find((x) => x.key === pour) ?? TABS[0];
+  const [{ t, lang }, couples] = await Promise.all([getI18n(), hasCouplesStories()]);
+  // pas d'histoire pour couples en ligne : pas d'onglet « Couples »
+  const tabs = TABS.filter((x) => couples || x.key !== "couples");
+  const tab = tabs.find((x) => x.key === pour) ?? tabs[0];
   const stories = await db.story.findMany({
     where: { active: true, custom: false, ...(tab.audience ? { audience: tab.audience } : {}) },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
@@ -54,7 +57,7 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
       <p className="mt-2 max-w-xl text-muted">{tab.key === "couples" ? t("cat.couples_text") : t("cat.kids_text")}</p>
 
       <div className="no-scrollbar -mx-5 mt-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="tablist">
-        {TABS.map((x) => (
+        {tabs.map((x) => (
           <Link
             key={x.key}
             href={x.key === "tout" ? "/histoires" : `/histoires?pour=${x.key}`}

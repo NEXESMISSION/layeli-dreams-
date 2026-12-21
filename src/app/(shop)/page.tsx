@@ -4,6 +4,7 @@ import { pageMeta, jsonLd } from "@/lib/seo";
 import { ArrowRight, Banknote, BookOpen, Camera, ChevronDown, Eye, Gift, Heart, Pencil, ShieldCheck, Sparkles, Truck, WandSparkles } from "lucide-react";
 import { CustomStoryBanner } from "@/components/shop/CustomStoryBanner";
 import { db } from "@/lib/db";
+import { hasCouplesStories } from "@/lib/catalog";
 import { getI18n } from "@/i18n/server";
 import { StoryCard } from "@/components/shop/StoryCard";
 import { ContactButtons } from "@/components/shop/ContactButtons";
@@ -27,9 +28,10 @@ export default async function HomePage() {
     "@type": "FAQPage",
     mainEntity: FAQ.map((n) => ({ "@type": "Question", name: t(`faq.${n}.q`), acceptedAnswer: { "@type": "Answer", text: t(`faq.${n}.a`) } })),
   };
-  const [featured, covers] = await Promise.all([
+  const [featured, covers, couples] = await Promise.all([
     db.story.findMany({ where: { active: true, featured: true, custom: false }, orderBy: { sortOrder: "asc" }, take: 8 }),
     db.story.findMany({ where: { active: true, custom: false }, orderBy: { sortOrder: "asc" }, take: 3, select: { coverUrl: true } }),
+    hasCouplesStories(),
   ]);
   const kidsCover = featured.find((s) => s.audience === "kids")?.coverUrl ?? "/covers/lune.svg";
   const coupleCover = featured.find((s) => s.audience === "couples")?.coverUrl ?? "/covers/amour.svg";
@@ -55,9 +57,9 @@ export default async function HomePage() {
               {t("home.title_1")} <span className="text-coral-500 italic rtl:not-italic">{t("home.title_em")}</span> {t("home.title_2")}
             </h1>
             <p className="mt-4 max-w-md text-[17px] text-muted">{t("home.subtitle")}</p>
-            <div className="mt-7 grid grid-cols-2 gap-2.5 sm:flex">
+            <div className={couples ? "mt-7 grid grid-cols-2 gap-2.5 sm:flex" : "mt-7 flex"}>
               <Link href="/histoires?pour=enfants" className="btn-primary">{t("home.cta_kid")}</Link>
-              <Link href="/histoires?pour=couples" className="btn-ghost">{t("home.cta_couple")}</Link>
+              {couples && <Link href="/histoires?pour=couples" className="btn-ghost">{t("home.cta_couple")}</Link>}
             </div>
             <Link href="/sur-mesure" className="mt-3 inline-flex items-center gap-1.5 text-[15px] font-extrabold text-night-700 underline decoration-coral-300 decoration-2 underline-offset-4">
               <WandSparkles className="size-4 text-coral-500" /> {t("custom.hero_link")}
@@ -161,7 +163,8 @@ export default async function HomePage() {
         </ol>
       </section>
 
-      {/* CATÉGORIES */}
+      {/* CATÉGORIES (seulement s'il y a des histoires pour couples : sinon le bouton du haut suffit) */}
+      {couples && (
       <section className="container-x mt-12 grid gap-3 sm:grid-cols-2">
         {[
           { href: "/histoires?pour=enfants", kicker: t("home.kids_kicker"), title: t("home.kids_title"), cover: kidsCover, bg: "bg-sky-soft", k: "text-night-600" },
@@ -180,6 +183,7 @@ export default async function HomePage() {
           </Link>
         ))}
       </section>
+      )}
 
       {/* HISTOIRES EN VEDETTE */}
       <section className="container-x mt-14" aria-labelledby="featured">

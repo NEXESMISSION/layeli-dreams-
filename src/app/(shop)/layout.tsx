@@ -9,6 +9,7 @@ import { ContactFab } from "@/components/shop/ContactFab";
 import { Tracking } from "@/components/shop/Tracking";
 import { jsonLd } from "@/lib/seo";
 import { SITE_NAME, SITE_URL, absUrl } from "@/lib/site";
+import { hasCouplesStories } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +19,7 @@ const intlPhone = (p: string) => {
 };
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
-  const [settings, { lang, messages, t }] = await Promise.all([getSettings(), getI18n()]);
+  const [settings, { lang, messages, t }, couples] = await Promise.all([getSettings(), getI18n(), hasCouplesStories()]);
   const pub = toPublicSettings(settings);
   const phone = intlPhone(settings.phone || settings.whatsapp);
 
@@ -63,9 +64,9 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <Suspense>
         <Tracking />
       </Suspense>
-      <Header />
+      <Header couples={couples} />
       <main>{children}</main>
-      <Footer settings={pub} />
+      <Footer settings={pub} couples={couples} />
       <CartDrawer />
       <ContactFab />
     </ShopProvider>

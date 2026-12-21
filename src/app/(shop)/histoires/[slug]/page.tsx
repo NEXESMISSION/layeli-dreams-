@@ -80,7 +80,7 @@ export default async function StoryPage({ params, searchParams }: Props) {
           : { "@type": "PeopleAudience", ...(ages[0] ? { suggestedMinAge: ages[0] } : {}), ...(ages[1] ? { suggestedMaxAge: ages[1] } : {}) },
         additionalProperty: [
           { "@type": "PropertyValue", name: lang === "ar" ? "عدد الصفحات" : "Pages", value: story.pages },
-          { "@type": "PropertyValue", name: lang === "ar" ? "النوع" : "Format", value: lang === "ar" ? "قصة + كتاب تلوين، A4، مع 6 أقلام تلوين" : "Histoire + coloriage, A4, 6 crayons offerts" },
+          { "@type": "PropertyValue", name: lang === "ar" ? "النوع" : "Format", value: lang === "ar" ? "قصة + كتاب تلوين، مربّع 20 × 20 سم، مع 6 أقلام تلوين" : "Histoire + coloriage, carré 20 × 20 cm, 6 crayons offerts" },
         ],
         offers: {
           "@type": "Offer",
