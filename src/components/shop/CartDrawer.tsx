@@ -3,9 +3,10 @@
 import Link from "next/link";
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { Minus, Pencil, Plus, ShoppingBag, Trash2, X, Truck, ArrowRight, BookPlus } from "lucide-react";
+import { Minus, Pencil, Plus, Trash2, X, ArrowRight, BookPlus } from "lucide-react";
 import { useShop, itemTitle, itemHeroes, type CartItem } from "./ShopProvider";
 import { cn } from "@/lib/format";
+import { BrandIcon, Lili } from "@/components/icons";
 
 /** Un livre du panier : « Livre 1 · Pour Adam » avec sa photo, Modifier / Retirer */
 export function CartLine({
@@ -98,7 +99,7 @@ export function CartTotals({ className = "" }: { className?: string }) {
     <div className={className}>
       {count > 0 && missing > 0 && (
         <p className="mb-3 flex items-center gap-2 rounded-2xl bg-night-50 px-3 py-2.5 text-[13px] font-semibold text-night-700">
-          <Truck className="size-4 shrink-0" />
+          <BrandIcon name="van" className="size-7" />
           {t("cart.free_left", { price: price(missing) })}
         </p>
       )}
@@ -155,9 +156,7 @@ export function CartDrawer() {
 
         {items.length === 0 ? (
           <div className="flex flex-1 flex-col items-center justify-center px-6 py-14 text-center">
-            <div className="flex size-16 items-center justify-center rounded-full bg-night-50">
-              <ShoppingBag className="size-7 text-night-500" />
-            </div>
+            <Lili pose="sleep" className="size-32" />
             <p className="mt-4 font-display text-lg font-semibold">{t("cart.empty_title")}</p>
             <p className="mt-1 text-sm text-muted">{t("cart.empty_text")}</p>
             <Link href="/histoires" className="btn-dark mt-6">{t("cart.see_stories")}</Link>

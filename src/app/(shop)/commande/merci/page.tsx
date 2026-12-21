@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { CheckCircle2, Truck } from "lucide-react";
+import { BrandIcon, Lili } from "@/components/icons";
 import { ContactButtons } from "@/components/shop/ContactButtons";
 import { CopyCode } from "@/components/shop/CopyCode";
 import { ThanksDetails } from "@/components/shop/ThanksDetails";
@@ -18,9 +18,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="container-x max-w-xl pt-10 text-center">
-      <div className="mx-auto flex size-20 animate-pop items-center justify-center rounded-full bg-emerald-100">
-        <CheckCircle2 className="size-10 text-emerald-600" />
-      </div>
+      <Lili pose="joy" className="mx-auto size-36 animate-pop" />
       <h1 className="mt-5 text-3xl font-semibold">{t("th.title")}</h1>
       <ThanksDetails code={code} />
 
@@ -33,7 +31,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
       )}
 
       <div className="card mt-3 flex gap-4 p-4 text-start">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-night-50"><Truck className="size-5 text-night-600" /></span>
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-night-50"><BrandIcon name="cash" className="size-10" /></span>
         <div>
           <p className="font-extrabold">{t("th.pay_title")}</p>
           <p className="text-sm text-muted">{t("th.pay_text")}</p>

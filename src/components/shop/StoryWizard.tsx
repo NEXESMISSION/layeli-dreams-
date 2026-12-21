@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, BookOpen, Check, Minus, Pencil, Plus, ShoppingBag, Sparkles, X, CheckCircle2, XCircle } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Minus, Pencil, Plus, ShoppingBag, X, CheckCircle2, XCircle } from "lucide-react";
 import { useShop, itemHeroes, type CartPhoto } from "./ShopProvider";
 import { PhotoSlot, ErrorText } from "./PhotoSlot";
-import { WhatsAppIcon } from "@/components/icons";
+import { BrandIcon, Lili, Sparkle, WhatsAppIcon, type LiliPose } from "@/components/icons";
 import { cn, whatsappLink } from "@/lib/format";
 
 export type WizardStory = {
@@ -16,6 +16,8 @@ export type WizardStory = {
   audience: "kids" | "couples";
   price: number;
   photosRequired: number;
+  /** l'histoire est écrite pour un garçon OU une fille : on ne le demande pas */
+  gender?: "boy" | "girl" | null;
 };
 
 type Draft = {
@@ -82,6 +84,13 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
     setOpen(true);
     history.pushState({ wizard: true }, "");
   }, []);
+
+  // « Commander » depuis la fenêtre « Voir l'histoire »
+  useEffect(() => {
+    const onOrder = () => openWizard(0);
+    window.addEventListener("ld:order", onOrder);
+    return () => window.removeEventListener("ld:order", onOrder);
+  }, [openWizard]);
 
   const close = useCallback(() => {
     setOpen(false);
@@ -180,7 +189,6 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
         if (!partner) e.partnerName = t("err.name2");
       } else {
         if (!name) e.heroName = t("err.name_kid");
-        if (!draft.gender) e.gender = t("err.gender");
       }
     }
     if (k === "photos") {
@@ -242,7 +250,7 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
       personalization: {
         heroName: name,
         ...(couples ? { partnerName: partner, specialDate: draft.specialDate.trim() || undefined } : {}),
-        ...(!couples ? { age: draft.age || undefined, gender: draft.gender || undefined } : {}),
+        ...(!couples ? { age: draft.age || undefined, gender: story.gender || draft.gender || undefined } : {}),
         dedication: draft.dedication.trim() || undefined,
       },
       photos: photos.filter(Boolean) as CartPhoto[],
@@ -276,9 +284,8 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
       {/* Bouton d'appel (dans la page) */}
       <div className="space-y-2">
         <button type="button" onClick={() => openWizard(0)} className="btn-primary w-full text-[17px]">
-          <Sparkles className="size-5" /> {ctaLabel}
+          <Sparkle className="size-5" /> {ctaLabel}
         </button>
-        <p className="text-center text-sm font-semibold text-muted">{t("story.cta_hint", { n: flow.length })}</p>
       </div>
 
       {/* Barre collante (mobile) */}
@@ -290,7 +297,7 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
               <p className="text-lg leading-tight font-extrabold">{price(story.price)}</p>
             </div>
             <button type="button" onClick={() => openWizard(0)} className="btn-primary flex-1 px-4">
-              <Sparkles className="size-5" /> {t("story.cta_short")}
+              <Sparkle className="size-5" /> {t("story.cta_short")}
             </button>
           </div>
         </div>
@@ -327,7 +334,7 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
             <div key={step} className="mx-auto max-w-xl animate-step px-5 pt-6 pb-10">
               {items.length > 0 && step === 0 && !editing && (
                 <p className="mb-5 flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800">
-                  <BookOpen className="size-4 shrink-0" />
+                  <BrandIcon name="book" className="size-8" />
                   {t("wz.another_banner", { n: items.length })}
                 </p>
               )}
@@ -335,7 +342,7 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
               {/* ÉTAPE « LE HÉROS » */}
               {current === "hero" && !couples && (
                 <div className="space-y-7">
-                  <StepTitle title={t("wz.s1_title_kid")} sub={t("wz.s1_sub_kid")} />
+                  <StepTitle pose="hello" title={t("wz.s1_title_kid")} sub={t("wz.s1_sub_kid")} />
                   <div id="wz-heroName">
                     <label htmlFor="heroName" className="label text-[15px]">{t("wz.name_label_kid")}</label>
                     <input
@@ -350,64 +357,12 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
                     />
                     {errors.heroName && <ErrorText>{errors.heroName}</ErrorText>}
                   </div>
-                  <div id="wz-gender" className="rounded-3xl">
-                    <p className="label text-[15px]">{t("wz.gender_label")}</p>
-                    <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label={t("wz.gender_label")}>
-                      {(
-                        [
-                          ["boy", "👦", t("wz.boy")],
-                          ["girl", "👧", t("wz.girl")],
-                        ] as const
-                      ).map(([v, emoji, label]) => (
-                        <button
-                          key={v}
-                          type="button"
-                          role="radio"
-                          aria-checked={draft.gender === v}
-                          onClick={() => update("gender", v, "gender")}
-                          className={cn(
-                            "flex flex-col items-center gap-1 rounded-3xl py-4 text-[16px] font-extrabold ring-2 transition",
-                            draft.gender === v ? "bg-night-800 text-white ring-night-800" : "bg-white text-ink ring-ink/10",
-                            errors.gender && "ring-coral-400",
-                          )}
-                        >
-                          <span className="text-3xl" aria-hidden>{emoji}</span>
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    {errors.gender && <ErrorText>{errors.gender}</ErrorText>}
-                  </div>
-                  <div>
-                    <p className="label text-[15px]">
-                      {t("wz.age_label")} <span className="font-semibold text-muted">({t("common.optional")})</span>
-                    </p>
-                    <div className="grid grid-cols-5 gap-2" role="radiogroup" aria-label={t("wz.age_label")}>
-                      {Array.from({ length: 10 }, (_, i) => String(i + 1)).map((a) => (
-                        <button
-                          key={a}
-                          type="button"
-                          role="radio"
-                          aria-checked={draft.age === a}
-                          aria-label={t("wz.age_years", { n: Number(a) })}
-                          onClick={() => update("age", draft.age === a ? "" : a)}
-                          className={cn(
-                            "rounded-2xl py-3 text-lg font-extrabold ring-1 transition",
-                            draft.age === a ? "bg-coral-500 text-white ring-coral-500" : "bg-white text-ink ring-ink/10",
-                          )}
-                        >
-                          {a}
-                        </button>
-                      ))}
-                    </div>
-                    {draft.age && <p className="mt-2 text-sm font-bold text-coral-600">{t("wz.age_years", { n: Number(draft.age) })}</p>}
-                  </div>
                 </div>
               )}
 
               {current === "hero" && couples && (
                 <div className="space-y-6">
-                  <StepTitle title={t("wz.s1_title_couple")} sub={t("wz.s1_sub_couple")} />
+                  <StepTitle pose="hello" title={t("wz.s1_title_couple")} sub={t("wz.s1_sub_couple")} />
                   <div id="wz-heroName">
                     <label htmlFor="heroName" className="label text-[15px]">{t("wz.name1_label")}</label>
                     <input id="heroName" value={draft.heroName} onChange={(e) => update("heroName", e.target.value, "heroName")} placeholder={t("wz.name1_ph")} maxLength={40} autoComplete="off" className={cn("field py-4 text-lg font-bold", errors.heroName && "field-error")} />
@@ -430,7 +385,7 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
               {/* ÉTAPE « LES PHOTOS » */}
               {current === "photos" && (
                 <div className="space-y-6">
-                  <StepTitle title={couples ? t("wz.s2_title_couple") : t("wz.s2_title_kid", { name })} sub={t(couples ? "wz.s2_sub_couple" : "wz.s2_sub")} />
+                  <StepTitle pose="camera" title={couples ? t("wz.s2_title_couple") : t("wz.s2_title_kid", { name })} sub={t(couples ? "wz.s2_sub_couple" : "wz.s2_sub")} />
                   {photos.map((p, i) => (
                     <PhotoSlot
                       key={i}
@@ -449,7 +404,7 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
               {/* ÉTAPE « LE PETIT MOT » */}
               {current === "message" && (
                 <div className="space-y-5">
-                  <StepTitle title={couples ? t("wz.s3_title_couple") : t("wz.s3_title", { name })} sub={t("wz.s3_sub")} />
+                  <StepTitle pose="draw" title={couples ? t("wz.s3_title_couple") : t("wz.s3_title", { name })} sub={t("wz.s3_sub")} />
                   <div>
                     <textarea
                       value={draft.dedication}
@@ -483,7 +438,7 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
               {/* ÉTAPE « VÉRIFICATION » */}
               {current === "review" && (
                 <div className="space-y-4">
-                  <StepTitle title={editing ? t("wz.edit_title", { name: couples ? `${name} & ${partner}` : name }) : t("wz.s4_title")} sub={t("wz.s4_sub")} />
+                  <StepTitle pose="read" title={editing ? t("wz.edit_title", { name: couples ? `${name} & ${partner}` : name }) : t("wz.s4_title")} sub={t("wz.s4_sub")} />
                   <div className="card flex items-center gap-4 p-4">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={story.coverUrl} alt="" className="h-24 w-[72px] rounded-xl object-cover" />
@@ -495,12 +450,6 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
 
                   <ReviewRow label={couples ? t("wz.heroes") : t("wz.hero")} onEdit={() => setStep(stepOf("hero"))} editLabel={t("common.edit")}>
                     <p className="text-lg font-extrabold">{couples ? `${name} & ${partner}` : name}</p>
-                    {!couples && (
-                      <p className="text-[15px] text-muted">
-                        {draft.gender === "boy" ? `👦 ${t("wz.boy")}` : draft.gender === "girl" ? `👧 ${t("wz.girl")}` : ""}
-                        {draft.age ? ` · ${t("wz.age_years", { n: Number(draft.age) })}` : ""}
-                      </p>
-                    )}
                     {couples && draft.specialDate && <p className="text-[15px] text-muted">{draft.specialDate}</p>}
                   </ReviewRow>
 
@@ -542,12 +491,13 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
               {/* TERMINÉ */}
               {done && (
                 <div className="pt-4 text-center">
-                  <div className="relative mx-auto w-fit">
+                  <div className="relative mx-auto flex w-fit items-end">
+                    <Lili pose="joy" className="-me-4 size-24 animate-pop" />
                     {photos[0]?.thumb ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={photos[0].thumb} alt="" className="size-28 animate-pop rounded-full object-cover ring-4 ring-white shadow-lift" />
                     ) : (
-                      <div className="flex size-28 items-center justify-center rounded-full bg-emerald-100"><BookOpen className="size-10 text-emerald-600" /></div>
+                      <div className="flex size-28 items-center justify-center rounded-full bg-night-50"><BrandIcon name="book" className="size-20" /></div>
                     )}
                     <span className="absolute -end-1 -bottom-1 flex size-10 animate-pop items-center justify-center rounded-full bg-emerald-500 text-white ring-4 ring-cream">
                       <Check className="size-5" strokeWidth={3} />
@@ -563,13 +513,13 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
                     </Link>
                     {!couples && (
                       <button type="button" onClick={startAnother} className="flex items-center gap-3 rounded-3xl bg-white p-4 text-start text-[16px] font-extrabold ring-2 ring-night-100 transition hover:bg-night-50">
-                        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-night-50 text-xl" aria-hidden>👧</span>
+                        <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-night-50"><BrandIcon name="kid" className="size-9" /></span>
                         <span className="flex-1">{t("wz.done_same")}</span>
                         <Plus className="size-5 text-night-500" />
                       </button>
                     )}
                     <Link href={`/histoires?pour=${couples ? "couples" : "enfants"}`} className="flex items-center gap-3 rounded-3xl bg-white p-4 text-start text-[16px] font-extrabold ring-2 ring-night-100 transition hover:bg-night-50">
-                      <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-night-50 text-xl" aria-hidden>📚</span>
+                      <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-night-50"><BrandIcon name="books" className="size-9" /></span>
                       <span className="flex-1">{t("wz.done_other")}</span>
                       <ArrowRight className="size-5 text-night-500 rtl:rotate-180" />
                     </Link>
@@ -601,7 +551,7 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
               <div className="mx-auto max-w-xl px-4 pt-3 pb-3">
                 {firstError && (
                   <button type="button" onClick={() => showErrors(errors)} className="mb-2 flex w-full animate-fade-in items-center justify-center gap-1.5 text-sm font-extrabold text-coral-600">
-                    <span aria-hidden>👆</span> {firstError}
+                    <BrandIcon name="point" className="size-6" /> {firstError}
                   </button>
                 )}
                 {current !== "review" ? (
@@ -627,11 +577,15 @@ export function StoryWizard({ story, editLineId, autoOpen }: { story: WizardStor
   );
 }
 
-function StepTitle({ title, sub }: { title: string; sub?: string }) {
+/** Titre d'étape : Lili montre ce qu'il faut faire, à côté de la question */
+function StepTitle({ title, sub, pose }: { title: string; sub?: string; pose: LiliPose }) {
   return (
-    <div>
-      <h2 className="text-[1.7rem] leading-tight font-semibold">{title}</h2>
-      {sub && <p className="mt-1.5 text-[15px] text-muted">{sub}</p>}
+    <div className="flex items-center gap-3">
+      <Lili pose={pose} className="size-20 shrink-0 sm:size-24" />
+      <div className="min-w-0">
+        <h2 className="text-[1.6rem] leading-tight font-semibold">{title}</h2>
+        {sub && <p className="mt-1 text-[15px] text-muted">{sub}</p>}
+      </div>
     </div>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PhoneCall } from "lucide-react";
 import { useShop } from "./ShopProvider";
 import { prettyPhone } from "@/lib/format";
+import { BrandIcon } from "@/components/icons";
 
 /** « Commande reçue pour : Adam, Lina » + « Nous vous appelons au 22 000 111 » (gardé dans ce navigateur seulement) */
 export function ThanksDetails({ code }: { code: string | null }) {
@@ -30,7 +30,7 @@ export function ThanksDetails({ code }: { code: string | null }) {
         {info?.heroes.length ? t("th.for", { names: info.heroes.join(", ") }) : t("th.text")}
       </p>
       <div className="card mt-6 flex gap-4 p-4 text-start ring-2 ring-emerald-200">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50"><PhoneCall className="size-5 text-emerald-600" /></span>
+        <span className="flex size-14 shrink-0 items-center justify-center rounded-2xl bg-emerald-50"><BrandIcon name="phone" className="size-10" /></span>
         <div>
           <p className="font-extrabold">{t("th.call_title")}</p>
           <p className="text-sm text-muted">

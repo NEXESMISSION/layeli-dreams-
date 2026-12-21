@@ -62,3 +62,82 @@ export function Stars({ className = "" }: P) {
     </svg>
   );
 }
+
+/* Nos icônes dessinées (créées avec ChatGPT — planche dans design/icons, découpées par design/icons/cut-sheet.py).
+   À mettre sur fond clair : leur contour est indigo. Les boutons gardent des icônes au trait. */
+export type BrandIconName =
+  | "bag" | "book" | "camera" | "cash" | "chat" | "clock" | "couple" | "crayons" | "eye" | "gift"
+  | "heart" | "kid" | "parcel" | "phone" | "pin" | "quill" | "shield" | "success" | "van" | "wand"
+  | "boy" | "girl" | "family" | "books" | "house" | "point";
+
+export function BrandIcon({ name, className = "size-8" }: { name: BrandIconName; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/icons/${name}.webp`}
+      alt=""
+      aria-hidden="true"
+      width={256}
+      height={256}
+      draggable={false}
+      className={`inline-block shrink-0 object-contain select-none ${className}`}
+    />
+  );
+}
+
+/** Petite étoile à 4 branches de la marque (à la place des « sparkles » classiques) */
+export function Sparkle({ className = "size-4" }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden fill="currentColor">
+      <path d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z" />
+    </svg>
+  );
+}
+
+/* Lili, la petite lune de Layeli Dreams (notre mascotte, créée avec ChatGPT — planche design/icons/lili.png).
+   Elle accueille, explique et accompagne le client partout sur le site. */
+export type LiliPose = "hello" | "read" | "camera" | "draw" | "explain" | "gift" | "joy" | "sleep";
+
+export function Lili({ pose, className = "size-24" }: { pose: LiliPose; className?: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={`/lili/${pose}.webp`}
+      alt=""
+      aria-hidden="true"
+      width={480}
+      height={480}
+      draggable={false}
+      className={`inline-block shrink-0 object-contain select-none ${className}`}
+    />
+  );
+}
+
+/** Lili qui parle : la lune + une bulle (titre en gras + petite phrase) */
+export function LiliSays({
+  pose,
+  title,
+  children,
+  className = "",
+  size = "size-20 sm:size-24",
+  tone = "white",
+}: {
+  pose: LiliPose;
+  title?: React.ReactNode;
+  children?: React.ReactNode;
+  className?: string;
+  size?: string;
+  tone?: "white" | "lavender";
+}) {
+  return (
+    <div className={`flex items-end gap-2 ${className}`}>
+      <Lili pose={pose} className={`${size} -mb-1`} />
+      <div
+        className={`relative min-w-0 flex-1 rounded-3xl rounded-es-md px-4 py-3 ${tone === "white" ? "bg-white shadow-soft ring-1 ring-ink/5" : "bg-night-50"}`}
+      >
+        {title && <p className="font-extrabold text-night-800">{title}</p>}
+        {children && <div className={`text-[15px] text-ink/75 ${title ? "mt-0.5" : ""}`}>{children}</div>}
+      </div>
+    </div>
+  );
+}

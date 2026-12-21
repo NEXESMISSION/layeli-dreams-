@@ -3,27 +3,29 @@ import type { Metadata } from "next";
 import { db } from "@/lib/db";
 import { getI18n } from "@/i18n/server";
 import { StoryCard } from "@/components/shop/StoryCard";
-import { CustomStoryBanner } from "@/components/shop/CustomStoryBanner";
+import { ArrowRight } from "lucide-react";
+import { BrandIcon, Lili, LiliSays } from "@/components/icons";
 import { cn } from "@/lib/format";
 import { pageMeta, jsonLd } from "@/lib/seo";
 import { absUrl, withLang } from "@/lib/site";
-import { hasCouplesStories } from "@/lib/catalog";
+import { hasCouplesStories, storyGender } from "@/lib/catalog";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ pour?: string }> }): Promise<Metadata> {
   const [{ pour }, { t, lang }] = await Promise.all([searchParams, getI18n()]);
-  if (pour === "enfants")
-    return pageMeta({ title: t("seo.kids_title"), description: t("seo.kids_desc"), path: "/histoires?pour=enfants", lang });
+  if (pour === "garcons" || pour === "filles" || pour === "enfants")
+    return pageMeta({ title: t("seo.kids_title"), description: t("seo.kids_desc"), path: `/histoires?pour=${pour}`, lang });
   if (pour === "couples")
     return pageMeta({ title: t("seo.couples_title"), description: t("seo.couples_desc"), path: "/histoires?pour=couples", lang });
   return pageMeta({ title: t("cat.all_title"), description: t("seo.all_desc"), path: "/histoires", lang });
 }
 
 const TABS = [
-  { key: "tout", label: "cat.tab_all", audience: undefined },
-  { key: "enfants", label: "nav.kids", audience: "kids" },
-  { key: "couples", label: "nav.couples", audience: "couples" },
+  { key: "tout", label: "cat.tab_all", icon: null },
+  { key: "garcons", label: "cat.tab_boys", icon: "boy" },
+  { key: "filles", label: "cat.tab_girls", icon: "girl" },
+  { key: "couples", label: "nav.couples", icon: "couple" },
 ] as const;
 
 export default async function StoriesPage({ searchParams }: { searchParams: Promise<{ pour?: string }> }) {
@@ -31,11 +33,16 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
   const [{ t, lang }, couples] = await Promise.all([getI18n(), hasCouplesStories()]);
   // pas d'histoire pour couples en ligne : pas d'onglet « Couples »
   const tabs = TABS.filter((x) => couples || x.key !== "couples");
+  // ancien lien « ?pour=enfants » → toutes les histoires
   const tab = tabs.find((x) => x.key === pour) ?? tabs[0];
-  const stories = await db.story.findMany({
-    where: { active: true, custom: false, ...(tab.audience ? { audience: tab.audience } : {}) },
+  const all = await db.story.findMany({
+    where: { active: true, custom: false, ...(tab.key === "couples" ? { audience: "couples" } : {}) },
     orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
   });
+  const stories =
+    tab.key === "garcons" ? all.filter((s) => s.audience === "kids" && storyGender(s.slug) === "boy")
+    : tab.key === "filles" ? all.filter((s) => s.audience === "kids" && storyGender(s.slug) === "girl")
+    : all;
 
   const listLd = {
     "@context": "https://schema.org",
@@ -51,10 +58,8 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
   return (
     <div className="container-x pt-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(listLd)} />
-      <h1 className="text-3xl font-semibold sm:text-4xl">
-        {tab.key === "enfants" ? t("home.kids_title") : tab.key === "couples" ? t("home.couples_title") : t("cat.all_title")}
-      </h1>
-      <p className="mt-2 max-w-xl text-muted">{tab.key === "couples" ? t("cat.couples_text") : t("cat.kids_text")}</p>
+      <h1 className="text-3xl font-semibold sm:text-4xl">{tab.key === "couples" ? t("home.couples_title") : t("cat.all_title")}</h1>
+      <p className="mt-2 max-w-xl text-muted">{tab.key === "couples" ? t("cat.couples_text") : t("cat.simple")}</p>
 
       <div className="no-scrollbar -mx-5 mt-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0" role="tablist">
         {tabs.map((x) => (
@@ -64,17 +69,22 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
             role="tab"
             aria-selected={x.key === tab.key}
             className={cn(
-              "shrink-0 rounded-full px-5 py-2.5 text-sm font-extrabold transition",
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full py-2 text-sm font-extrabold transition",
+              x.icon ? "ps-1.5 pe-5" : "px-5",
               x.key === tab.key ? "bg-night-800 text-white" : "bg-white text-ink/70 ring-1 ring-ink/10",
             )}
           >
+            {x.icon && <BrandIcon name={x.icon} className="size-7" />}
             {t(x.label)}
           </Link>
         ))}
       </div>
 
       {stories.length === 0 ? (
-        <p className="card mt-8 p-8 text-center text-muted">{t("cat.empty")}</p>
+        <div className="card mt-8 flex flex-col items-center p-8 text-center text-muted">
+          <Lili pose="sleep" className="size-28" />
+          <p className="mt-2">{t("cat.empty")}</p>
+        </div>
       ) : (
         <div className="mt-6 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 lg:gap-x-5">
           {stories.map((s, i) => (
@@ -83,8 +93,14 @@ export default async function StoriesPage({ searchParams }: { searchParams: Prom
         </div>
       )}
 
-      {/* Pas trouvé son bonheur ? → histoire sur mesure */}
-      <CustomStoryBanner className="mt-10" />
+      {/* Une autre idée ? → histoire sur mesure (Lili le dit simplement) */}
+      <Link href="/sur-mesure" className="mx-auto mt-12 block max-w-md">
+        <LiliSays pose="draw" title={t("cat.custom_q")}>
+          <span className="inline-flex items-center gap-1 font-extrabold text-coral-600">
+            {t("cat.custom_a")} <ArrowRight className="size-4 rtl:rotate-180" />
+          </span>
+        </LiliSays>
+      </Link>
     </div>
   );
 }

@@ -33,7 +33,8 @@ export async function Footer({ settings, couples = true }: { settings: PublicSet
         <div>
           <p className="text-sm font-extrabold tracking-wide text-ink/50 uppercase">{t("ft.shop")}</p>
           <ul className="mt-3 space-y-2 text-[15px] font-semibold">
-            <li><Link href="/histoires?pour=enfants">{t("home.kids_title")}</Link></li>
+            <li><Link href="/histoires?pour=garcons">{t("ft.boys")}</Link></li>
+            <li><Link href="/histoires?pour=filles">{t("ft.girls")}</Link></li>
             {couples && <li><Link href="/histoires?pour=couples">{t("home.couples_title")}</Link></li>}
             <li><Link href="/livraison">{t("nav.delivery")}</Link></li>
             <li><Link href="/contact">{t("nav.contact")}</Link></li>

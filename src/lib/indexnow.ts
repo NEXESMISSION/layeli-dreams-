@@ -9,7 +9,7 @@ import { SITE_URL, absUrl, withLang } from "./site";
 export const INDEXNOW_KEY = "25bf1b26bb1acf64ecfeaa1e50aa56cc";
 
 /** Pages publiques fixes (sans ?lang) */
-export const STATIC_PATHS = ["/", "/histoires", "/histoires?pour=enfants", "/histoires?pour=couples", "/sur-mesure", "/livraison", "/contact"];
+export const STATIC_PATHS = ["/", "/histoires", "/histoires?pour=garcons", "/histoires?pour=filles", "/histoires?pour=couples", "/sur-mesure", "/livraison", "/contact"];
 
 /** Fiche + lecteur d'une histoire, en français et en arabe */
 export function storyUrls(slug: string) {

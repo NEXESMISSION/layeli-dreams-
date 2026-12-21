@@ -32,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // pas d'histoire pour couples en ligne : la page « couples » n'est pas proposée à Google
   const couples = stories.some((s) => s.audience === "couples");
   const latest = stories.reduce<Date | undefined>((d, s) => (!d || s.updatedAt > d ? s.updatedAt : d), undefined);
-  const priorities: Record<string, number> = { "/": 1, "/histoires": 0.9, "/histoires?pour=enfants": 0.9, "/histoires?pour=couples": 0.9, "/sur-mesure": 0.8 };
+  const priorities: Record<string, number> = { "/": 1, "/histoires": 0.9, "/histoires?pour=garcons": 0.9, "/histoires?pour=filles": 0.9, "/histoires?pour=couples": 0.9, "/sur-mesure": 0.8 };
 
   return [
     ...STATIC_PATHS.filter((p) => couples || p !== "/histoires?pour=couples").flatMap((p) => both(p, priorities[p] ?? 0.5, latest && p.startsWith("/histoires") ? { lastModified: latest } : {})),

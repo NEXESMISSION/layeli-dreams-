@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, WandSparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { getI18n } from "@/i18n/server";
-import { Stars } from "@/components/icons";
+import { Sparkle, Stars } from "@/components/icons";
 
 /** Grand bouton « Histoire sur mesure » (caché si l'histoire sur mesure est désactivée dans l'admin) */
 export async function CustomStoryBanner({ className = "" }: { className?: string }) {
@@ -21,7 +21,7 @@ export async function CustomStoryBanner({ className = "" }: { className?: string
       <Stars className="pointer-events-none absolute end-4 top-3 w-24 text-gold/70" />
       <div className="relative z-10 min-w-0 flex-1">
         <p className="flex items-center gap-1.5 text-sm font-extrabold text-gold">
-          <WandSparkles className="size-4" /> {t("custom.kicker")}
+          <Sparkle className="size-4" /> {t("custom.kicker")}
         </p>
         <h2 className="mt-1 text-2xl leading-tight font-semibold sm:text-3xl">{t("custom.title")}</h2>
         <p className="mt-1.5 max-w-md text-[15px] text-white/80">{t("custom.text")}</p>

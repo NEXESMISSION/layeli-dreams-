@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Check, ChevronDown, Loader2, PhoneCall, ShieldCheck, ShoppingBag, Banknote, Paintbrush, BookPlus } from "lucide-react";
+import { Check, ChevronDown, Loader2, BookPlus } from "lucide-react";
 import { useShop, itemHeroes, itemTitle } from "./ShopProvider";
 import { CartLine, CartTotals } from "./CartDrawer";
 import { ErrorText } from "./PhotoSlot";
@@ -12,6 +12,7 @@ import { GOVERNORATES } from "@/lib/constants";
 import { customerSchema, firstErrors, CUSTOMER_FIELDS } from "@/lib/validation";
 import { cn } from "@/lib/format";
 import { track } from "@/lib/track";
+import { BrandIcon, Lili } from "@/components/icons";
 
 function flash(el: HTMLElement | null) {
   if (!el) return;
@@ -138,7 +139,7 @@ export function CheckoutForm() {
   if (items.length === 0) {
     return (
       <div className="card mx-auto mt-6 max-w-md p-8 text-center">
-        <ShoppingBag className="mx-auto size-10 text-night-400" />
+        <Lili pose="sleep" className="mx-auto size-32" />
         <p className="mt-3 font-display text-xl font-semibold">{t("cart.empty_title")}</p>
         <p className="mt-1 text-muted">{t("cart.empty_text")}</p>
         <Link href="/histoires" className="btn-dark mt-6">{t("cart.see_stories")}</Link>
@@ -231,9 +232,9 @@ export function CheckoutForm() {
           <section className="rounded-3xl bg-night-50 p-5">
             <p className="font-extrabold text-night-800">{t("co.next_title")}</p>
             <ul className="mt-3 space-y-2.5 text-[15px] text-ink/80">
-              <li className="flex gap-3"><PhoneCall className="mt-0.5 size-5 shrink-0 text-night-500" /> {t("co.next_1")}</li>
-              <li className="flex gap-3"><Paintbrush className="mt-0.5 size-5 shrink-0 text-night-500" /> {t("co.next_2")}</li>
-              <li className="flex gap-3"><Banknote className="mt-0.5 size-5 shrink-0 text-night-500" /> {t("co.next_3")}</li>
+              <li className="flex items-center gap-3"><BrandIcon name="phone" className="size-9" /> {t("co.next_1")}</li>
+              <li className="flex items-center gap-3"><BrandIcon name="crayons" className="size-9" /> {t("co.next_2")}</li>
+              <li className="flex items-center gap-3"><BrandIcon name="cash" className="size-9" /> {t("co.next_3")}</li>
             </ul>
           </section>
 
@@ -241,7 +242,7 @@ export function CheckoutForm() {
           <div className="pb-safe sticky bottom-0 z-20 -mx-5 border-t border-ink/5 bg-cream/95 px-5 pt-3 pb-3 backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0">
             {errorCount > 0 && (
               <button type="button" onClick={() => showErrors(errors)} className="mb-2 flex w-full items-center justify-center gap-1.5 text-sm font-extrabold text-coral-600">
-                <span aria-hidden>👆</span> {t("co.missing", { n: errorCount })}
+                <BrandIcon name="point" className="size-6" /> {t("co.missing", { n: errorCount })}
               </button>
             )}
             {serverMsg && errorCount === 0 && (
@@ -251,7 +252,7 @@ export function CheckoutForm() {
               {pending ? <><Loader2 className="size-5 animate-spin" /> {t("co.sending")}</> : t("co.submit", { price: price(total) })}
             </button>
             <p className="mt-2 flex items-center justify-center gap-1.5 text-xs text-muted">
-              <ShieldCheck className="size-3.5" /> {t("co.privacy")}
+              <BrandIcon name="shield" className="size-5" /> {t("co.privacy")}
             </p>
           </div>
         </div>

@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Camera, CheckCircle2, Loader2, RefreshCw } from "lucide-react";
+import { CheckCircle2, Loader2, RefreshCw } from "lucide-react";
 import type { CartPhoto } from "./ShopProvider";
 import { useShop } from "./ShopProvider";
 import { cn } from "@/lib/format";
+import { BrandIcon } from "@/components/icons";
 
 const MAX_SIDE = 2400;
 
@@ -107,9 +108,9 @@ export function PhotoSlot({
             // eslint-disable-next-line @next/next/no-img-element
             <img src={shown} alt="" className={cn("size-full object-cover", busy && "opacity-50")} />
           ) : photo ? (
-            <CheckCircle2 className="size-9 text-emerald-500" />
+            <BrandIcon name="success" className="size-12" />
           ) : (
-            <Camera className="size-9 text-night-500" />
+            <BrandIcon name="camera" className="size-12" />
           )}
           {busy && <Loader2 className="absolute size-7 animate-spin text-night-700" />}
         </span>
@@ -150,7 +151,7 @@ export function PhotoSlot({
 export function ErrorText({ children }: { children: React.ReactNode }) {
   return (
     <p role="alert" className="mt-2 flex items-start gap-1.5 rounded-xl bg-coral-50 px-3 py-2 text-[14px] font-bold text-coral-700">
-      <span aria-hidden>👆</span>
+      <BrandIcon name="point" className="size-6" />
       <span>{children}</span>
     </p>
   );

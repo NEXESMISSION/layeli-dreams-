@@ -1,12 +1,13 @@
 "use client";
 
 import { useActionState, useEffect } from "react";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { sendMessage, type FormState } from "@/app/(shop)/actions";
 import { useShop } from "./ShopProvider";
 import { ErrorText } from "./PhotoSlot";
 import { cn } from "@/lib/format";
 import { track } from "@/lib/track";
+import { Lili } from "@/components/icons";
 
 export function ContactForm() {
   const { t } = useShop();
@@ -19,7 +20,7 @@ export function ContactForm() {
   if (state.ok) {
     return (
       <div className="card animate-fade-in p-8 text-center">
-        <CheckCircle2 className="mx-auto size-12 text-emerald-500" />
+        <Lili pose="joy" className="mx-auto size-28" />
         <p className="mt-3 font-display text-xl font-semibold">{t("ct.sent_title")}</p>
         <p className="mt-1 text-muted">{t("ct.sent_text")}</p>
       </div>

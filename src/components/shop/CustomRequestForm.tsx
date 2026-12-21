@@ -1,16 +1,16 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState, startTransition } from "react";
-import { CheckCircle2, Loader2, PhoneCall } from "lucide-react";
+import { Loader2, PhoneCall } from "lucide-react";
 import { requestCustomStory, type CustomRequestState } from "@/app/(shop)/actions";
 import { useShop } from "./ShopProvider";
 import { ErrorText } from "./PhotoSlot";
-import { WhatsAppIcon } from "@/components/icons";
+import { BrandIcon, type BrandIconName, Lili, WhatsAppIcon } from "@/components/icons";
 import { CUSTOM_FOR_WHOM } from "@/lib/validation";
 import { cn, prettyPhone, whatsappLink } from "@/lib/format";
 import { track } from "@/lib/track";
 
-const EMOJI: Record<string, string> = { love: "💑", partner: "❤️", family: "👨‍👩‍👧", child: "🧒", friend: "🎁", other: "✨" };
+const ICON: Record<string, BrandIconName> = { love: "couple", partner: "heart", family: "family", child: "kid", friend: "gift", other: "wand" };
 
 function flash(el: HTMLElement | null) {
   if (!el) return;
@@ -83,7 +83,7 @@ export function CustomRequestForm() {
   if (state.ok && state.code) {
     return (
       <div className="card animate-fade-in p-6 text-center sm:p-8">
-        <CheckCircle2 className="mx-auto size-14 text-emerald-500" />
+        <Lili pose="joy" className="mx-auto size-28" />
         <p className="mt-3 font-display text-2xl font-semibold">{t("sm.done_title")}</p>
         <p className="mt-1 text-sm font-bold text-muted" dir="auto">{t("sm.done_code", { code: state.code })}</p>
         {state.channel === "whatsapp" && hasWhatsApp ? (
@@ -137,7 +137,7 @@ export function CustomRequestForm() {
                 errors.forWhom && forWhom !== w && "ring-coral-300",
               )}
             >
-              <span className="text-2xl" aria-hidden>{EMOJI[w]}</span>
+              <BrandIcon name={ICON[w] ?? "wand"} className="size-9" />
               {t(`sm.w.${w}`)}
             </button>
           ))}
@@ -181,7 +181,7 @@ export function CustomRequestForm() {
         <p className="text-center text-sm font-extrabold text-muted">{t("sm.continue")}</p>
         {Object.keys(errors).length > 0 && (
           <button type="button" onClick={() => show(errors)} className="flex w-full items-center justify-center gap-1.5 text-sm font-extrabold text-coral-600">
-            <span aria-hidden>👆</span> {t(Object.values(errors)[0])}
+            <BrandIcon name="point" className="size-6" /> {t(Object.values(errors)[0])}
           </button>
         )}
         {state.message && !state.ok && <p role="alert" className="rounded-2xl bg-coral-50 px-4 py-3 text-center text-sm font-bold text-coral-700">{t(state.message)}</p>}

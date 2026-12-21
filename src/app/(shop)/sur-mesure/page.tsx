@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ChevronDown, MessageCircleHeart, PenLine, Gift, WandSparkles } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { BrandIcon, Lili, Sparkle } from "@/components/icons";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { getI18n, localizeStory } from "@/i18n/server";
@@ -23,9 +24,9 @@ export default async function CustomStoryPage() {
   const price = formatPrice(story.price, lang);
 
   const steps = [
-    { icon: Gift, t: t("sm.how1_t"), d: t("sm.how1_d") },
-    { icon: MessageCircleHeart, t: t("sm.how2_t"), d: t("sm.how2_d") },
-    { icon: PenLine, t: t("sm.how3_t"), d: t("sm.how3_d") },
+    { icon: "gift" as const, t: t("sm.how1_t"), d: t("sm.how1_d") },
+    { icon: "chat" as const, t: t("sm.how2_t"), d: t("sm.how2_d") },
+    { icon: "quill" as const, t: t("sm.how3_t"), d: t("sm.how3_d") },
   ];
 
   const serviceLd = {
@@ -46,11 +47,10 @@ export default async function CustomStoryPage() {
       <div className="grid gap-8 lg:grid-cols-[1fr_440px] lg:items-start lg:gap-12">
         <div>
           <div className="flex items-start gap-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={story.coverUrl} alt="" className="w-24 shrink-0 rotate-3 rounded-2xl shadow-lift sm:w-32 rtl:-rotate-3" />
+            <Lili pose="draw" className="size-28 shrink-0 sm:size-36" />
             <div>
               <span className="chip bg-night-800 text-white">
-                <WandSparkles className="size-3.5" /> {t("custom.badge")}
+                <Sparkle className="size-3.5 text-gold" /> {t("custom.badge")}
               </span>
               <h1 className="mt-2 text-3xl leading-tight font-semibold sm:text-4xl">{title}</h1>
               <p className="mt-1 font-extrabold text-coral-600">{t("custom.from", { price })}</p>
@@ -62,8 +62,8 @@ export default async function CustomStoryPage() {
           <ol className="mt-4 space-y-3">
             {steps.map((s, i) => (
               <li key={i} className="card flex gap-4 p-4">
-                <span className="relative flex size-12 shrink-0 items-center justify-center rounded-2xl bg-night-50 text-night-600">
-                  <s.icon className="size-5" />
+                <span className="relative flex size-16 shrink-0 items-center justify-center rounded-2xl bg-night-50">
+                  <BrandIcon name={s.icon} className="size-12" />
                   <span className="absolute -end-1.5 -top-1.5 flex size-5 items-center justify-center rounded-full bg-coral-500 text-[11px] font-extrabold text-white">{i + 1}</span>
                 </span>
                 <div>

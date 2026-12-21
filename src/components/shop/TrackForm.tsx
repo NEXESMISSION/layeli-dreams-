@@ -1,12 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
-import { Check, ExternalLink, Loader2, PackageSearch } from "lucide-react";
+import { Check, ExternalLink, Loader2 } from "lucide-react";
 import { trackOrder, type TrackState } from "@/app/(shop)/actions";
 import { useShop } from "./ShopProvider";
 import { ErrorText } from "./PhotoSlot";
 import type { OrderStatus } from "@/lib/constants";
 import { cn, formatDate } from "@/lib/format";
+import { BrandIcon } from "@/components/icons";
 
 const FLOW: OrderStatus[] = ["new", "confirmed", "preview", "in_production", "ready", "shipped", "delivered"];
 
@@ -20,7 +21,7 @@ export function TrackForm() {
     <div>
       <form action={action} className="card space-y-4 p-5 sm:p-6" noValidate>
         <div className="flex items-center gap-3">
-          <span className="flex size-11 items-center justify-center rounded-2xl bg-night-50"><PackageSearch className="size-5 text-night-600" /></span>
+          <span className="flex size-14 items-center justify-center rounded-2xl bg-night-50"><BrandIcon name="parcel" className="size-10" /></span>
           <div>
             <h2 className="text-lg font-semibold">{t("tr.title")}</h2>
             <p className="text-sm text-muted">{t("tr.sub")}</p>

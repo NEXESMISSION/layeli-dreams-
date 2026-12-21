@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Globe, ShoppingBag } from "lucide-react";
-import { Logo } from "@/components/icons";
+import { Globe } from "lucide-react";
+import { BrandIcon, Logo, Sparkle } from "@/components/icons";
 import { setLangCookie, useShop } from "./ShopProvider";
 import { cn } from "@/lib/format";
 
@@ -47,7 +47,7 @@ export function Header({ couples = true }: { couples?: boolean }) {
   const { count, ready, openDrawer, t } = useShop();
   const pathname = usePathname();
   const nav = [
-    { href: "/histoires?pour=enfants", label: t("nav.kids") },
+    { href: "/histoires", label: t("nav.stories") },
     ...(couples ? [{ href: "/histoires?pour=couples", label: t("nav.couples") }] : []),
     { href: "/sur-mesure", label: t("custom.nav"), special: true },
     { href: "/livraison", label: t("nav.delivery"), exact: true },
@@ -67,11 +67,12 @@ export function Header({ couples = true }: { couples?: boolean }) {
               key={n.href}
               href={n.href}
               className={cn(
-                "rounded-full px-4 py-2.5 text-[15px] font-bold whitespace-nowrap text-ink/75 transition hover:bg-white hover:text-ink",
+                "inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-[15px] font-bold whitespace-nowrap text-ink/75 transition hover:bg-white hover:text-ink",
                 n.exact && pathname === n.href && "bg-white text-ink",
                 n.special && "text-coral-600",
               )}
             >
+              {n.special && <Sparkle className="size-3.5 text-gold" />}
               {n.label}
             </Link>
           ))}
@@ -85,7 +86,7 @@ export function Header({ couples = true }: { couples?: boolean }) {
             className="relative flex size-11 items-center justify-center rounded-full bg-white shadow-soft transition active:scale-95"
             aria-label={t("cart.open_aria", { n: count })}
           >
-            <ShoppingBag className="size-5 text-night-800" strokeWidth={2.2} />
+            <BrandIcon name="bag" className="size-7" />
             {ready && count > 0 && (
               <span
                 key={count}
@@ -105,10 +106,11 @@ export function Header({ couples = true }: { couples?: boolean }) {
             key={n.href}
             href={n.href}
             className={cn(
-              "shrink-0 rounded-full px-4 py-2 text-sm font-bold ring-1",
+              "inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-bold ring-1",
               n.special ? "bg-night-800 text-white ring-night-800" : "bg-white text-ink/80 ring-ink/5",
             )}
           >
+            {n.special && <Sparkle className="size-3.5 text-gold" />}
             {n.label}
           </Link>
         ))}

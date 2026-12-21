@@ -2,8 +2,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { ArrowRight, BookOpen, ChevronLeft, Banknote, Eye, Truck, Users, Baby } from "lucide-react";
-import { bookImage, getBook, pageFile } from "@/content/books";
+import { ChevronLeft } from "lucide-react";
+import { BrandIcon } from "@/components/icons";
+import { getBook } from "@/content/books";
+import { storyGender } from "@/lib/catalog";
+import { StoryPreview } from "@/components/shop/StoryPreview";
 import { db } from "@/lib/db";
 import { formatPrice } from "@/lib/format";
 import { getSettings } from "@/lib/settings";
@@ -54,12 +57,10 @@ export default async function StoryPage({ params, searchParams }: Props) {
   const { title, tagline, description } = localizeStory(story, lang);
   // vrai livre de coloriage disponible pour cette histoire ?
   const book = getBook(story.slug);
-  const steps = couples
-    ? [t("wz.heroes"), t("wz.photos"), t("wz.message"), t("wz.step_review")]
-    : [t("wz.hero"), t("wz.photos"), t("wz.message"), t("wz.step_review")];
+  const gender = couples ? null : storyGender(story.slug);
 
   const url = absUrl(withLang(`/histoires/${story.slug}`, lang));
-  const listPath = couples ? "/histoires?pour=couples" : "/histoires?pour=enfants";
+  const listPath = couples ? "/histoires?pour=couples" : gender === "girl" ? "/histoires?pour=filles" : "/histoires?pour=garcons";
   const ages = story.ageRange?.match(/\d+/g)?.map(Number) ?? [];
   // fiche produit pour Google Shopping, Bing et les assistants IA
   const productLd = {
@@ -112,42 +113,33 @@ export default async function StoryPage({ params, searchParams }: Props) {
     <div className="container-x pt-4 pb-28 md:pt-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(productLd)} />
       <TrackOnView event={{ type: "view_item", item: { id: story.slug, name: story.title, price: story.price } }} />
-      <Link href={couples ? "/histoires?pour=couples" : "/histoires?pour=enfants"} className="inline-flex items-center gap-1 text-sm font-bold text-muted">
-        <ChevronLeft className="size-4 rtl:rotate-180" /> {couples ? t("home.couples_title") : t("home.kids_title")}
+      <Link href="/histoires" className="inline-flex items-center gap-1 text-sm font-bold text-muted">
+        <ChevronLeft className="size-4 rtl:rotate-180" /> {t("cat.all_title")}
       </Link>
 
-      <div className="mt-4 grid gap-6 md:grid-cols-2 md:gap-12">
-        <div className="md:sticky md:top-24 md:self-start">
-          <div className="relative mx-auto max-w-[210px] sm:max-w-[300px] md:max-w-none">
-            <div className="absolute inset-x-8 -bottom-3 h-8 rounded-[50%] bg-night-900/15 blur-xl" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={story.coverUrl} alt={t("card.cover_alt", { title })} className="relative aspect-[2/3] w-full rounded-[26px] object-cover shadow-lift" />
-          </div>
+      <div className="mt-4 grid gap-7 md:grid-cols-2 md:items-center md:gap-12">
+        <div className="relative mx-auto w-full max-w-[230px] sm:max-w-[300px] md:max-w-[380px]">
+          <div className="absolute inset-x-8 -bottom-3 h-8 rounded-[50%] bg-night-900/15 blur-xl" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={story.coverUrl} alt={t("card.cover_alt", { title })} className="relative aspect-[2/3] w-full rounded-[26px] object-cover shadow-lift" />
         </div>
 
-        <div>
+        <div className="mx-auto w-full max-w-md md:mx-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className={`chip ${couples ? "bg-rose-soft text-coral-700" : "bg-sky-soft text-night-700"}`}>
-              {couples ? <Users className="size-3.5" /> : <Baby className="size-3.5" />}
-              {couples ? t("story.for_couples") : `${t("story.for_kids")}${story.ageRange ? ` · ${ageLabel(story.ageRange, lang)}` : ""}`}
-            </span>
+            {(couples || gender) && (
+              <span className="chip gap-1 bg-white ps-1 text-night-700 shadow-soft">
+                <BrandIcon name={couples ? "couple" : gender === "girl" ? "girl" : "boy"} className="size-6" />
+                {couples ? t("story.for_couples") : t(gender === "girl" ? "story.for_girl" : "story.for_boy")}
+                {!couples && story.ageRange ? ` · ${ageLabel(story.ageRange, lang)}` : ""}
+              </span>
+            )}
             <InCartChip />
           </div>
           <h1 className="mt-3 text-3xl leading-tight font-semibold sm:text-4xl">{title}</h1>
           <p className="mt-2 text-[17px] text-muted">{tagline}</p>
           <p className="mt-3 text-2xl font-extrabold text-coral-600">{formatPrice(story.price, lang)}</p>
 
-          {/* Les 4 étapes, annoncées clairement avant de commencer */}
-          <ol className="mt-5 grid grid-cols-4 gap-1.5 text-center">
-            {steps.map((s, i) => (
-              <li key={s} className="rounded-2xl bg-white px-1 py-2.5 ring-1 ring-ink/5">
-                <span className="mx-auto mb-1 flex size-6 items-center justify-center rounded-full bg-night-800 text-xs font-extrabold text-white">{i + 1}</span>
-                <span className="block text-[12px] leading-tight font-bold text-ink/80">{s}</span>
-              </li>
-            ))}
-          </ol>
-
-          <div className="mt-5">
+          <div className="mt-6 space-y-2.5">
             <StoryWizard
               story={{
                 id: story.id,
@@ -157,55 +149,21 @@ export default async function StoryPage({ params, searchParams }: Props) {
                 audience: couples ? "couples" : "kids",
                 price: story.price,
                 photosRequired: story.photosRequired,
+                gender,
               }}
               editLineId={modifier}
               autoOpen={creer === "1"}
             />
-            {book && (
-              <Link href={`/histoires/${story.slug}/lire`} className="btn-ghost mt-2.5 w-full text-[16px]">
-                <BookOpen className="size-5 text-night-600" /> {t("reader.read")}
-              </Link>
-            )}
+            {book && <StoryPreview book={book} story={{ title, coverUrl: story.coverUrl, price: story.price }} />}
           </div>
 
-          {/* Aperçu : de vraies pages du livre de coloriage */}
-          {book && (
-            <Link href={`/histoires/${story.slug}/lire`} className="group mt-6 block rounded-3xl bg-white p-3 shadow-soft ring-1 ring-ink/5 sm:p-4">
-              <div className="grid grid-cols-3 gap-2">
-                {[0, 4, 11].map((k) => (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img key={k} src={bookImage(book.slug, pageFile(k))} alt="" loading="lazy" className="aspect-[297/210] w-full rounded-xl bg-white object-contain ring-1 ring-ink/10" />
-                ))}
-              </div>
-              <div className="mt-3 flex items-center justify-between gap-3 px-1">
-                <p className="text-sm text-muted">{t("book.preview_note")}</p>
-                <span className="inline-flex shrink-0 items-center gap-1.5 font-extrabold text-coral-600">
-                  {t("book.read_all", { n: book.pages.length + 4 })} <ArrowRight className="size-4 transition group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
-                </span>
-              </div>
-            </Link>
-          )}
-
-          <ul className="mt-6 grid grid-cols-2 gap-2 text-center text-[13px] font-bold sm:grid-cols-4">
-            <li className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
-              <BookOpen className="mx-auto mb-1 size-5 text-night-500" />
-              {t("story.pages", { n: story.pages })}
-            </li>
-            <li className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
-              <Eye className="mx-auto mb-1 size-5 text-night-500" />
-              {t("story.preview")}
-            </li>
-            <li className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
-              <Banknote className="mx-auto mb-1 size-5 text-night-500" />
-              {t("home.cod")}
-            </li>
-            <li className="rounded-2xl bg-white p-3 ring-1 ring-ink/5">
-              <Truck className="mx-auto mb-1 size-5 text-night-500" />
-              {settings.freeDeliveryFrom > 0 ? t("story.free_from", { price: formatPrice(settings.freeDeliveryFrom, lang) }) : t("home.everywhere")}
-            </li>
+          <ul className="mt-6 space-y-2 text-[15px] font-bold text-ink/80">
+            <li className="flex items-center gap-3"><BrandIcon name="cash" className="size-8" /> {t("home.cod")}</li>
+            <li className="flex items-center gap-3"><BrandIcon name="van" className="size-8" /> {settings.freeDeliveryFrom > 0 ? t("story.free_from", { price: formatPrice(settings.freeDeliveryFrom, lang) }) : t("home.everywhere")}</li>
+            <li className="flex items-center gap-3"><BrandIcon name="eye" className="size-8" /> {t("story.preview")}</li>
           </ul>
 
-          <div className="mt-6 space-y-3 text-[15px] leading-relaxed text-ink/80">
+          <div className="mt-6 space-y-3 border-t border-ink/5 pt-5 text-[15px] leading-relaxed text-ink/75">
             {description.split(/\n+/).map((p, i) => (
               <p key={i}>{p}</p>
             ))}
