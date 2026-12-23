@@ -1,5 +1,5 @@
 import "server-only";
-import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
+import { mkdir, readFile, writeFile, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
@@ -102,6 +102,15 @@ export async function readStoredFile(bucket: Bucket, fileName: string): Promise<
   } catch {
     return null;
   }
+}
+
+/** Efface pour de bon (les photos d'une commande supprimée) */
+export async function removeFiles(bucket: Bucket, fileNames: string[]) {
+  const names = fileNames.filter((n) => SAFE_NAME.test(n));
+  if (names.length === 0) return;
+  const sb = supabase();
+  if (sb) await sb.storage.from(SUPABASE_BUCKETS[bucket]).remove(names);
+  else await Promise.all(names.map((n) => unlink(path.join(/*turbopackIgnore: true*/ ROOT, bucket, n)).catch(() => null)));
 }
 
 /** URL publique d'une couverture */

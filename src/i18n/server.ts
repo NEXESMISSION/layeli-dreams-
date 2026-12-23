@@ -5,12 +5,26 @@ import { makeT, messagesFor, type Lang } from "./dict";
 
 export const LANG_COOKIE = "ld_lang";
 
-/** Langue du visiteur : ?lang= dans l'adresse, sinon choix enregistré, sinon langue du téléphone, sinon français */
+/** Ce que Next donne à chaque page sous src/app/[lang]/ */
+export type LangProps<P = object> = { params: Promise<{ lang: string } & P> };
+
+/** La langue de la page qu'on prépare */
+const page = cache(() => ({ lang: null as Lang | null }));
+
+/**
+ * Les textes d'une page prête d'avance. Chaque page et chaque layout commence par là : la langue vient de l'adresse interne
+ * (/fr/… ou /ar/…, voir src/proxy.ts), jamais du visiteur. Sans ça, la page serait refaite à chaque clic.
+ */
+export async function i18nFor(params: LangProps["params"]) {
+  page().lang = (await params).lang === "ar" ? "ar" : "fr";
+  return getI18n();
+}
+
+/** Langue de la page en cours ; dans une action (commande, message), celle du visiteur */
 export const getLang = cache(async (): Promise<Lang> => {
+  const own = page().lang;
+  if (own) return own;
   const h = await headers();
-  // posé par src/proxy.ts quand l'adresse contient ?lang=ar ou ?lang=fr
-  const forced = h.get("x-ld-lang");
-  if (forced === "ar" || forced === "fr") return forced;
   const c = (await cookies()).get(LANG_COOKIE)?.value;
   if (c === "ar" || c === "fr") return c;
   const accept = h.get("accept-language") ?? "";

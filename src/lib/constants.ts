@@ -25,6 +25,34 @@ export const GOVERNORATES = [
   "Zaghouan",
 ] as const;
 
+/** Leurs noms en arabe, pour l'affichage : la commande garde le nom français */
+export const GOVERNORATES_AR: Record<(typeof GOVERNORATES)[number], string> = {
+  Ariana: "أريانة",
+  "Béja": "باجة",
+  "Ben Arous": "بن عروس",
+  Bizerte: "بنزرت",
+  "Gabès": "قابس",
+  Gafsa: "قفصة",
+  Jendouba: "جندوبة",
+  Kairouan: "القيروان",
+  Kasserine: "القصرين",
+  "Kébili": "قبلي",
+  "Le Kef": "الكاف",
+  Mahdia: "المهدية",
+  "La Manouba": "منوبة",
+  "Médenine": "مدنين",
+  Monastir: "المنستير",
+  Nabeul: "نابل",
+  Sfax: "صفاقس",
+  "Sidi Bouzid": "سيدي بوزيد",
+  Siliana: "سليانة",
+  Sousse: "سوسة",
+  Tataouine: "تطاوين",
+  Tozeur: "توزر",
+  Tunis: "تونس",
+  Zaghouan: "زغوان",
+};
+
 export const ORDER_STATUSES = [
   "new",
   "confirmed",
@@ -42,23 +70,11 @@ export const STATUS_LABELS: Record<OrderStatus, string> = {
   new: "Nouvelle",
   confirmed: "Confirmée",
   preview: "Aperçu envoyé",
-  in_production: "En création",
+  in_production: "En impression",
   ready: "Prête à expédier",
   shipped: "Expédiée",
   delivered: "Livrée",
   cancelled: "Annulée",
-};
-
-/** Texte montré au client sur la page de suivi */
-export const STATUS_CUSTOMER_TEXT: Record<OrderStatus, string> = {
-  new: "Commande reçue — nous allons vous appeler pour confirmer.",
-  confirmed: "Commande confirmée — nous préparons l'aperçu de la couverture.",
-  preview: "L'aperçu de la couverture vous a été envoyé sur WhatsApp. Dès que vous le validez, on imprime.",
-  in_production: "Notre équipe crée et imprime votre histoire.",
-  ready: "Votre livre est prêt et attend le livreur.",
-  shipped: "Votre colis est chez le livreur, en route vers vous.",
-  delivered: "Livré. Bonne lecture !",
-  cancelled: "Cette commande a été annulée.",
 };
 
 export const STATUS_STYLES: Record<OrderStatus, string> = {
@@ -84,5 +100,14 @@ export const ROLE_LABELS: Record<string, string> = {
   staff: "Équipe",
 };
 
-export const MAX_PHOTOS_PER_ITEM = 3;
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+/** Le puzzle photo n'est pas une histoire de la base : dans le panier, son « storyId » est ce mot */
+export const PUZZLE_ID = "puzzle";
+/** Son nom dans le panier : « Puzzle » toujours en lettres latines, même en arabe */
+export const PUZZLE_TITLES = { fr: "Puzzle photo", ar: "Puzzle بصورتكم" };
+
+/** Une photo suffit ; avec une de côté et une en entier, le dessin ressemble encore plus */
+export const MAX_PHOTOS_PER_ITEM = 5;
+/** Le mot des parents sur la dernière page : au-delà, il ne tient plus dans la page */
+export const MAX_WORDS = 220;
+/** L'hébergeur refuse tout envoi de plus de 4,5 Mo : on reste juste en dessous */
+export const MAX_UPLOAD_BYTES = Math.floor(4.2 * 1024 * 1024);

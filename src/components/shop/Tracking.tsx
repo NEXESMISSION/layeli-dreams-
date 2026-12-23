@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { usePathname, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useShop } from "./ShopProvider";
 import { markTrackingReady, track, type TrackEvent } from "@/lib/track";
+import { usePath } from "@/lib/use-path";
 
 /* Codes officiels de chaque plateforme (IDs vérifiés à l'enregistrement dans l'admin) */
 const metaSnippet = (id: string) =>
@@ -25,7 +26,7 @@ function inline(code: string) {
 export function Tracking() {
   const { settings } = useShop();
   const { metaPixelId, tiktokPixelId, gaMeasurementId } = settings;
-  const pathname = usePathname();
+  const pathname = usePath();
   const search = useSearchParams().toString();
   const firstView = useRef(true);
 
@@ -42,6 +43,20 @@ export function Tracking() {
     }
     markTrackingReady();
   }, [metaPixelId, tiktokPixelId, gaMeasurementId]);
+
+  // d'où elle vient (?utm_source=… du lien, ou la marque que Facebook, TikTok et Google ajoutent) : retenu pour l'écrire dans la commande
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const from =
+      [q.get("utm_source"), q.get("utm_campaign")].filter(Boolean).join(" / ") ||
+      (q.has("fbclid") ? "Facebook ou Instagram" : q.has("ttclid") ? "TikTok" : q.has("gclid") ? "Google" : "");
+    if (!from) return;
+    try {
+      sessionStorage.setItem("ld_from", from);
+    } catch {
+      /* rien */
+    }
+  }, []);
 
   // navigation sans rechargement : nouvelle page vue (GA4 la compte tout seul)
   useEffect(() => {

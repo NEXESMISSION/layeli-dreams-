@@ -12,7 +12,7 @@ export function StoryForm({ story }: { story?: Story }) {
         <p className="a-label mb-2">Couverture</p>
         <CoverInput current={story?.coverUrl} />
         <FieldError name="cover" />
-        <p className="mt-2 text-xs text-muted">Format portrait 2:3 conseillé (ex : 1024×1536) · JPG, PNG ou WEBP</p>
+        <p className="mt-2 text-xs text-muted">Image carrée (ex : 1200 × 1200) · JPG, PNG ou WEBP · 4 Mo maximum</p>
       </div>
 
       <div className="space-y-4">

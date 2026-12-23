@@ -1,58 +1,86 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState, useEffect, useRef } from "react";
 import { Check, ExternalLink, Loader2 } from "lucide-react";
-import { trackOrder, type TrackState } from "@/app/(shop)/actions";
+import { trackOrder, type TrackState } from "@/app/actions";
 import { useShop } from "./ShopProvider";
-import { ErrorText } from "./PhotoSlot";
+import { ErrorText } from "./ErrorText";
 import type { OrderStatus } from "@/lib/constants";
 import { cn, formatDate } from "@/lib/format";
+import { safe, useErrors, useTyped } from "@/lib/safe-action";
 import { BrandIcon } from "@/components/icons";
 
 const FLOW: OrderStatus[] = ["new", "confirmed", "preview", "in_production", "ready", "shipped", "delivered"];
 
+const send = safe(trackOrder);
+const FIELDS = { code: "code", phone: "track-phone" };
+
 export function TrackForm() {
   const { t, lang, price } = useShop();
-  const [state, action, pending] = useActionState<TrackState, FormData>(trackOrder, {});
-  const e = state.errors ?? {};
+  const [state, action, pending] = useActionState<TrackState, FormData>(send, {});
+  const [e, clear] = useErrors(state, FIELDS);
   const o = state.order;
+  const answer = useRef<HTMLDivElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const message = useTyped(form, state);
+
+  // la réponse est sous le formulaire, donc sous l'écran d'un téléphone : la page y descend toute seule
+  useEffect(() => {
+    if (state.order) answer.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    else if (state.message) form.current?.querySelector("[role=alert]")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [state]);
+
+  // elle vient de commander : son code et son numéro sont déjà écrits
+  useEffect(() => {
+    try {
+      const last = JSON.parse(sessionStorage.getItem("ld_last_order") ?? "{}") as { code?: string; phone?: string };
+      // un autre jour, il ne reste que le numéro de la commande
+      for (const [id, v] of [["code", last.code ?? localStorage.getItem("ld_last_code")], ["track-phone", last.phone]] as const) {
+        const el = document.getElementById(id) as HTMLInputElement | null;
+        if (el && v && !el.value) el.value = v;
+      }
+    } catch {
+      /* rien */
+    }
+  }, []);
+
+  // envoyé à la main : sinon React vide le formulaire, même quand il y a une erreur à corriger
+  function onSubmit(ev: React.FormEvent<HTMLFormElement>) {
+    ev.preventDefault();
+    const data = new FormData(ev.currentTarget);
+    startTransition(() => action(data));
+  }
 
   return (
     <div>
-      <form action={action} className="card space-y-4 p-5 sm:p-6" noValidate>
-        <div className="flex items-center gap-3">
-          <span className="flex size-14 items-center justify-center rounded-2xl bg-night-50"><BrandIcon name="parcel" className="size-10" /></span>
-          <div>
-            <h2 className="text-lg font-semibold">{t("tr.title")}</h2>
-            <p className="text-sm text-muted">{t("tr.sub")}</p>
-          </div>
-        </div>
+      <form ref={form} action={action} onSubmit={onSubmit} className="card space-y-4 p-5 sm:p-6" noValidate>
+        <h2 className="flex items-center gap-2.5 text-xl font-semibold"><BrandIcon name="parcel" className="size-10" /> {t("tr.title")}</h2>
         <div>
           <label htmlFor="code" className="label">{t("tr.code")}</label>
-          <input id="code" name="code" dir="ltr" placeholder="LD-XXXXXX" autoCapitalize="characters" autoComplete="off" className={cn("field text-start uppercase", e.code && "field-error")} />
+          <input id="code" name="code" dir="ltr" placeholder="LD-XXXXXX" autoCapitalize="characters" autoComplete="off" aria-invalid={!!e.code} onChange={() => clear("code")} className={cn("field text-start uppercase rtl:text-right", e.code && "field-error")} />
           {e.code && <ErrorText>{t(e.code)}</ErrorText>}
         </div>
         <div>
           <label htmlFor="track-phone" className="label">{t("tr.phone")}</label>
-          <input id="track-phone" name="phone" type="tel" inputMode="tel" dir="ltr" placeholder="22 123 456" className={cn("field text-start", e.phone && "field-error")} />
+          <input id="track-phone" name="phone" type="tel" inputMode="tel" dir="ltr" placeholder="22 123 456" aria-invalid={!!e.phone} onChange={() => clear("phone")} className={cn("field text-start rtl:text-right", e.phone && "field-error")} />
           {e.phone && <ErrorText>{t(e.phone)}</ErrorText>}
         </div>
-        <button type="submit" disabled={pending} className="btn-dark w-full">
+        <button type="submit" disabled={pending} className="btn-primary min-h-14 w-full text-[17px]">
           {pending && <Loader2 className="size-4 animate-spin" />} {t("tr.submit")}
         </button>
-        {state.message && !state.ok && <p role="alert" className="rounded-2xl bg-coral-50 px-4 py-3 text-sm font-bold text-coral-700">{t(state.message)}</p>}
+        {message && <p role="alert" className="rounded-2xl bg-coral-50 px-4 py-3 text-sm font-bold text-coral-700">{t(message)}</p>}
       </form>
 
       {o && (
-        <div className="card mt-4 animate-fade-in p-5 sm:p-6" aria-live="polite">
+        <div ref={answer} className="card mt-4 scroll-mt-24 animate-fade-in p-5 sm:p-6" aria-live="polite">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <p className="text-sm text-muted">{t("tr.order")}</p>
               <p className="font-[family-name:var(--font-fraunces)] text-2xl font-semibold" dir="ltr">{o.code}</p>
             </div>
-            <div className="text-end text-sm text-muted">
+            <div className="text-sm text-muted sm:text-end">
               <p>{formatDate(o.createdAt, false, lang)}</p>
-              <p className="font-bold text-ink">{t("cart.books", { n: o.itemsCount })} · {price(o.total)}</p>
+              <p className="font-bold text-ink">{t("cart.count", { n: o.itemsCount })} · {price(o.total)}</p>
             </div>
           </div>
 
@@ -82,7 +110,7 @@ export function TrackForm() {
 
           {o.trackingNumber && (
             <div className="mt-5 rounded-2xl bg-sand p-4 text-sm">
-              <p className="text-muted">{t("tr.courier")}{o.courierName ? ` : ${o.courierName}` : ""}</p>
+              <p className="text-muted">{t("tr.courier")}{o.courierName ? `${lang === "ar" ? "" : "\u00A0"}: ${o.courierName}` : ""}</p>
               <p className="mt-0.5 font-extrabold">{t("tr.tracking", { n: o.trackingNumber })}</p>
               {o.courierStatus && <p className="mt-0.5">{t("tr.courier_status", { s: o.courierStatus })}</p>}
               {o.trackingUrl && (

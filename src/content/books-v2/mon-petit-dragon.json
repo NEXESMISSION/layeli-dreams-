@@ -1,0 +1,175 @@
+{
+ "slug": "mon-petit-dragon",
+ "model": "boy",
+ "title": {
+  "fr": "Nunu apprend à voler",
+  "ar": "نونو يتعلّم الطيران"
+ },
+ "photo": null,
+ "total": 20,
+ "box": {
+  "x": 0.07,
+  "y": 0.886,
+  "w": 0.86,
+  "h": 0.098
+ },
+ "cover": {
+  "img": "/books-v2/mon-petit-dragon/cover.webp",
+  "fr": {
+   "lines": [
+    "{name} et Nunu"
+   ],
+   "size": 12.2,
+   "top": 4.6,
+   "small": "Nunu apprend à voler",
+   "smallSize": 4.6
+  },
+  "ar": {
+   "lines": [
+    "{name} ونونو"
+   ],
+   "size": 11,
+   "top": 3,
+   "small": "نونو يتعلّم الطيران",
+   "smallSize": 4.6
+  }
+ },
+ "back": {
+  "fr": "/books-v2/mon-petit-dragon/dos-fr.webp",
+  "ar": "/books-v2/mon-petit-dragon/dos-ar.webp",
+  "alt": {
+   "fr": "Nunu a deux belles ailes… mais il ne sait pas voler ! Qui va l’aider ? Adam, bien sûr !",
+   "ar": "لنونو جناحان، لكنّه لا يعرف الطيران! من سيساعده؟ آدم طبعًا!"
+  }
+ },
+ "letter": {
+  "fr": "/books-v2/mon-petit-dragon/parents-fr.webp",
+  "ar": "/books-v2/mon-petit-dragon/parents-ar.webp",
+  "alt": {
+   "fr": "Adam, ton grand cœur a aidé Nunu à voler. Toi aussi, ouvre grand tes ailes : nous serons toujours à tes côtés. On t’aime très fort ! Maman et Papa",
+   "ar": "حبيبنا آدم، ساعدت نونو على الطيران بقلبك الكبير. افتح جناحيك أنت أيضًا ولا تخف، فنحن دائمًا إلى جانبك. نحبّك كثيرًا! ماما وبابا"
+  }
+ },
+ "pages": [
+  {
+   "n": 1,
+   "img": "/books-v2/mon-petit-dragon/p01.webp",
+   "fr": "{name} entre dans une belle forêt à la recherche d'une nouvelle aventure.",
+   "ar": "[دخل|دخلت] {name} الغابة الجميلة [يبحث|تبحث] عن مغامرة جديدة."
+  },
+  {
+   "n": 2,
+   "img": "/books-v2/mon-petit-dragon/p02.webp",
+   "fr": "[Il entend|Elle entend] un drôle de bruit derrière un grand arbre et s'arrête pour voir.",
+   "ar": "[سمع|سمعت] صوتًا غريبًا خلف شجرة كبيرة،\n[فتوقّف ليستكشف|فتوقّفت لتستكشف] المكان."
+  },
+  {
+   "n": 3,
+   "img": "/books-v2/mon-petit-dragon/p03.webp",
+   "fr": "Un petit dragon vert sort de derrière les racines. « Bonjour, je m'appelle Nunu ! »",
+   "ar": "ظهر تنّين صغير أخضر من خلف الجذور.\nقال: «مرحبًا، أنا نونو!»"
+  },
+  {
+   "n": 4,
+   "img": "/books-v2/mon-petit-dragon/p04.webp",
+   "fr": "{name} s'approche de Nunu et s'assoit près de lui. Ils deviennent vite amis.",
+   "ar": "[اقترب|اقتربت] {name} من نونو [وجلس|وجلست] بجانبه.\nسرعان ما أصبحا صديقين."
+  },
+  {
+   "n": 5,
+   "img": "/books-v2/mon-petit-dragon/p05.webp",
+   "fr": "Nunu regarde ses ailes : « Je ne sais pas voler ! » Sa queue se recourbe en point d'interrogation.",
+   "ar": "نظر نونو إلى جناحيه وقال بحزن: «لا أعرف كيف أطير!»\nوالتفّ ذيله على شكل علامة استفهام."
+  },
+  {
+   "n": 6,
+   "img": "/books-v2/mon-petit-dragon/p06.webp",
+   "fr": "{name} sourit : « Je vais t'aider ! Nous allons apprendre à voler ensemble. » Ravi, Nunu bat des ailes.",
+   "ar": "[ابتسم|ابتسمت] {name} [وقال|وقالت]: «سأساعدك! سنتعلّم الطيران معًا.»\nفرح نونو وبدأ يحرّك جناحيه."
+  },
+  {
+   "n": 7,
+   "img": "/books-v2/mon-petit-dragon/p07.webp",
+   "fr": "Nunu monte sur un petit rocher et ouvre ses ailes. Il prend une grande inspiration avant de sauter.",
+   "ar": "وقف نونو فوق صخرة صغيرة وفتح جناحيه.\nأخذ نفسًا عميقًا واستعدّ للقفز."
+  },
+  {
+   "n": 8,
+   "img": "/books-v2/mon-petit-dragon/p08.webp",
+   "fr": "Nunu saute et bat des ailes, mais retombe dans l'herbe. « Je n'ai pas réussi ! » dit-il tristement.",
+   "ar": "قفز نونو ورفرف بجناحيه، لكنه سقط فوق العشب الناعم.\nقال بحزن: «لم أنجح!»"
+  },
+  {
+   "n": 9,
+   "img": "/books-v2/mon-petit-dragon/p09.webp",
+   "fr": "Les deux amis partent chercher un endroit dégagé. Nunu marche près de {name} en remuant la queue.",
+   "ar": "انطلق الصديقان بين الأشجار بحثًا عن مكان واسع.\nكان نونو يمشي بجانب {name} وذيله يتحرّك بسعادة."
+  },
+  {
+   "n": 10,
+   "img": "/books-v2/mon-petit-dragon/p10.webp",
+   "fr": "Ils arrivent devant un petit pont en bois. Nunu hésite. {name} lui tend la main pour l'aider à traverser.",
+   "ar": "وصلا إلى جسر خشبي فوق جدول ماء.\nتردّد نونو، [فمدّ|فمدّت] {name} [يده وساعده|يدها وساعدته] على العبور."
+  },
+  {
+   "n": 11,
+   "img": "/books-v2/mon-petit-dragon/p11.webp",
+   "fr": "Ils arrivent sur une colline entourée de fleurs. Nunu regarde le ciel : « Je vais réessayer ici ! »",
+   "ar": "وصلا إلى تلّ مرتفع تحيط به الأزهار.\nنظر نونو إلى السماء وقال: «هنا سأحاول من جديد!»"
+  },
+  {
+   "n": 12,
+   "img": "/books-v2/mon-petit-dragon/p12.webp",
+   "fr": "Nunu ouvre ses ailes et saute de la colline. Il monte un peu, puis retombe, la queue recroquevillée.",
+   "ar": "فتح نونو جناحيه وقفز من أعلى التلّ.\nارتفع قليلًا، ثم عاد إلى الأرض وذيله ملتفّ من الخوف."
+  },
+  {
+   "n": 13,
+   "img": "/books-v2/mon-petit-dragon/p13.webp",
+   "fr": "{name} voit que le vent fait bouger les branches. « Laisse-toi porter par le vent ! » [dit-il|dit-elle] à Nunu.",
+   "ar": "[لاحظ|لاحظت] {name} أن الريح تحرّك أغصان الأشجار،\n[فقال|فقالت] لنونو: «جرّب أن تترك الريح تساعدك!»"
+  },
+  {
+   "n": 14,
+   "img": "/books-v2/mon-petit-dragon/p14.webp",
+   "fr": "Nunu ferme les yeux et ouvre doucement ses ailes. Il sent la brise le pousser un peu vers l'avant.",
+   "ar": "أغمض نونو عينيه وفتح جناحيه بهدوء.\nشعر بنسمة الهواء تدفعه قليلًا إلى الأمام."
+  },
+  {
+   "n": 15,
+   "img": "/books-v2/mon-petit-dragon/p15.webp",
+   "fr": "Nunu bat des ailes avec le vent et décolle un instant ! « Tu as réussi ! » crie {name}, [tout joyeux|toute joyeuse].",
+   "ar": "رفرف نونو بجناحيه مع النسيم، فارتفعت قدماه\nعن الأرض للحظة! [صاح|صاحت] {name} [فرحًا|فرحةً]: «لقد نجحت!»"
+  },
+  {
+   "n": 16,
+   "img": "/books-v2/mon-petit-dragon/p16.webp",
+   "fr": "Nunu vole tout seul au-dessus des fleurs, puis se pose près de [son ami|son amie]. {name} saute de joie et applaudit !",
+   "ar": "طار نونو وحده فوق الزهور، ثم عاد وهبط\nبجانب [صديقه. قفز|صديقته. قفزت] {name} فرحًا [وصفّق|وصفّقت] له!"
+  },
+  {
+   "n": 17,
+   "img": "/books-v2/mon-petit-dragon/p17.webp",
+   "fr": "Nunu dépose dans la main de [son ami|son amie] une petite écaille dorée et verte. « C'est un souvenir de notre amitié ! »",
+   "ar": "اقترب نونو من [صديقه|صديقته] ووضع في [يده|يدها] حرشفة صغيرة\nذهبيّة وخضراء. [قال له|قال لها]: «هذه ذكرى صداقتنا!»"
+  },
+  {
+   "n": 18,
+   "img": "/books-v2/mon-petit-dragon/p18.webp",
+   "fr": "Les deux amis rient et jouent parmi les fleurs. Nunu fait de petits vols avant de revenir près de {name}.",
+   "ar": "ضحك الصديقان ولعبا بين الأزهار.\nكان نونو يرفرف قليلًا ثم يهبط بجانب {name}."
+  },
+  {
+   "n": 19,
+   "img": "/books-v2/mon-petit-dragon/p19.webp",
+   "fr": "Le soleil se cache derrière les arbres. Près de Nunu, {name} voudrait que l'aventure ne finisse jamais.",
+   "ar": "بدأت الشمس تختفي خلف الأشجار.\n[جلس|جلست] {name} بجانب نونو، [وتمنّى|وتمنّت] لو أن هذه المغامرة لا تنتهي."
+  },
+  {
+   "n": 20,
+   "img": "/books-v2/mon-petit-dragon/p20.webp",
+   "fr": "Nunu s'envole vers le ciel coloré et se retourne. {name} lui fait signe : [il|elle] sait que son ami reviendra.",
+   "ar": "طار نونو نحو السماء الملوّنة، والتفت ليلقي نظرة أخيرة.\n[لوّح|لوّحت] له {name} [مبتسمًا، وهو يعرف أن صديقه|مبتسمةً، وهي تعرف أن صديقها] سيعود."
+  }
+ ]
+}

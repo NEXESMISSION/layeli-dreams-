@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/session-token";
+import { OLD_HOST, SITE_URL } from "@/lib/site";
 
 /** Même nom que LANG_COOKIE (src/i18n/server.ts), recopié ici pour ne pas charger le serveur */
 const LANG_COOKIE = "ld_lang";
@@ -7,21 +8,43 @@ const LANG_COOKIE = "ld_lang";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/admin/")) return adminGuard(request);
-  return langFromUrl(request);
+  if (/^\/(api|media)\//.test(pathname)) return NextResponse.next();
+  // une seule adresse pour Google et pour les liens partagés (l'admin et les envois restent où ils sont)
+  if (request.headers.get("host") === OLD_HOST && !SITE_URL.endsWith(OLD_HOST)) return NextResponse.redirect(`${SITE_URL}${pathname}${request.nextUrl.search}`, 308);
+  if (pathname.startsWith("/og/")) return NextResponse.next();
+  return readyPage(request);
 }
 
 /**
- * Langue dans l'adresse : /histoires?lang=ar affiche la page en arabe.
- * Google et Bing peuvent ainsi trouver et classer chaque page dans les deux langues.
- * Le choix est aussi retenu (cookie) pour la suite de la visite.
+ * L'aiguillage. Chaque page du site est prête d'avance, une fois en français (/fr/…) et une fois en arabe (/ar/…).
+ * L'adresse visible ne change pas (/histoires) : on sert seulement la bonne version, tout de suite.
+ * La langue : ?lang= dans l'adresse (Google, liens partagés), sinon le choix enregistré, sinon celle du téléphone, sinon le français.
  */
-function langFromUrl(request: NextRequest) {
-  const lang = request.nextUrl.searchParams.get("lang");
-  if (lang !== "ar" && lang !== "fr") return NextResponse.next();
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-ld-lang", lang);
-  const res = NextResponse.next({ request: { headers: requestHeaders } });
-  res.cookies.set(LANG_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+function readyPage(request: NextRequest) {
+  const url = request.nextUrl.clone();
+  // l'adresse interne n'est pas publique : /ar/histoires → /histoires?lang=ar
+  const inner = /^\/(fr|ar)(\/.*)?$/.exec(url.pathname);
+  if (inner) {
+    url.pathname = inner[2] ?? "/";
+    if (inner[1] === "ar") url.searchParams.set("lang", "ar");
+  }
+  const list = /^\/histoires-pour\/(\w+)$/.exec(url.pathname);
+  if (list) {
+    url.pathname = "/histoires";
+    url.searchParams.set("pour", list[1]);
+  }
+  if (inner || list) return NextResponse.redirect(url, 308);
+
+  const asked = url.searchParams.get("lang");
+  const kept = request.cookies.get(LANG_COOKIE)?.value;
+  const is = (l?: string | null) => (l === "ar" || l === "fr" ? l : null);
+  const lang = is(asked) ?? is(kept) ?? (/^\s*ar\b/i.test(request.headers.get("accept-language") ?? "") ? "ar" : "fr");
+  // la liste filtrée a son propre titre, prête d'avance elle aussi
+  const pour = url.pathname === "/histoires" ? url.searchParams.get("pour") : null;
+  url.pathname = `/${lang}${pour && /^(garcons|filles|couples)$/.test(pour) ? `/histoires-pour/${pour}` : url.pathname === "/" ? "" : url.pathname}`;
+
+  const res = NextResponse.rewrite(url);
+  if (is(asked) && asked !== kept) res.cookies.set(LANG_COOKIE, lang, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   return res;
 }
 

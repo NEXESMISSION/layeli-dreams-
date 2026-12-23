@@ -25,18 +25,27 @@ export function parsePersonalization(json: string): Record<string, string> {
 
 export const GENDER_LABELS: Record<string, string> = { boy: "Garçon", girl: "Fille" };
 
+export const PARENTS_WORDS = "Mot des parents (dernière page)";
+
 export function personalizationLines(p: Record<string, string>, audience: string): { label: string; value: string }[] {
   const lines: { label: string; value: string }[] = [];
+  if (audience === "puzzle") {
+    lines.push({ label: "Format", value: p.format === "portrait" ? "debout, 20 × 29 cm" : p.format === "landscape" ? "couché, 29 × 20 cm" : "à décider : la cliente n'a pas pu voir sa photo" });
+    lines.push({ label: "Prénom sur la boîte", value: p.heroName || "aucun" });
+    return lines;
+  }
   if (audience === "couples") {
     if (p.heroName) lines.push({ label: "Prénom 1", value: p.heroName });
     if (p.partnerName) lines.push({ label: "Prénom 2", value: p.partnerName });
     if (p.specialDate) lines.push({ label: "Date spéciale", value: p.specialDate });
+    if (p.dedication) lines.push({ label: "Dédicace", value: `« ${p.dedication} »` });
   } else {
     if (p.heroName) lines.push({ label: "Prénom", value: p.heroName });
     if (p.age) lines.push({ label: "Âge", value: /^\d+$/.test(p.age) ? `${p.age} an${p.age === "1" ? "" : "s"}` : p.age });
     if (p.gender) lines.push({ label: "Personnage", value: GENDER_LABELS[p.gender] ?? p.gender });
+    // écrit par les parents, il a son propre cadre dans la fiche
+    if (!p.dedication) lines.push({ label: PARENTS_WORDS, value: "aucun, on imprime notre texte" });
   }
-  if (p.dedication) lines.push({ label: "Dédicace", value: p.dedication });
   if (p.theme) lines.push({ label: "Thème", value: THEME_LABELS[p.theme] ?? p.theme });
   return lines;
 }

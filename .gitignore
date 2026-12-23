@@ -31,3 +31,18 @@ hub/
 
 # Kit Instagram (photos des enfants de test, images lourdes) : local seulement
 marketing/
+design/books-v2/*/gpt/
+design/books-v2/*/out/
+design/books-v2/*/essais-style/
+design/books-v2/*/couleur/
+design/books-v2/*/grand/
+design/books-v2/*/essais/
+design/books-v2/*/ref/
+design/books-v2/*/pour-directeur/
+design/books-v2/*/couvertures/
+design/books-v2/*/trait/
+# les histoires pas encore en vente : textes, consignes et réponses de ChatGPT
+design/books-v2/nouvelles-histoires/
+# les vraies commandes : photos des enfants, dessins et PDF — jamais en ligne
+design/books-v2/commandes/
+.next-*/

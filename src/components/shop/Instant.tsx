@@ -1,0 +1,117 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { usePath } from "@/lib/use-path";
+import { useShop } from "./ShopProvider";
+
+/** Une image de la page suivante : exactement le même fichier que celui qu'elle choisira (mêmes tailles, même largeur) */
+export type NextPicture = { src: string; srcSet?: string; sizes?: string };
+
+declare global {
+  interface Window {
+    ldAlive?: (() => void) | null;
+  }
+}
+
+type Net = { saveData?: boolean; effectiveType?: string };
+const net = () => (navigator as Navigator & { connection?: Net }).connection;
+
+/**
+ * Passer d'une page à l'autre sans attendre.
+ * 1. Dès que la page est affichée, toutes les autres se chargent en silence (quelques Ko chacune), puis leur grande image :
+ *    un clic ne demande plus rien au réseau.
+ * 2. Si une page se fait quand même attendre (clic dans la première seconde, réseau très lent), une barre fine le montre tout de suite.
+ */
+export function Instant({ pages, pictures }: { pages: string[]; pictures: NextPicture[] }) {
+  const router = useRouter();
+  const { lang } = useShop();
+  const path = usePath();
+  const [slow, setSlow] = useState(false);
+  const timer = useRef(0);
+
+  useEffect(() => {
+    // elle a demandé d'économiser ses données : on ne charge que ce qu'elle ouvre
+    if (net()?.saveData) return;
+    let gone = false;
+    const later = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 200));
+    const start = () =>
+      later(() => {
+        if (gone) return;
+        pages.forEach((p) => router.prefetch(p));
+        if (/2g|3g/.test(net()?.effectiveType ?? "")) return;
+        // les images, l'une après l'autre, quand il n'y a plus rien d'autre à faire
+        const queue = [...pictures];
+        const next = () => {
+          const p = queue.shift();
+          if (!p || gone) return;
+          const img = new Image();
+          img.fetchPriority = "low";
+          img.onload = img.onerror = () => later(next);
+          if (p.sizes) img.sizes = p.sizes;
+          if (p.srcSet) img.srcset = p.srcSet;
+          img.src = p.src;
+        };
+        window.setTimeout(next, 1500);
+      });
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => {
+      gone = true;
+      window.removeEventListener("load", start);
+    };
+    // une seule fois par visite : le reste du site garde ce qui est chargé
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // la page est là
+  useEffect(() => {
+    window.clearTimeout(timer.current);
+    setSlow(false);
+  }, [path]);
+
+  useEffect(() => {
+    // la page répond : ce qu'elle a touché pendant le chargement part maintenant (petit script de [lang]/layout.tsx)
+    window.ldAlive?.();
+    const onClick = (e: MouseEvent) => {
+      const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
+      // data-here : un lien qui ouvre une fenêtre dans la page, il n'y a rien à attendre
+      if (!a || a.dataset.here !== undefined || a.target || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.origin !== window.location.origin || a.pathname === window.location.pathname) return;
+      window.clearTimeout(timer.current);
+      timer.current = window.setTimeout(() => {
+        setSlow(true);
+        timer.current = window.setTimeout(() => setSlow(false), 15000);
+      }, 120);
+    };
+    // la touche Retour ramène une page gardée telle quelle : si la langue a changé entre-temps, on la relit
+    const relire = () => {
+      const kept = /(?:^|; )ld_lang=(fr|ar)/.exec(document.cookie)?.[1];
+      if (kept && kept !== lang && !new URLSearchParams(window.location.search).has("lang")) window.location.reload();
+    };
+    const onShow = (e: PageTransitionEvent) => e.persisted && relire();
+    // … ou une page sortie de la mémoire du navigateur ; jamais deux fois de suite
+    const [nav] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+    if (nav?.type !== "reload") relire();
+    // page rechargée avec une fenêtre ouverte (commande, menu, lecture) : elle revient fermée, sa place dans l'historique
+    // s'en va aussi, sinon le premier « Retour » ne ferait rien
+    const stale = window.history.state?.ldSheet && window.setTimeout(() => {
+      const open = [...document.querySelectorAll<HTMLElement>("[role=dialog]")].some((d) => d.offsetHeight > 0);
+      if (window.history.state?.ldSheet && !open) window.history.back();
+    }, 1000);
+    document.addEventListener("click", onClick);
+    window.addEventListener("pageshow", onShow);
+    return () => {
+      window.clearTimeout(stale);
+      document.removeEventListener("click", onClick);
+      window.removeEventListener("pageshow", onShow);
+      window.clearTimeout(timer.current);
+    };
+  }, [lang]);
+
+  if (!slow) return null;
+  return (
+    <div role="progressbar" aria-label="…" className="pointer-events-none fixed inset-x-0 top-0 z-[95] h-[3px]">
+      <div className="h-full origin-left animate-load rounded-e-full bg-coral-500 rtl:origin-right" />
+    </div>
+  );
+}

@@ -1,8 +1,8 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/site";
 
-/** Pages privées ou sans intérêt pour la recherche */
-const PRIVATE = ["/admin", "/api/", "/panier", "/commande"];
+/** Pages privées. /commande n'y est pas : elle dit elle-même « noindex », et Google doit pouvoir la lire pour le savoir. */
+const PRIVATE = ["/admin", "/api/"];
 
 /**
  * Robots d'IA explicitement les bienvenus : c'est ce qui permet à ChatGPT, Claude, Perplexity,

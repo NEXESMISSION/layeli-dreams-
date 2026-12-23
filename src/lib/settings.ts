@@ -14,6 +14,8 @@ export type ShopSettings = {
   deliveryFee: number;
   /** millimes, 0 = jamais gratuit */
   freeDeliveryFrom: number;
+  /** millimes, 0 = puzzle caché du site */
+  puzzlePrice: number;
   deliveryDelay: string;
   deliveryDelayAr: string;
   courierName: string;
@@ -41,13 +43,14 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   phone: "",
   whatsapp: "",
   email: "",
-  instagram: "",
-  facebook: "",
+  instagram: "https://www.instagram.com/layeli.dreams/",
+  facebook: "https://www.facebook.com/profile.php?id=61587092615241",
   address: "Sfax, Tunisie",
   deliveryFee: 8000,
   freeDeliveryFrom: 150000,
-  deliveryDelay: "Création 3 à 5 jours + livraison 24 à 72 h",
-  deliveryDelayAr: "الإنجاز من 3 إلى 5 أيام + التوصيل من 24 إلى 72 ساعة",
+  puzzlePrice: 39900,
+  deliveryDelay: "Création 3 à 5 jours, puis livraison 24 à 72 h",
+  deliveryDelayAr: "الإنجاز من 3 إلى 5 أيام، ثم التوصيل من 24 إلى 72 ساعة",
   courierName: "Best Delivery",
   courierMode: "manual",
   courierCreateUrl: "",
@@ -61,13 +64,15 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   tiktokPixelId: "",
 };
 
-const NUMERIC_KEYS = new Set<keyof ShopSettings>(["deliveryFee", "freeDeliveryFrom"]);
+const NUMERIC_KEYS = new Set<keyof ShopSettings>(["deliveryFee", "freeDeliveryFrom", "puzzlePrice"]);
 
 export const getSettings = cache(async (): Promise<ShopSettings> => {
   const rows = await db.setting.findMany();
   const s: Record<string, unknown> = { ...DEFAULT_SETTINGS };
   for (const r of rows) {
     if (!(r.key in DEFAULT_SETTINGS)) continue;
+    // champ jamais rempli dans l'admin : on garde nos pages officielles
+    if (r.value === "" && (r.key === "instagram" || r.key === "facebook")) continue;
     s[r.key] = NUMERIC_KEYS.has(r.key as keyof ShopSettings) ? Number(r.value) || 0 : r.value;
   }
   if (s.courierMode !== "api") s.courierMode = "manual";

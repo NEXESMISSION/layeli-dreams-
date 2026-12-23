@@ -3,13 +3,14 @@
 import { useState } from "react";
 import { ImagePlus } from "lucide-react";
 import { useFieldInvalid } from "./forms";
+import { MAX_UPLOAD_BYTES } from "@/lib/constants";
 import { cn } from "@/lib/format";
 
 export function CoverInput({ current }: { current?: string }) {
   const [preview, setPreview] = useState<string | undefined>(current);
   const invalid = useFieldInvalid("cover");
   return (
-    <label className={cn("group relative flex aspect-[2/3] w-full max-w-[220px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-[#f6f5fa] ring-1", invalid ? "ring-2 ring-coral-400" : "ring-ink/10")}>
+    <label className={cn("group relative flex aspect-square w-full max-w-[220px] cursor-pointer items-center justify-center overflow-hidden rounded-2xl bg-[#f6f5fa] ring-1", invalid ? "ring-2 ring-coral-400" : "ring-ink/10")}>
       {preview ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={preview} alt="Couverture" className="size-full object-cover" />
@@ -30,7 +31,13 @@ export function CoverInput({ current }: { current?: string }) {
         className="sr-only"
         onChange={(e) => {
           const f = e.target.files?.[0];
-          if (f) setPreview(URL.createObjectURL(f));
+          if (!f) return;
+          // l'hébergeur refuse plus : on le dit ici, pas après avoir tout rempli
+          if (f.size > MAX_UPLOAD_BYTES) {
+            e.target.value = "";
+            return window.alert("Image trop lourde : 4 Mo au maximum. Enregistrez-la en JPG.");
+          }
+          setPreview(URL.createObjectURL(f));
         }}
       />
     </label>

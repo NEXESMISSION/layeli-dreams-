@@ -1,0 +1,47 @@
+/* Les deux autres produits (accueil, et sous la liste des histoires).
+   Une carte claire : la photo en grand, le nom et le prix sur la même ligne, une phrase, un bouton. Tout s'aligne d'une carte à l'autre. */
+.pair { grid-column: 1 / -1; display: grid; gap: 10px; }
+
+.card { display: flex; flex-direction: column; overflow: hidden; border-radius: 28px; color: #2a2463; background: #fff; container-type: inline-size; transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s; }
+.card:hover { translate: 0 -4px; box-shadow: 0 24px 44px -22px rgb(42 36 99 / 0.5); }
+
+.photo { flex: none; aspect-ratio: 1; overflow: hidden; background: #cdb698; }
+.photo img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--y); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.card:hover img { transform: scale(1.025); }
+
+.words { flex: 1; display: grid; grid-template-rows: auto 1fr auto; padding: 18px clamp(16px, 5.5cqw, 24px) 20px; }
+.line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+/* le nom et le prix tiennent sur une ligne, même sur un petit téléphone */
+.name { margin: 0; font-size: clamp(0.95rem, 5.7cqw, 1.9rem); font-weight: 600; line-height: 1.3; white-space: nowrap; }
+.price { margin: 0; font-size: clamp(0.8rem, 4.5cqw, 1.4rem); font-weight: 800; white-space: nowrap; color: #c8452a; }
+.say { margin: 4px 0 0; font-size: 15.5px; line-height: 1.5; font-weight: 600; text-wrap: pretty; color: rgb(30 27 58 / 0.8); }
+/* le corail foncé : le blanc s'y lit bien (4,9:1) */
+.cta { min-height: 52px; margin-top: 16px; font-size: 16px; font-weight: 800; white-space: nowrap; background: var(--color-coral-600); }
+.card:hover .cta { background: var(--color-coral-700); }
+.cta svg { flex: none; transition: translate 0.3s; }
+.card:hover .cta svg { translate: 4px 0; }
+[dir="rtl"] .card:hover .cta svg { translate: -4px 0; }
+.card:active .cta { transform: scale(0.98); }
+
+/* carte large : la photo moins haute, le bouton à côté de la phrase, sous le prix */
+@container (min-width: 480px) { .photo { aspect-ratio: 5 / 4; } }
+@container (min-width: 640px) {
+  .words { grid-template: auto 1fr / minmax(0, 1fr) auto; align-items: start; gap: 8px 36px; padding: 24px 32px 32px; }
+  .line { grid-column: 1 / -1; }
+  .say { margin: 0; font-size: 16.5px; }
+  .cta { margin: 0; }
+}
+
+@media (min-width: 700px) { .pair:not(.alone) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 900px) {
+  .pair { gap: 14px; }
+  .card { border-radius: 34px; }
+  /* un seul des deux en ligne : toute la largeur, la photo d'un côté, les mots de l'autre */
+  .alone .card { flex-direction: row; align-items: center; }
+  .alone .photo { width: 57%; aspect-ratio: 4 / 3; }
+  .alone .words { display: flex; flex-direction: column; align-items: flex-start; gap: 0; padding: 0 5cqw; }
+  .alone .line { flex-direction: column; align-items: flex-start; gap: 2px; }
+  .alone .name { font-size: clamp(1.9rem, 3.2cqw, 2.7rem); }
+  .alone .say { margin-top: 14px; font-size: 18px; }
+  .alone .cta { margin-top: 24px; }
+}

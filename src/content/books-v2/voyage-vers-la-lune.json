@@ -1,0 +1,172 @@
+{
+ "slug": "voyage-vers-la-lune",
+ "model": "boy",
+ "title": {
+  "fr": "Le voyage vers la Lune",
+  "ar": "رحلة إلى القمر"
+ },
+ "photo": "/demo/adam-photo.webp",
+ "total": 20,
+ "box": {
+  "x": 0.07,
+  "y": 0.872,
+  "w": 0.86,
+  "h": 0.108
+ },
+ "cover": {
+  "img": "/books-v2/voyage-vers-la-lune/cover.webp",
+  "fr": {
+   "lines": [
+    "Le voyage de {name}",
+    "vers la Lune"
+   ],
+   "size": 8.4,
+   "top": 4.7
+  },
+  "ar": {
+   "lines": [
+    "رحلة {name} إلى القمر"
+   ],
+   "size": 10.6,
+   "top": 4.8
+  }
+ },
+ "back": {
+  "fr": "/books-v2/voyage-vers-la-lune/dos-fr.webp",
+  "ar": "/books-v2/voyage-vers-la-lune/dos-ar.webp",
+  "alt": {
+   "fr": "Zouzou a perdu son étoile sur la Lune… Qui va la retrouver ? Adam, bien sûr !",
+   "ar": "ضاعت نجمة زوزو على القمر… من سيجدها؟ آدم طبعًا!"
+  }
+ },
+ "letter": {
+  "fr": "/books-v2/voyage-vers-la-lune/parents-fr.webp",
+  "ar": "/books-v2/voyage-vers-la-lune/parents-ar.webp",
+  "alt": {
+   "fr": "Adam, notre petit astronaute, où que tes rêves t’emmènent, nos bras seront toujours ta maison. Nous sommes si fiers de toi. On t’aime plus que toutes les étoiles du ciel. Maman et Papa",
+   "ar": "حبيبنا آدم، مهما سافرت بعيدًا بين النجوم، سيبقى حضننا بيتك. نحن فخورون بك، ونحبّك أكثر من كلّ نجوم السماء. ماما وبابا"
+  }
+ },
+ "pages": [
+  {
+   "n": 1,
+   "img": "/books-v2/voyage-vers-la-lune/p01.webp",
+   "fr": "Cette nuit, la Lune est si grande, si brillante… {name} n'arrive pas à dormir !",
+   "ar": "في تلك الليلة، كان القمر كبيرًا\nومضيئًا جدًا، فلم [يستطع|تستطع] {name} النوم!"
+  },
+  {
+   "n": 2,
+   "img": "/books-v2/voyage-vers-la-lune/p02.webp",
+   "fr": "Soudain, un rayon lui chatouille l'oreille : « {name}, viens… une surprise t'attend ! »",
+   "ar": "فجأة، همس شعاع من القمر في [أذنه|أذنها]:\n«يا {name}، [تعال!|تعالي!] مفاجأة تنتظرك!»"
+  },
+  {
+   "n": 3,
+   "img": "/books-v2/voyage-vers-la-lune/p03.webp",
+   "fr": "Combinaison, casque sous le bras, pouce levé… Capitaine {name} est [prêt|prête] !",
+   "ar": "البدلة جاهزة، والخوذة تحت [ذراعه|ذراعها]...\n[القائد|القائدة] {name} [مستعد!|مستعدة!]"
+  },
+  {
+   "n": 4,
+   "img": "/books-v2/voyage-vers-la-lune/p04.webp",
+   "fr": "Entre les orangers, {name} grimpe dans sa fusée. Attention, ça va décoiffer !",
+   "ar": "بين أشجار البرتقال، [صعد|صعدت] {name} إلى [صاروخه|صاروخها].\nاستعدوا، فالرحلة ستبدأ!"
+  },
+  {
+   "n": 5,
+   "img": "/books-v2/voyage-vers-la-lune/p05.webp",
+   "fr": "Trois, deux, un… Fiiiou ! La fusée décolle ! {name} salue tout le monde !",
+   "ar": "ثلاثة، اثنان، واحد... انطلق الصاروخ!\n[لوّح|لوّحت] {name} للجميع من النافذة!"
+  },
+  {
+   "n": 6,
+   "img": "/books-v2/voyage-vers-la-lune/p06.webp",
+   "fr": "La Terre rapetisse dans le hublot… On dirait une jolie bille bleue !",
+   "ar": "صارت الأرض صغيرة خلف النافذة...\nكأنها كرة زرقاء جميلة!"
+  },
+  {
+   "n": 7,
+   "img": "/books-v2/voyage-vers-la-lune/p07.webp",
+   "fr": "Pssst… Une étoile lui confie un secret : « Un trésor est perdu sur la Lune… »",
+   "ar": "همست نجمة صغيرة: «هناك كنز ضائع\nعلى القمر... ولا يعرف مكانه أحد!»"
+  },
+  {
+   "n": 8,
+   "img": "/books-v2/voyage-vers-la-lune/p08.webp",
+   "fr": "« [Trop lent, petit astronaute|Trop lente, petite astronaute] ! » lance la comète. « Tu vas voir ! » répond {name}.",
+   "ar": "قال المذنّب ساخرًا: «أنت [بطيء يا رائد|بطيئة يا رائدة] الفضاء!»\n[فردّ|فردّت] {name}: «سأريك!»"
+  },
+  {
+   "n": 9,
+   "img": "/books-v2/voyage-vers-la-lune/p09.webp",
+   "fr": "À gauche ! À droite ! Ouf, juste à temps ! Ces astéroïdes sont partout !",
+   "ar": "إلى اليسار! إلى اليمين! أوه، كدنا نصطدم!\nهذه الكويكبات في كل مكان!"
+  },
+  {
+   "n": 10,
+   "img": "/books-v2/voyage-vers-la-lune/p10.webp",
+   "fr": "Hop ! Un bond… puis un autre ! Sur la Lune, {name} saute comme un kangourou !",
+   "ar": "قفزة عالية! ثم قفزة أعلى!\n[صار|صارت] {name} [يقفز|تقفز] على القمر [كأنه|كأنها] كنغر!"
+  },
+  {
+   "n": 11,
+   "img": "/books-v2/voyage-vers-la-lune/p11.webp",
+   "fr": "Chut… Attends ! Quelqu'un sanglote derrière ces rochers. Mais qui pleure ?",
+   "ar": "مهلًا... ششش! هناك من يبكي\nخلف الصخور. يا ترى، من يكون؟"
+  },
+  {
+   "n": 12,
+   "img": "/books-v2/voyage-vers-la-lune/p12.webp",
+   "fr": "« Snif… Moi, c'est Zouzou ! J'ai perdu mon étoile préférée ! »",
+   "ar": "قال زوزو وهو يبكي: «أنا زوزو!\nلقد أضعت نجمتي المفضلة!»"
+  },
+  {
+   "n": 13,
+   "img": "/books-v2/voyage-vers-la-lune/p13.webp",
+   "fr": "« Je vais t'aider à la retrouver ! » promet {name}. Et hop, poignée de main !",
+   "ar": "[قال|قالت] {name}: «سأساعدك في العثور عليها!»\nتصافحا، وأصبحا صديقين."
+  },
+  {
+   "n": 14,
+   "img": "/books-v2/voyage-vers-la-lune/p14.webp",
+   "fr": "Dans la soucoupe de Zouzou, les deux amis survolent les cratères. Cherchez bien !",
+   "ar": "طار الصديقان في طبق زوزو الطائر\nفوق الحفر. هنا؟ لا! وهناك؟ لا!"
+  },
+  {
+   "n": 15,
+   "img": "/books-v2/voyage-vers-la-lune/p15.webp",
+   "fr": "Tout au fond d'un cratère, une petite lumière scintille… Qu'est-ce que c'est ?",
+   "ar": "في قاع حفرة عميقة، ظهر ضوء صغير يلمع...\nترى، ما هذا الضوء؟"
+  },
+  {
+   "n": 16,
+   "img": "/books-v2/voyage-vers-la-lune/p16.webp",
+   "fr": "Oh non ! Zouzou glisse… {name} tend la main… Ouf, [il le tient|elle le tient] !",
+   "ar": "يا إلهي! انزلق زوزو!\n[مدّ|مدّت] {name} [يده|يدها] بسرعة... [وأمسكه|وأمسكته] في آخر لحظة!"
+  },
+  {
+   "n": 17,
+   "img": "/books-v2/voyage-vers-la-lune/p17.webp",
+   "fr": "Hourra ! Elle est là ! L'étoile est là ! {name} la soulève, [tout content|toute contente] !",
+   "ar": "ها هي! النجمة هنا! [رفعها|رفعتها] {name}\nبين [يديه وهو يطير|يديها وهي تطير] من الفرح!"
+  },
+  {
+   "n": 18,
+   "img": "/books-v2/voyage-vers-la-lune/p18.webp",
+   "fr": "Zouzou retrouve sa joie ! Ils dansent, tournent et sautent : toute la Lune brille !",
+   "ar": "عاد الفرح إلى زوزو!\nرقصا وقفزا ودارا معًا، حتى أضاءت النجمة القمر كله!"
+  },
+  {
+   "n": 19,
+   "img": "/books-v2/voyage-vers-la-lune/p19.webp",
+   "fr": "« Garde ce bout d'étoile, et ne m'oublie jamais ! » dit Zouzou. Et gros câlin !",
+   "ar": "قال زوزو: «[خذ|خذي] هذه القطعة من نجمتي\nحتى لا [تنساني|تنسيني] أبدًا!» ثم تعانقا طويلًا."
+  },
+  {
+   "n": 20,
+   "img": "/books-v2/voyage-vers-la-lune/p20.webp",
+   "fr": "« Bonne nuit, {name} », murmure la Lune. « Bonne nuit, [petit astronaute|petite astronaute]… »",
+   "ar": "همس القمر: «[تصبح على خير يا|تصبحين على خير يا] {name}...\n[تصبح على خير يا رائد الفضاء الصغير|تصبحين على خير يا رائدة الفضاء الصغيرة].»"
+  }
+ ]
+}

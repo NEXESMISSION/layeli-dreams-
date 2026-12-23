@@ -1,10 +1,8 @@
-import type { Metadata } from "next";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { AdminNav } from "@/components/admin/AdminNav";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: { default: "Admin", template: "%s · Admin Layeli" }, robots: { index: false, follow: false } };
 
 export default async function PanelLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();

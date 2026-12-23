@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { PublicSettings } from "@/lib/settings";
 import { makeT, type Lang, type Messages, type TFunction } from "@/i18n/dict";
 import { formatPrice as fp } from "@/lib/format";
+import { PUZZLE_TITLES } from "@/lib/constants";
 import { track } from "@/lib/track";
 
 export type CartPhoto = { id: string; thumb: string };
@@ -14,7 +15,7 @@ export type CartItem = {
   slug: string;
   titles: { fr: string; ar: string };
   coverUrl: string;
-  audience: "kids" | "couples";
+  audience: "kids" | "couples" | "puzzle";
   unitPrice: number;
   quantity: number;
   personalization: {
@@ -24,9 +25,14 @@ export type CartItem = {
     gender?: "boy" | "girl";
     specialDate?: string;
     dedication?: string;
+    /** puzzle : le sens et le cadrage de la photo */
+    format?: "landscape" | "portrait";
+    crop?: string;
   };
   photos: CartPhoto[];
 };
+
+type Fees = Pick<PublicSettings, "deliveryFee" | "freeDeliveryFrom">;
 
 type ShopCtx = {
   settings: PublicSettings;
@@ -39,31 +45,35 @@ type ShopCtx = {
   subtotal: number;
   deliveryFee: number;
   total: number;
-  drawerOpen: boolean;
-  openDrawer: () => void;
-  closeDrawer: () => void;
   addItem: (item: Omit<CartItem, "lineId">) => string;
   replaceItem: (lineId: string, item: Omit<CartItem, "lineId">) => void;
   updateQty: (lineId: string, qty: number) => void;
   removeItem: (lineId: string) => void;
   clear: () => void;
+  /** remet dans le panier les prix du jour (ceux que le serveur comptera), et la livraison quand il la donne aussi */
+  syncPrices: (prices: Record<string, number>, fees?: Fees) => void;
 };
 
 const Ctx = createContext<ShopCtx | null>(null);
 const KEY = "ld_cart_v2";
 
+/** les paniers lus dans le navigateur : jamais réécrits tels quels, sinon un onglet en retard y remettrait des livres déjà commandés */
+const stored = new WeakSet<CartItem[]>();
+
 function load(): CartItem[] {
+  let items: CartItem[] = [];
   try {
-    const raw = localStorage.getItem(KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed.filter((i) => i && i.titles && i.personalization) : [];
+    const parsed = JSON.parse(localStorage.getItem(KEY) ?? "[]");
+    if (Array.isArray(parsed)) items = parsed.filter((i) => i && i.titles && i.personalization);
   } catch {
-    return [];
+    /* illisible ou bloqué : panier vide */
   }
+  stored.add(items);
+  return items;
 }
 
 export function ShopProvider({
-  settings,
+  settings: saved,
   lang,
   messages,
   children,
@@ -75,7 +85,9 @@ export function ShopProvider({
 }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  /** la livraison du jour, si elle a changé depuis que la page est ouverte */
+  const [fees, setFees] = useState<Fees | null>(null);
+  const settings = useMemo(() => ({ ...saved, ...fees }), [saved, fees]);
 
   useEffect(() => {
     setItems(load());
@@ -86,7 +98,7 @@ export function ShopProvider({
   }, []);
 
   useEffect(() => {
-    if (!ready) return;
+    if (!ready || stored.has(items)) return;
     try {
       localStorage.setItem(KEY, JSON.stringify(items));
     } catch {
@@ -94,16 +106,24 @@ export function ShopProvider({
     }
   }, [items, ready]);
 
-  useEffect(() => {
-    document.documentElement.style.overflow = drawerOpen ? "hidden" : "";
-  }, [drawerOpen]);
-
+  /** Rend la ligne du panier où il est : c'est elle que « Modifier » ouvre */
   const addItem = useCallback((item: Omit<CartItem, "lineId">) => {
-    const lineId = crypto.randomUUID();
-    setItems((prev) => [...prev, { ...item, lineId }]);
+    // elle refait le même livre, avec la même photo : on le remplace, on n'en ajoute pas un deuxième.
+    // le même prénom ne suffit pas : deux cousins peuvent s'appeler pareil, et le premier livre disparaîtrait sans rien dire
+    const hero = (i: Omit<CartItem, "lineId">) => (i.personalization.heroName ?? "").trim().toLowerCase();
+    const same = item.audience === "puzzle" ? undefined : items.find((i) => i.storyId === item.storyId && hero(i) === hero(item) && i.photos.some((p) => item.photos.some((q) => q.id === p.id)));
+    // site ouvert en http (essai depuis un téléphone sur le Wi-Fi) : randomUUID n'existe pas, le bouton ne ferait rien
+    const lineId = same?.lineId ?? crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
+    // le mot des parents déjà écrit reste, si elle n'en écrit pas un autre
+    const dedication = item.personalization.dedication ?? same?.personalization.dedication;
+    setItems((prev) =>
+      same
+        ? prev.map((i) => (i.lineId === lineId ? { ...item, personalization: { ...item.personalization, dedication }, lineId, quantity: i.quantity } : i))
+        : [...prev, { ...item, lineId }],
+    );
     track({ type: "add_to_cart", item: { id: item.slug, name: item.titles.fr, price: item.unitPrice, quantity: item.quantity } });
     return lineId;
-  }, []);
+  }, [items]);
 
   const replaceItem = useCallback((lineId: string, item: Omit<CartItem, "lineId">) => {
     setItems((prev) => prev.map((i) => (i.lineId === lineId ? { ...item, lineId } : i)));
@@ -115,6 +135,11 @@ export function ShopProvider({
 
   const removeItem = useCallback((lineId: string) => setItems((prev) => prev.filter((i) => i.lineId !== lineId)), []);
   const clear = useCallback(() => setItems([]), []);
+  const syncPrices = useCallback((prices: Record<string, number>, fees?: Fees) => {
+    if (fees) setFees({ deliveryFee: fees.deliveryFee, freeDeliveryFrom: fees.freeDeliveryFrom });
+    const today = (i: CartItem) => prices[i.storyId] || i.unitPrice;
+    setItems((prev) => (prev.some((i) => today(i) !== i.unitPrice) ? prev.map((i) => ({ ...i, unitPrice: today(i) })) : prev));
+  }, []);
   const t = useMemo(() => makeT(messages), [messages]);
 
   const value = useMemo<ShopCtx>(() => {
@@ -133,16 +158,14 @@ export function ShopProvider({
       subtotal,
       deliveryFee,
       total: subtotal + deliveryFee,
-      drawerOpen,
-      openDrawer: () => setDrawerOpen(true),
-      closeDrawer: () => setDrawerOpen(false),
       addItem,
       replaceItem,
       updateQty,
       removeItem,
       clear,
+      syncPrices,
     };
-  }, [items, ready, drawerOpen, settings, lang, t, addItem, replaceItem, updateQty, removeItem, clear]);
+  }, [items, ready, settings, lang, t, addItem, replaceItem, updateQty, removeItem, clear, syncPrices]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -153,11 +176,17 @@ export function useShop() {
   return ctx;
 }
 
-export function itemTitle(item: Pick<CartItem, "titles">, lang: Lang) {
+export function itemTitle(item: Pick<CartItem, "titles" | "audience">, lang: Lang) {
+  if (item.audience === "puzzle") return PUZZLE_TITLES[lang];
   return lang === "ar" ? item.titles.ar || item.titles.fr : item.titles.fr;
 }
 
-/** "Adam" ou "Yasmine & Karim" */
+/** Où modifier cet article (livre ou puzzle) */
+export function itemEditHref(item: Pick<CartItem, "audience" | "slug" | "lineId">) {
+  return `${item.audience === "puzzle" ? "/puzzle" : `/histoires/${item.slug}`}?modifier=${item.lineId}`;
+}
+
+/** "Adam" ou "Yasmine & Karim" (vide pour un puzzle sans prénom) */
 export function itemHeroes(item: Pick<CartItem, "audience" | "personalization">) {
   const p = item.personalization;
   return item.audience === "couples" && p.partnerName ? `${p.heroName} & ${p.partnerName}` : p.heroName;

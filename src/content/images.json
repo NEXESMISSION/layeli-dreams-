@@ -1,0 +1,431 @@
+{
+ "/covers/jungle.jpg": [
+  160,
+  320,
+  460,
+  560,
+  800
+ ],
+ "/covers/royaume.jpg": [
+  160,
+  320,
+  460,
+  560,
+  800
+ ],
+ "/covers/lune.jpg": [
+  160,
+  320,
+  460,
+  560,
+  800
+ ],
+ "/lili/camera.webp": [
+  120,
+  480
+ ],
+ "/lili/draw.webp": [
+  120,
+  480
+ ],
+ "/lili/explain.webp": [
+  120,
+  480
+ ],
+ "/lili/gift.webp": [
+  120,
+  480
+ ],
+ "/lili/hello.webp": [
+  120,
+  480
+ ],
+ "/lili/joy.webp": [
+  120,
+  480
+ ],
+ "/lili/read.webp": [
+  120,
+  480
+ ],
+ "/lili/sleep.webp": [
+  120,
+  480
+ ],
+ "/icons/bag.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/book.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/books.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/boy.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/camera.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/cash.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/chat.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/clock.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/couple.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/crayons.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/eye.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/family.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/gift.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/girl.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/heart.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/house.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/kid.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/parcel.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/phone.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/pin.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/point.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/puzzle.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/quill.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/shield.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/success.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/van.webp": [
+  72,
+  144,
+  256
+ ],
+ "/icons/wand.webp": [
+  72,
+  144,
+  256
+ ],
+ "/puzzle/photo-ar.webp": [
+  320,
+  560,
+  760,
+  1080,
+  1440
+ ],
+ "/puzzle/boite-ar.webp": [
+  160
+ ],
+ "/puzzle/photo-fr.webp": [
+  320,
+  560,
+  760,
+  1080,
+  1440
+ ],
+ "/puzzle/boite-fr.webp": [
+  160
+ ],
+ "/accueil/sur-mesure.webp": [
+  320,
+  560,
+  760,
+  1080,
+  1440
+ ],
+ "/accueil/photo.webp": [
+  560,
+  880
+ ],
+ "/accueil/dessin.webp": [
+  560,
+  880
+ ],
+ "/books-v2/mon-petit-dragon/cover.webp": [
+  160,
+  320,
+  460,
+  560,
+  900
+ ],
+ "/books-v2/voyage-vers-la-lune/cover.webp": [
+  160,
+  320,
+  460,
+  560,
+  900
+ ],
+ "/books-v2/mon-petit-dragon/dos-ar.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/dos-fr.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p01.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p02.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p03.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p04.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p05.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p06.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p07.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p08.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p09.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p10.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p11.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p12.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p13.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p14.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p15.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p16.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p17.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p18.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p19.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/p20.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/parents-ar.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/mon-petit-dragon/parents-fr.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/dos-ar.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/dos-fr.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p01.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p02.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p03.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p04.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p05.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p06.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p07.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p08.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p09.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p10.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p11.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p12.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p13.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p14.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p15.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p16.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p17.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p18.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p19.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/p20.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/parents-ar.webp": [
+  800,
+  1100
+ ],
+ "/books-v2/voyage-vers-la-lune/parents-fr.webp": [
+  800,
+  1100
+ ]
+}

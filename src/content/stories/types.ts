@@ -1,3 +1,5 @@
+import { elide } from "@/i18n/dict";
+
 /**
  * Texte complet des histoires (lecture / aperçu sur le site).
  *
@@ -22,7 +24,7 @@ export type Personalize = { name: string; partner?: string; gender?: "boy" | "gi
 
 /** Remplace {name}, {partner} et [garçon|fille] */
 export function personalize(text: string, p: Personalize): string {
-  return text
+  return elide(text, p.name)
     .replace(/\[([^|\]]*)\|([^\]]*)\]/g, (_, boy: string, girl: string) => (p.gender === "girl" ? girl : boy))
     .replaceAll("{name}", p.name || "…")
     .replaceAll("{partner}", p.partner || "…");

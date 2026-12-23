@@ -1,4 +1,4 @@
-import { Store, Truck, Phone, PlugZap, Search, Megaphone, Send } from "lucide-react";
+import { Store, Truck, Phone, PlugZap, Puzzle, Search, Megaphone, Send } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getCourierToken, getMetaCapiToken, getSettings } from "@/lib/settings";
 import { SITE_URL } from "@/lib/site";
@@ -30,6 +30,11 @@ export default async function SettingsPage() {
           <Field label="Email" name="email" defaultValue={s.email} placeholder="contact@…" type="email" />
           <Field label="Lien Instagram" name="instagram" defaultValue={s.instagram} placeholder="https://instagram.com/…" />
           <Field label="Lien Facebook" name="facebook" defaultValue={s.facebook} placeholder="https://facebook.com/…" />
+        </section>
+
+        <section className="a-card grid gap-4 p-5 sm:grid-cols-2" id="puzzle">
+          <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold sm:col-span-2"><Puzzle className="size-4 text-night-400" /> Puzzle photo</h2>
+          <Field label="Prix du puzzle (DT)" name="puzzlePrice" defaultValue={millimesToDt(s.puzzlePrice)} inputMode="decimal" hint="120 pièces, 20 × 29 cm. Mettez 0 pour cacher le puzzle du site." />
         </section>
 
         <section className="a-card grid gap-4 p-5 sm:grid-cols-2" id="livraison">

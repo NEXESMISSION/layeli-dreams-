@@ -1,0 +1,262 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Check, Loader2, PenLine } from "lucide-react";
+import { useShop, type CartItem, type CartPhoto } from "./ShopProvider";
+import { ErrorText } from "./ErrorText";
+import { Photos } from "./Photos";
+import { personalize } from "@/content/stories/types";
+import { MAX_WORDS } from "@/lib/constants";
+import { keepDraft, readDraft } from "@/lib/draft";
+import { cn } from "@/lib/format";
+import { useQuery } from "@/lib/use-path";
+
+export type OrderStory = {
+  id: string;
+  slug: string;
+  titles: { fr: string; ar: string };
+  coverUrl: string;
+  audience: "kids" | "couples";
+  price: number;
+  photosRequired: number;
+  /** l'histoire est écrite pour un garçon OU une fille : on ne le demande pas */
+  gender?: "boy" | "girl" | null;
+};
+
+/** Gardé dans l'onglet tant qu'elle n'a pas commandé, une place par histoire */
+type Draft = { name: string; partner: string; words: string; photos: CartPhoto[] };
+
+/** Tout ce qu'il faut pour commander un livre : le prénom, les photos, les erreurs, et l'envoi vers /commande */
+/** `editable` : la page où mène « Modifier » (?modifier=…) */
+export function useOrder(story: OrderStory, editable = false) {
+  const asked = useQuery("modifier");
+  const editLineId = editable ? asked : null;
+  const { t, items, ready, addItem, replaceItem } = useShop();
+  const router = useRouter();
+  const couples = story.audience === "couples";
+  /** le nombre de photos qu'il faut au moins */
+  const min = Math.max(couples ? 2 : 1, story.photosRequired);
+
+  const [name, setName] = useState("");
+  const [partner, setPartner] = useState("");
+  const [photos, setPhotos] = useState<CartPhoto[]>([]);
+  /** le mot des parents pour la dernière page ; null : la case est fermée */
+  const [words, setWords] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [edited, setEdited] = useState<CartItem | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const loaded = useRef(false);
+  /** vrai : ce qu'elle met est gardé dans l'onglet (pas pendant « Modifier » : ce livre est déjà dans la commande) */
+  const [keep, setKeep] = useState(false);
+  const slot = useRef(story.slug);
+
+  const gender = story.gender ?? edited?.personalization.gender ?? "boy";
+  const P = (text: string) => personalize(text, { name: name.trim(), gender });
+
+  // la page suivante se charge pendant qu'elle écrit
+  useEffect(() => router.prefetch("/commande"), [router]);
+
+  function fill(d: Partial<Draft>) {
+    setName(d.name ?? "");
+    setPartner(d.partner ?? "");
+    setWords(d.words || null);
+    setPhotos(d.photos ?? []);
+  }
+
+  /** Ce qu'elle a tapé avant que la page réponde, sinon ce qu'elle avait déjà mis ici */
+  function start() {
+    const typed = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value;
+    const kept = readDraft<Draft>(story.slug);
+    fill({ ...kept, name: typed("o-name") || kept.name, partner: typed("o-partner") || kept.partner });
+    setKeep(true);
+  }
+
+  // elle arrive, ou elle revient (autre page, langue changée, page rechargée)
+  useEffect(() => {
+    if (!editable || !new URLSearchParams(window.location.search).has("modifier")) start();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // « Modifier » depuis la commande : on remet le prénom, les photos et le mot des parents
+  useEffect(() => {
+    if (!ready || !editLineId || loaded.current) return;
+    loaded.current = true;
+    const item = items.find((i) => i.lineId === editLineId && i.storyId === story.id);
+    if (!item) return start();
+    setEdited(item);
+    const p = item.personalization;
+    fill({ name: p.heroName, partner: p.partnerName, words: p.dedication, photos: item.photos });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, editLineId, items, story.id]);
+
+  useEffect(() => {
+    if (!keep) return;
+    const empty = !name && !partner && !words && photos.length === 0;
+    const before = slot.current;
+    if (before !== story.slug) {
+      // fenêtre de l'accueil : elle choisit une autre histoire, ce qu'elle a mis la suit
+      slot.current = story.slug;
+      if (empty) return fill(readDraft<Draft>(story.slug));
+      keepDraft(before, null);
+    }
+    keepDraft(story.slug, empty ? null : { name, partner, words: words ?? "", photos });
+  }, [keep, story.slug, name, partner, words, photos]);
+
+  // « Commander » dans la fenêtre « Voir l'histoire » : on revient ici, prêt à écrire
+  useEffect(() => {
+    const onOrder = () => {
+      const el = document.getElementById("o-name");
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      el?.focus({ preventScroll: true });
+    };
+    window.addEventListener("ld:order", onOrder);
+    return () => window.removeEventListener("ld:order", onOrder);
+  }, []);
+
+  const clear = (k: string) => errors[k] && setErrors(({ [k]: _, ...rest }) => rest);
+
+  function addPhoto(p: CartPhoto) {
+    setPhotos((all) => [...all, p]);
+    clear("photo");
+  }
+  const removePhoto = (id: string) => setPhotos((all) => all.filter((p) => p.id !== id));
+
+  const photoLabel = couples ? t("fm.photo_two") : name.trim() ? t("wz.photo_of", { name: name.trim() }) : P(t("fm.photo_label"));
+
+  function submit(ev: React.FormEvent) {
+    ev.preventDefault();
+    const [n, m] = [name.trim(), partner.trim()];
+    const e: Record<string, string> = {};
+    if (!n) e.name = t(couples ? "err.name1" : "err.name_kid");
+    if (couples && !m) e.partner = t("err.name2");
+    if (photos.length < min) e.photo = couples ? t("err.photo_two") : min > 1 ? t("err.photo_min", { n: min }) : n ? t("err.photo_of", { name: n }) : t("err.photo");
+    setErrors(e);
+    const first = Object.keys(e)[0];
+    if (first) {
+      const el = document.getElementById(`o-${first}`);
+      el?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return el?.focus({ preventScroll: true });
+    }
+    const old = edited?.personalization;
+    const item: Omit<CartItem, "lineId"> = {
+      storyId: story.id,
+      slug: story.slug,
+      titles: story.titles,
+      coverUrl: story.coverUrl,
+      audience: couples ? "couples" : "kids",
+      unitPrice: story.price,
+      quantity: edited?.quantity ?? 1,
+      personalization: { ...old, heroName: n, ...(couples ? { partnerName: m } : { gender: story.gender ?? old?.gender, dedication: words?.trim() || undefined }) },
+      photos,
+    };
+    if (edited) replaceItem(edited.lineId, item);
+    else {
+      const line = addItem(item);
+      keepDraft(story.slug, null);
+      // la touche Retour ramène à ce livre, prêt à corriger : une page vide lui en ferait commander un deuxième
+      if (editable) window.history.replaceState(window.history.state, "", `?modifier=${line}`);
+    }
+    setLeaving(true);
+    // la fenêtre de l'accueil a sa propre place dans l'historique : la commande la prend, sinon un « Retour » ne ferait rien
+    router[window.history.state?.ldSheet ? "replace" : "push"]("/commande");
+  }
+
+  return { t, P, couples, gender, name, setName, partner, setPartner, words, setWords, photos, addPhoto, removePhoto, setBusy, photoLabel, errors, clear, busy, leaving, edited, submit };
+}
+
+/** La commande directement dans la page : un prénom, ses photos, un bouton, et on arrive à la dernière page (/commande). */
+export function OrderForm({ story, editable, cta }: { story: OrderStory; editable?: boolean; cta?: string }) {
+  const { t, P, couples, gender, name, setName, partner, setPartner, words, setWords, photos, addPhoto, removePhoto, setBusy, photoLabel, errors, clear, busy, leaving, edited, submit } = useOrder(story, editable);
+  const sample = t(gender === "girl" ? "reader.default_girl" : "reader.default_boy");
+  const wordsLabel = (
+    <>
+      {P(t("wz.words"))} <span className="font-semibold text-muted">({t("common.optional")})</span>
+    </>
+  );
+
+  const text = (id: "name" | "partner", value: string, set: (v: string) => void, label: string, placeholder: string) => (
+    <div>
+      <label htmlFor={`o-${id}`} className="label text-[15px]">{label}</label>
+      <input
+        id={`o-${id}`}
+        value={value}
+        onChange={(e) => {
+          set(e.target.value);
+          clear(id);
+        }}
+        // « Terminé » sur le clavier du téléphone, Entrée sur ordinateur : on passe à la suite, la commande ne part pas toute seule
+        onKeyDown={(e) => {
+          if (e.key !== "Enter") return;
+          e.preventDefault();
+          const next = document.getElementById(couples && id === "name" ? "o-partner" : "o-photo");
+          if (next) next.focus();
+          else e.currentTarget.blur();
+        }}
+        placeholder={placeholder}
+        maxLength={40}
+        autoComplete="off"
+        enterKeyHint="done"
+        aria-invalid={Boolean(errors[id])}
+        className={cn("field py-4 text-lg font-bold bas:py-2.5", errors[id] && "field-error")}
+      />
+      {errors[id] && <ErrorText>{errors[id]}</ErrorText>}
+    </div>
+  );
+
+  return (
+    <form onSubmit={submit} noValidate className="space-y-4 bas:space-y-2">
+      {couples ? (
+        <>
+          {text("name", name, setName, t("wz.name1_label"), t("wz.name1_ph"))}
+          {text("partner", partner, setPartner, t("wz.name2_label"), t("wz.name2_ph"))}
+        </>
+      ) : (
+        text("name", name, setName, P(t("wz.name_label_kid")), t("fm.name_ph", { name: sample }))
+      )}
+
+      <Photos id="o-photo" label={photoLabel} photos={photos} onAdd={addPhoto} onRemove={removePhoto} onBusy={setBusy} error={errors.photo} />
+
+      {/* Le mot des parents : une ligne discrète, la case ne s'ouvre que si elle le veut */}
+      {couples ? null : words === null ? (
+        <button type="button" onClick={() => setWords("")} className="-mt-2 mb-2 flex min-h-11 w-full items-center gap-1.5 text-start text-[14.5px] leading-snug font-bold text-night-700 bas:mt-0 bas:mb-1 bas:min-h-9">
+          <PenLine className="size-[18px] shrink-0" />
+          <span>{wordsLabel}</span>
+        </button>
+      ) : (
+        <div className="animate-step">
+          <label htmlFor="o-words" className="label text-[15px]">{wordsLabel}</label>
+          <textarea
+            id="o-words"
+            rows={3}
+            maxLength={MAX_WORDS}
+            // ouverte d'un appui : on écrit tout de suite ; déjà remplie : le clavier ne surgit pas
+            autoFocus={words === ""}
+            value={words}
+            onChange={(e) => setWords(e.target.value)}
+            placeholder={personalize(t("wz.words_ph"), { name: name.trim() || sample, gender })}
+            dir={words ? "auto" : undefined}
+            className="field resize-none leading-relaxed"
+          />
+          <p className="mt-1.5 flex justify-between gap-3 text-[13.5px] leading-snug text-muted">
+            {t("wz.words_note")}
+            {words.length > MAX_WORDS - 40 && <span dir="ltr" className="shrink-0 font-bold tabular-nums">{words.length} / {MAX_WORDS}</span>}
+          </p>
+        </div>
+      )}
+
+      <button type="submit" disabled={busy || leaving} className="btn-primary min-h-14 w-full text-[17px]">
+        {busy ? (
+          <><Loader2 className="size-5 animate-spin" /> {t("wz.photo_uploading")}</>
+        ) : leaving ? (
+          <Loader2 className="size-5 animate-spin" />
+        ) : edited ? (
+          <><Check className="size-5" /> {t("wz.save")}</>
+        ) : (
+          <>{cta ?? t("go.order")} <ArrowRight className="size-5 rtl:rotate-180" /></>
+        )}
+      </button>
+    </form>
+  );
+}

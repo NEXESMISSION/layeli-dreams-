@@ -5,9 +5,10 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { publicTrackingUrl } from "@/lib/courier";
-import { ORDER_STATUSES, STATUS_LABELS, GOVERNORATES, type OrderStatus } from "@/lib/constants";
+import { ORDER_STATUSES, STATUS_LABELS, GOVERNORATES, GOVERNORATES_AR, type OrderStatus } from "@/lib/constants";
+import { elide } from "@/i18n/dict";
 import { formatDate, formatPrice, millimesToDt, prettyPhone, telLink, whatsappLink, cn } from "@/lib/format";
-import { parsePersonalization, personalizationLines } from "@/lib/orders";
+import { PARENTS_WORDS, parsePersonalization, personalizationLines } from "@/lib/orders";
 import { PageHeader, StatusBadge } from "@/components/admin/ui";
 import { FieldError, StatefulForm, SubmitButton } from "@/components/admin/forms";
 import { WhatsAppIcon } from "@/components/icons";
@@ -55,13 +56,17 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const next = idx >= 0 && idx < FLOW.length - 1 ? FLOW[idx + 1] : null;
   const firstName = order.customerName.split(" ")[0];
   const arabic = order.lang === "ar";
+  const hasPuzzle = order.items.some((i) => i.audience === "puzzle");
+  const hasBook = order.items.some((i) => i.audience !== "puzzle");
+  // le livre existe dans les deux langues : on le demande avec l'adresse, sans ajouter de case au formulaire
   const waConfirm = arabic
-    ? `مرحبًا ${firstName} 👋 معكم ${settings.shopName}. استلمنا طلبكم ${order.code} (${formatPrice(order.total, "ar")}، الدفع عند الاستلام). هل يمكنكم تأكيد العنوان: ${order.address}، ${order.city}، ${order.governorate}؟`
-    : `Bonjour ${firstName} 👋 C'est ${settings.shopName}. Nous avons bien reçu votre commande ${order.code} (${formatPrice(order.total)}, paiement à la livraison). Pouvez-vous nous confirmer l'adresse : ${order.address}, ${order.city}, ${order.governorate} ?`;
-  // Règle Layeli : on envoie l'aperçu de la couverture sur WhatsApp et on n'imprime qu'après le « OK » de la cliente
+    ? `مرحبًا ${firstName} 👋 معكم ${settings.shopName}. استلمنا طلبكم ${order.code} (${formatPrice(order.total, "ar")}، الدفع عند الاستلام). هل يمكنكم تأكيد العنوان: ${order.address}، ${order.city}، ${GOVERNORATES_AR[order.governorate as keyof typeof GOVERNORATES_AR] ?? order.governorate}؟${hasBook ? " والقصة، تريدونها بالعربية أم بالفرنسية؟" : ""}`
+    : `Bonjour ${firstName} 👋 C'est ${settings.shopName}. Nous avons bien reçu votre commande ${order.code} (${formatPrice(order.total)}, paiement à la livraison). Pouvez-vous nous confirmer l'adresse : ${order.address}, ${order.city}, ${order.governorate} ?${hasBook ? " Et le livre, vous le voulez en français ou en arabe ?" : ""}`;
+  // Règle Layeli : on montre le livre sur WhatsApp et on n'imprime qu'après le « OK » du client
   const heroNames = [
     ...new Set(
       order.items
+        .filter((i) => i.audience !== "puzzle")
         .map((i) => {
           const p = parsePersonalization(i.personalization);
           return p.partnerName ? `${p.heroName} & ${p.partnerName}` : p.heroName;
@@ -69,12 +74,16 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         .filter(Boolean),
     ),
   ].join(arabic ? " و" : " et ");
+  // ce qu'on montre dans l'aperçu : le livre, le puzzle, ou les deux
+  const shown = arabic
+    ? [hasBook && `قصة ${heroNames}`, hasPuzzle && "الـ Puzzle الخاص بكم"].filter(Boolean).join(" و")
+    : [hasBook && elide("du livre de {name}", heroNames).replace("{name}", () => heroNames), hasPuzzle && "de votre puzzle"].filter(Boolean).join(" et ");
   const waPreview = arabic
-    ? `عسلامة ${firstName} 🌙 معاك ${settings.shopName}. هاذا غلاف كتاب ${heroNames} (الطلب ${order.code}). كان عجبك، ابعثلنا « OK » ونبداو الطباعة. التوصيل في أيّامات قليلة والخلاص كي يوصلك.`
-    : `Bonjour ${firstName} 🌙 C'est ${settings.shopName}. Voici l'aperçu de la couverture du livre de ${heroNames} (commande ${order.code}). Si tout vous plaît, répondez « OK » et on lance l'impression. Livraison en quelques jours, paiement à la livraison.`;
+    ? `مرحبًا ${firstName} 🌙 معكم ${settings.shopName}. إليكم معاينة ${shown} (الطلب ${order.code}). إن أعجبتكم، أجيبونا بـ«نعم» لنبدأ الطباعة. التوصيل خلال بضعة أيام، والدفع عند الاستلام.`
+    : `Bonjour ${firstName} 🌙 C'est ${settings.shopName}. Voici l'aperçu ${shown} (commande ${order.code}). Si tout vous plaît, répondez « OK » et on lance l'impression. Livraison en quelques jours, paiement à la livraison.`;
   const showPreview = status === "confirmed" || status === "preview";
   const trackingLink = publicTrackingUrl(settings.courierTrackingUrl, order.trackingNumber);
-  const booksCount = order.items.reduce((n, i) => n + i.quantity, 0);
+  const itemsCount = order.items.reduce((n, i) => n + i.quantity, 0);
 
   return (
     <>
@@ -88,7 +97,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             </span>
           </span>
         }
-        subtitle={`Passée le ${formatDate(order.createdAt)} · ${booksCount} livre${booksCount > 1 ? "s" : ""} · ${formatPrice(order.total)}`}
+        subtitle={`Passée le ${formatDate(order.createdAt)} · ${itemsCount} article${itemsCount > 1 ? "s" : ""} · ${formatPrice(order.total)}`}
       />
 
       {/* Actions rapides */}
@@ -107,7 +116,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       </div>
       {showPreview && (
         <p className="-mt-2 mb-4 rounded-xl bg-fuchsia-50 px-4 py-2.5 text-sm font-semibold text-fuchsia-900">
-          Avant d&apos;imprimer : envoyez l&apos;image de la couverture sur WhatsApp avec ce message, puis passez la commande à « Aperçu envoyé ». On imprime seulement après le « OK » de la cliente.
+          Avant d&apos;imprimer : envoyez les pages du livre (ou le puzzle) sur WhatsApp avec ce message, puis passez la commande à « Aperçu envoyé ». On imprime seulement après le « OK » du client.
         </p>
       )}
 
@@ -147,17 +156,19 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
 
           {/* Articles */}
           <section className="a-card divide-y divide-ink/[0.06]">
-            <h2 className="px-5 pt-5 pb-3 font-sans text-[15px] font-extrabold">Histoires commandées</h2>
+            <h2 className="px-5 pt-5 pb-3 font-sans text-[15px] font-extrabold">Articles commandés</h2>
             {order.items.map((item) => {
               const p = parsePersonalization(item.personalization);
               const lines = personalizationLines(p, item.audience);
               const isCustom = item.story?.custom || Boolean(p.idea);
+              const isPuzzle = item.audience === "puzzle";
+              const cover = isPuzzle ? "/puzzle/boite-fr.webp" : item.story?.coverUrl;
               return (
                 <div key={item.id} className="p-5">
                   <div className="flex gap-4">
-                    {item.story?.coverUrl && (
+                    {cover && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={item.story.coverUrl} alt="" className="h-20 w-[60px] shrink-0 rounded-lg object-cover" />
+                      <img src={cover} alt="" className={cn("shrink-0 rounded-lg object-cover", isPuzzle ? "size-20" : "h-20 w-[60px]")} />
                     )}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
@@ -179,11 +190,17 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                           <p className="whitespace-pre-line">{p.idea}</p>
                         </div>
                       )}
+                      {item.audience === "kids" && p.dedication && (
+                        <div className="mt-2 rounded-xl bg-gold/15 px-3 py-2.5 text-sm">
+                          <p className="mb-0.5 text-xs font-extrabold tracking-wide text-amber-800 uppercase">{PARENTS_WORDS}</p>
+                          <p dir="auto" className="text-[15px] leading-relaxed font-semibold whitespace-pre-line">{p.dedication}</p>
+                        </div>
+                      )}
                       <dl className="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-2">
                         {lines.map((l) => (
-                          <div key={l.label} className={l.label === "Dédicace" ? "sm:col-span-2" : ""}>
+                          <div key={l.label} className={l.label === "Dédicace" || l.label === PARENTS_WORDS ? "sm:col-span-2" : ""}>
                             <dt className="inline text-muted">{l.label} : </dt>
-                            <dd className="inline font-semibold">{l.label === "Dédicace" ? `« ${l.value} »` : l.value}</dd>
+                            <dd className="inline font-semibold">{l.value}</dd>
                           </div>
                         ))}
                       </dl>
@@ -195,8 +212,13 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                       {item.photos.map((p, i) => (
                         <div key={p.id} className="group relative">
                           <a href={`/api/admin/photos/${p.id}`} target="_blank" rel="noopener noreferrer">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={`/api/admin/photos/${p.id}`} alt={`Photo ${i + 1}`} loading="lazy" className="size-28 rounded-xl bg-ink/5 object-cover ring-1 ring-ink/10" />
+                            {/hei[cf]/.test(p.mimeType) ? (
+                              // photo d'iPhone : Chrome et Edge ne savent pas l'afficher
+                              <span className="flex size-28 items-start justify-center rounded-xl bg-ink/5 p-2 text-center text-xs font-bold text-muted ring-1 ring-ink/10">Photo d&apos;iPhone (HEIC) : téléchargez-la pour la voir</span>
+                            ) : (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img src={`/api/admin/photos/${p.id}`} alt={`Photo ${i + 1}`} loading="lazy" className="size-28 rounded-xl bg-ink/5 object-cover ring-1 ring-ink/10" />
+                            )}
                           </a>
                           <a
                             href={`/api/admin/photos/${p.id}?download=1`}
@@ -209,6 +231,19 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                         </div>
                       ))}
                       {item.photos.length === 0 && <p className="text-sm text-muted">Aucune photo.</p>}
+                      {isPuzzle && item.photos[0] && parsePersonalization(item.personalization).format && (
+                        <figure className="ms-2">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={`/api/admin/photos/${item.photos[0].id}`}
+                            alt="Cadrage choisi par le client"
+                            loading="lazy"
+                            className="h-28 rounded-xl object-cover ring-2 ring-coral-400"
+                            style={{ aspectRatio: p.format === "portrait" ? "20 / 29" : "29 / 20", objectPosition: (p.crop ?? "50,50").split(",").map((v) => `${v}%`).join(" ") }}
+                          />
+                          <figcaption className="mt-1 text-xs font-bold text-muted">Cadrage à imprimer</figcaption>
+                        </figure>
+                      )}
                     </div>
                   </div>
                 </div>

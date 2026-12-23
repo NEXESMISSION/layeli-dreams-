@@ -17,7 +17,7 @@ const FOR_WHOM: Record<string, string> = {
   family: "👨‍👩‍👧 Sa famille",
   child: "🧒 Son enfant",
   friend: "🎁 Un(e) ami(e)",
-  other: "✨ Autre chose",
+  other: "✨ À voir ensemble au téléphone",
 };
 
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -43,7 +43,7 @@ export default async function CustomRequestsPage({ searchParams }: { searchParam
     <>
       <PageHeader
         title="Demandes sur mesure"
-        subtitle="Le client a dit pour qui est l'histoire : rappelez-le ou répondez sur WhatsApp pour la construire ensemble et récupérer les photos."
+        subtitle="Un prénom et un numéro : rappelez la personne pour construire l'histoire ensemble et récupérer les photos."
       />
 
       <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
@@ -70,8 +70,8 @@ export default async function CustomRequestsPage({ searchParams }: { searchParam
             const arabic = r.lang === "ar";
             const first = r.name.split(" ")[0];
             const wa = arabic
-              ? `مرحبًا ${first} 👋 معكم ${settings.shopName} بخصوص قصتكم حسب الطلب (${r.code}). احكوا لنا: لمن هذه القصة، ما هي ذكرياتكم المفضّلة؟ ويمكنكم إرسال الصور هنا 📸`
-              : `Bonjour ${first} 👋 C'est ${settings.shopName}, pour votre histoire sur mesure (${r.code}). Racontez-nous : pour qui est l'histoire, vos souvenirs préférés ? Vous pouvez aussi envoyer vos photos ici 📸`;
+              ? `مرحبًا ${first} 👋 معكم ${settings.shopName} بخصوص قصتكم حسب الطلب (${r.code}). احكوا لنا: لمن هذه القصة؟ وما هي أجمل ذكرياتكم؟ ويمكنكم إرسال الصور هنا 📸`
+              : `Bonjour ${first} 👋 C'est ${settings.shopName}, pour votre histoire sur mesure (${r.code}). Racontez-nous : pour qui est l'histoire, et quels sont vos plus beaux souvenirs ? Vous pouvez aussi envoyer vos photos ici 📸`;
             const st = STATUS[r.status] ?? STATUS.new;
             return (
               <li key={r.id} className={cn("a-card p-4", r.status === "new" && "ring-2 ring-coral-200")}>

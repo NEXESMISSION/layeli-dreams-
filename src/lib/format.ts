@@ -8,8 +8,31 @@ export function formatPrice(millimes: number, lang: "fr" | "ar" = "fr"): string 
   })
     .format(dt)
     .replace(/ | /g, " ");
-  return lang === "ar" ? `${n} د.ت` : `${n} DT`;
+  // espace insécable : le prix ne se coupe jamais en deux lignes
+  return (lang === "ar" ? `${n} د.ت` : `${n} DT`).replace(/ /g, "\u00a0");
 }
+
+/** « 59,900 DT », ou « de 54,900 DT à 59,900 DT » quand les prix ne sont pas les mêmes */
+export function priceRange(prices: number[], lang: "fr" | "ar" = "fr"): string {
+  const [lo, hi] = [Math.min(...prices), Math.max(...prices)].map((m) => formatPrice(m, lang));
+  return lo === hi ? lo : lang === "ar" ? `من ${lo} إلى ${hi}` : `de ${lo} à ${hi}`;
+}
+
+/** En français, « : ! ? » restent collés au mot d'avant et une unité à son nombre : jamais seuls au début d'une ligne */
+export const frTypo = (x: string) =>
+  x
+    .replace(/« /g, "«\u00A0")
+    .replace(/ ([»:])/g, "\u00A0$1")
+    .replace(/ ([!?;])/g, "\u202F$1")
+    // « Racontez-nous », « sont-elles », « 24 à 72 » : jamais coupés
+    .replace(/(\p{L})-(?=(?:t-)?(?:elles?|ils?|nous|vous|je|tu|on|ce|moi|les?|la)(?!\p{L}))/gu, "$1-\u2060")
+    .replace(/(\d) à (?=\d)/g, "$1\u00A0à\u00A0")
+    .replace(/(\d) × (?=\d)/g, "$1\u00A0×\u00A0")
+    .replace(/(\d) (?=(?:h|cm|pages|jours|pièces|ans)\b)/g, "$1\u00A0");
+
+/** Pareil en arabe : un nombre ne reste jamais seul au bout d'une ligne */
+export const arTypo = (x: string) =>
+  x.replace(/(\d) × (?=\d)/g, "$1\u00A0×\u00A0").replace(/(\d) إلى (?=\d)/g, "$1\u00A0إلى\u00A0").replace(/(\d|\{n\}) (?=(?:صفحة|سم|قطعة|أيام|ساعة|سنوات))/g, "$1\u00A0");
 
 export function dtToMillimes(value: string | number): number {
   const n = typeof value === "number" ? value : Number(String(value).replace(",", ".").trim());
@@ -47,7 +70,8 @@ export function timeAgo(d: Date | string): string {
 
 /** Numéro tunisien : 8 chiffres, préfixe +216 / 00216 accepté */
 export function normalizeTnPhone(input: string): string | null {
-  let digits = input.replace(/[^\d+]/g, "");
+  // clavier arabe : ٢٢ ١٢٣ ٤٥٦
+  let digits = input.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660)).replace(/[^\d+]/g, "");
   if (digits.startsWith("+216")) digits = digits.slice(4);
   else if (digits.startsWith("00216")) digits = digits.slice(5);
   else if (digits.startsWith("216") && digits.length === 11) digits = digits.slice(3);

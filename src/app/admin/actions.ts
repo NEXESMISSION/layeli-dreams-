@@ -10,7 +10,7 @@ import { clientIp, rateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { ORDER_STATUSES, STATUS_LABELS, GOVERNORATES, type OrderStatus } from "@/lib/constants";
 import { firstErrors, tnPhone } from "@/lib/validation";
 import { dtToMillimes, slugify } from "@/lib/format";
-import { publicMediaUrl, saveFile, sniffImage } from "@/lib/storage";
+import { publicMediaUrl, removeFiles, saveFile, sniffImage } from "@/lib/storage";
 import { COURIER_TOKEN_KEY, META_CAPI_TOKEN_KEY, saveSettings } from "@/lib/settings";
 import { allPublicUrls, pingIndexNow, storyUrls } from "@/lib/indexnow";
 import { createCourierShipment, fetchCourierStatus } from "@/lib/courier";
@@ -91,6 +91,9 @@ export async function assignOrder(fd: FormData) {
   revalidatePath(`/admin/commandes/${id}`);
 }
 
+/** Un montant en dinars : un nombre seul. « 8 DT » ou « 39 900 » serait enregistré à 0 sans rien dire. */
+const money = z.string().trim().regex(/^\d{1,4}([.,]\d{1,3})?$/, "Un nombre seul, par exemple 39,900");
+
 const orderDetailsSchema = z.object({
   customerName: z.string().trim().min(2).max(80),
   phone: tnPhone,
@@ -100,7 +103,7 @@ const orderDetailsSchema = z.object({
   city: z.string().trim().min(2).max(80),
   address: z.string().trim().min(3).max(250),
   notes: z.string().trim().max(500).optional().transform((v) => v || undefined),
-  deliveryFee: z.string().trim(),
+  deliveryFee: money,
 });
 
 export async function updateOrderDetails(_prev: ActionState, fd: FormData): Promise<ActionState> {
@@ -191,7 +194,13 @@ export async function syncCourierStatus(_prev: ActionState, fd: FormData): Promi
 export async function deleteOrder(fd: FormData) {
   await requireUser({ admin: true });
   const id = str(fd, "orderId");
-  await db.order.delete({ where: { id } }).catch(() => null);
+  const photos = await db.upload.findMany({ where: { orderItem: { orderId: id } }, select: { id: true, fileName: true } });
+  const gone = await db.order.delete({ where: { id } }).then(() => true, () => false);
+  if (gone && photos.length) {
+    // la commande part avec les photos de l'enfant
+    await removeFiles("uploads", photos.map((p) => p.fileName));
+    await db.upload.deleteMany({ where: { id: { in: photos.map((p) => p.id) } } });
+  }
   revalidatePath("/admin", "layout");
   redirect("/admin/commandes");
 }
@@ -453,8 +462,9 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
       instagram: urlOrEmpty,
       facebook: urlOrEmpty,
       address: z.string().trim().max(160),
-      deliveryFee: z.string().trim(),
-      freeDeliveryFrom: z.string().trim(),
+      deliveryFee: money,
+      freeDeliveryFrom: money,
+      puzzlePrice: money,
       deliveryDelay: z.string().trim().max(120),
       deliveryDelayAr: z.string().trim().max(120),
       courierName: z.string().trim().max(60),
@@ -465,7 +475,7 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
       googleVerification: verificationCode,
       bingVerification: verificationCode,
       gaMeasurementId: z.union([z.literal(""), z.string().regex(/^G-[A-Z0-9]{4,16}$/, "Format attendu : G-XXXXXXXXXX")]),
-      metaPixelId: z.union([z.literal(""), z.string().regex(/^d{10,20}$/, "Uniquement des chiffres (15 ou 16 en général)")]),
+      metaPixelId: z.union([z.literal(""), z.string().regex(/^\d{10,20}$/, "Uniquement des chiffres (15 ou 16 en général)")]),
       metaTestEventCode: z.union([z.literal(""), z.string().regex(/^[A-Z0-9]{3,20}$/, "Code invalide (ex. TEST12345)")]),
       tiktokPixelId: z.union([z.literal(""), z.string().regex(/^[A-Z0-9]{10,30}$/, "ID TikTok invalide")]),
     })
@@ -479,6 +489,7 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
       address: str(fd, "address"),
       deliveryFee: str(fd, "deliveryFee"),
       freeDeliveryFrom: str(fd, "freeDeliveryFrom"),
+      puzzlePrice: str(fd, "puzzlePrice"),
       deliveryDelay: str(fd, "deliveryDelay"),
       deliveryDelayAr: str(fd, "deliveryDelayAr"),
       courierName: str(fd, "courierName"),
@@ -489,7 +500,7 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
       googleVerification: metaContent(str(fd, "googleVerification")),
       bingVerification: metaContent(str(fd, "bingVerification")),
       gaMeasurementId: str(fd, "gaMeasurementId").toUpperCase(),
-      metaPixelId: str(fd, "metaPixelId").replace(/s/g, ""),
+      metaPixelId: str(fd, "metaPixelId").replace(/\s/g, ""),
       metaTestEventCode: str(fd, "metaTestEventCode").toUpperCase(),
       tiktokPixelId: str(fd, "tiktokPixelId").toUpperCase(),
     });
@@ -508,6 +519,7 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
     ...d,
     deliveryFee: dtToMillimes(d.deliveryFee),
     freeDeliveryFrom: dtToMillimes(d.freeDeliveryFrom),
+    puzzlePrice: dtToMillimes(d.puzzlePrice),
     // champ laissé vide = on garde le jeton actuel ; "-" pour l'effacer
     ...(token ? { [COURIER_TOKEN_KEY]: token === "-" ? "" : token } : {}),
   });

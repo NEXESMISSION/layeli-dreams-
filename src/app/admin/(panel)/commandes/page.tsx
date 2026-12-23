@@ -125,7 +125,7 @@ export default async function OrdersPage({
                   </p>
                   <p className="mt-1 flex justify-between text-sm">
                     <span className="text-muted">
-                      {o.items.reduce((n, i) => n + i.quantity, 0)} livre(s) · {timeAgo(o.createdAt)}
+                      {o.items.reduce((n, i) => n + i.quantity, 0)} article(s) · {timeAgo(o.createdAt)}
                     </span>
                     <span className="font-extrabold tabular-nums">{formatPrice(o.total)}</span>
                   </p>

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GOVERNORATES, MAX_PHOTOS_PER_ITEM } from "./constants";
+import { GOVERNORATES, MAX_PHOTOS_PER_ITEM, MAX_WORDS, PUZZLE_ID } from "./constants";
 import { normalizeTnPhone } from "./format";
 
 /**
@@ -14,6 +14,15 @@ const opt = (max: number) =>
     .max(max)
     .optional()
     .transform((v) => (v ? v : undefined));
+
+/** Le mot des parents : ses lignes restent, tout le reste est nettoyé. Trop long, il est coupé, jamais refusé : une commande ne se bloque pas pour ça. */
+const words = z
+  .string()
+  .optional()
+  .transform((v = "") => {
+    const clean = v.replace(/\r\n?/g, "\n").replace(/\t/g, " ").replace(/[^\P{Cc}\n]/gu, "").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+    return [...clean].slice(0, MAX_WORDS).join("").trim() || undefined;
+  });
 
 const phoneWith = (key: string) =>
   z
@@ -53,22 +62,29 @@ const optionalEmail = z
   .pipe(z.email("err.email").optional());
 
 export const personalizationSchema = z.object({
-  heroName: z.string().trim().min(1, "err.name_kid").max(40),
+  /** obligatoire pour un livre (vérifié dans cartItemSchema), facultatif pour un puzzle */
+  heroName: z.string().trim().max(40),
   partnerName: opt(40),
   age: opt(10),
   gender: z.enum(["boy", "girl"]).optional(),
   specialDate: opt(40),
-  dedication: opt(400),
+  /** le mot des parents, imprimé sur la dernière page */
+  dedication: words,
+  /* puzzle photo : le sens et le cadrage choisis par le client (en %, comme object-position) */
+  format: z.enum(["landscape", "portrait"]).optional(),
+  crop: z.string().regex(/^\d{1,3},\d{1,3}$/).optional(),
 });
 
 export type Personalization = z.infer<typeof personalizationSchema>;
 
-export const cartItemSchema = z.object({
-  storyId: z.string().min(1).max(40),
-  quantity: z.number().int().min(1).max(20),
-  personalization: personalizationSchema,
-  photoIds: z.array(z.uuid()).max(MAX_PHOTOS_PER_ITEM),
-});
+export const cartItemSchema = z
+  .object({
+    storyId: z.string().min(1).max(40),
+    quantity: z.number().int().min(1).max(20),
+    personalization: personalizationSchema,
+    photoIds: z.array(z.uuid()).max(MAX_PHOTOS_PER_ITEM),
+  })
+  .refine((i) => i.storyId === PUZZLE_ID || i.personalization.heroName.length > 0, { path: ["personalization", "heroName"], error: "err.name_kid" });
 
 /** Champs du formulaire de commande (sans le panier) — utilisé aussi dans le navigateur */
 export const customerSchema = z.object({
@@ -100,7 +116,7 @@ export const CUSTOM_FOR_WHOM = ["love", "partner", "family", "child", "friend", 
 
 export const customRequestSchema = z.object({
   forWhom: z.enum(CUSTOM_FOR_WHOM, { error: "err.sm_who" }),
-  name: z.string({ error: "err.name" }).trim().min(2, "err.name").max(60),
+  name: z.string({ error: "err.name1" }).trim().min(2, "err.name1").max(60),
   phone: tnPhone,
   note: opt(300),
   channel: z.enum(["whatsapp", "call"]),

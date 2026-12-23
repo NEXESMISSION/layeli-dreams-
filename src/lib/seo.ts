@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { shareImage } from "./share";
 import { SITE_NAME, withLang, type SiteLang } from "./site";
 
 /**
@@ -10,7 +11,7 @@ export function pageMeta({
   description,
   path,
   lang,
-  image = "/og/layeli",
+  image = shareImage("accueil", lang),
   absoluteTitle = false,
 }: {
   title: string;
@@ -49,3 +50,10 @@ export function jsonLd(data: unknown) {
   // "<" échappé pour qu'aucun texte ne puisse fermer la balise <script>
   return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
 }
+
+/** Délais annoncés (Paramètres : création 3 à 5 jours + livraison 24 à 72 h), au format que Google comprend */
+const days = (minValue: number, maxValue: number) => ({ "@type": "QuantitativeValue", minValue, maxValue, unitCode: "DAY" });
+export const DELIVERY_TIME = { "@type": "ShippingDeliveryTime", handlingTime: days(3, 5), transitTime: days(1, 3) };
+
+/** Une adresse inconnue. Dans les deux langues : l'onglet s'écrit avant de savoir laquelle est la sienne. */
+export const NOT_FOUND: Metadata = { title: "Page introuvable · الصفحة غير موجودة", robots: { index: false } };

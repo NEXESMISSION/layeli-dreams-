@@ -1,3 +1,5 @@
+import { imgSet } from "@/lib/images";
+
 type P = { className?: string };
 
 /* Logo Layeli Dreams (créé avec ChatGPT — fichiers dans public/brand, originaux dans design/) */
@@ -5,7 +7,7 @@ type P = { className?: string };
 /** L'icône seule : la lune qui tient un livre */
 export function LogoMark({ className = "h-10 w-auto" }: P) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/brand/logo-mark.png" alt="" width={262} height={256} className={className} />;
+  return <img src="/brand/logo-mark.webp" alt="" width={150} height={147} className={className} />;
 }
 
 /** Icône + texte « Layeli Dreams » côte à côte (en-tête, pied de page) */
@@ -14,7 +16,7 @@ export function Logo({ className = "" }: P) {
     <span className={`inline-flex items-center gap-2 ${className}`} dir="ltr">
       <LogoMark className="h-11 w-auto" />
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/logo-word.png" alt="Layeli Dreams" width={336} height={160} className="h-9 w-auto" />
+      <img src="/brand/logo-word.webp" alt="Layeli Dreams" width={252} height={120} className="h-9 w-auto" />
     </span>
   );
 }
@@ -22,7 +24,7 @@ export function Logo({ className = "" }: P) {
 /** Logo complet (icône au-dessus du texte) */
 export function LogoFull({ className = "w-40" }: P) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/brand/logo.png" alt="Layeli Dreams" width={720} height={774} className={`h-auto ${className}`} />;
+  return <img src="/brand/logo.webp" alt="Layeli Dreams" width={440} height={473} loading="lazy" className={`h-auto ${className}`} />;
 }
 
 export function WhatsAppIcon({ className = "size-5" }: P) {
@@ -68,13 +70,16 @@ export function Stars({ className = "" }: P) {
 export type BrandIconName =
   | "bag" | "book" | "camera" | "cash" | "chat" | "clock" | "couple" | "crayons" | "eye" | "gift"
   | "heart" | "kid" | "parcel" | "phone" | "pin" | "quill" | "shield" | "success" | "van" | "wand"
-  | "boy" | "girl" | "family" | "books" | "house" | "point";
+  | "boy" | "girl" | "family" | "books" | "house" | "point" | "puzzle";
 
 export function BrandIcon({ name, className = "size-8" }: { name: BrandIconName; className?: string }) {
+  // « size-9 » = 36 px, « size-[72px] » = 72 px
+  const m = /(?:^|\s)size-(?:(\d+)|\[(\d+)px\])(?:\s|$)/.exec(className);
+  const px = m ? (m[1] ? Number(m[1]) * 4 : Number(m[2])) : 64;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/icons/${name}.webp`}
+      {...imgSet(`/icons/${name}.webp`, `${px}px`)}
       alt=""
       aria-hidden="true"
       width={256}
@@ -85,24 +90,18 @@ export function BrandIcon({ name, className = "size-8" }: { name: BrandIconName;
   );
 }
 
-/** Petite étoile à 4 branches de la marque (à la place des « sparkles » classiques) */
-export function Sparkle({ className = "size-4" }: P) {
-  return (
-    <svg viewBox="0 0 24 24" className={className} aria-hidden fill="currentColor">
-      <path d="M12 0C13 7 17 11 24 12C17 13 13 17 12 24C11 17 7 13 0 12C7 11 11 7 12 0Z" />
-    </svg>
-  );
-}
-
 /* Lili, la petite lune de Layeli Dreams (notre mascotte, créée avec ChatGPT — planche design/icons/lili.png).
    Elle accueille, explique et accompagne le client partout sur le site. */
 export type LiliPose = "hello" | "read" | "camera" | "draw" | "explain" | "gift" | "joy" | "sleep";
 
-export function Lili({ pose, className = "size-24" }: { pose: LiliPose; className?: string }) {
+export function Lili({ pose, className = "size-24", lazy }: { pose: LiliPose; className?: string; lazy?: boolean }) {
+  // « size-8 » = 32 px : la petite version suffit
+  const px = Number(/(?:^|\s)size-(\d+)(?:\s|$)/.exec(className)?.[1] ?? 60) * 4;
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={`/lili/${pose}.webp`}
+      loading={lazy ? "lazy" : undefined}
+      {...imgSet(`/lili/${pose}.webp`, `${px}px`)}
       alt=""
       aria-hidden="true"
       width={480}

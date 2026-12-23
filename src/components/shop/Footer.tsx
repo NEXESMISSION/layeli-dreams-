@@ -1,57 +1,49 @@
 import Link from "next/link";
-import { LogoFull, WhatsAppIcon, InstagramIcon, FacebookIcon } from "@/components/icons";
+import { Logo, WhatsAppIcon, InstagramIcon, FacebookIcon } from "@/components/icons";
 import type { PublicSettings } from "@/lib/settings";
-import { prettyPhone, telLink, whatsappLink } from "@/lib/format";
+import { whatsappLink } from "@/lib/format";
 import { getI18n } from "@/i18n/server";
 
-export async function Footer({ settings, couples = true }: { settings: PublicSettings; couples?: boolean }) {
+/** Le bas de page, court : le logo, les pages, les réseaux, une phrase */
+export async function Footer({ settings, custom }: { settings: PublicSettings; /** le sur mesure est en ligne */ custom: boolean }) {
   const { t } = await getI18n();
+  const links = [
+    ["/histoires", t("nav.stories")],
+    ...(settings.puzzlePrice > 0 ? [["/puzzle", t("nav.puzzle")]] : []),
+    ...(custom ? [["/sur-mesure", t("custom.nav")]] : []),
+    ["/livraison", t("nav.ship")],
+    ["/contact", t("nav.contact")],
+  ];
+  const social = [
+    { href: settings.whatsapp && whatsappLink(settings.whatsapp), label: "WhatsApp", icon: <WhatsAppIcon />, cls: "bg-[#25D366] text-white" },
+    { href: settings.instagram, label: "Instagram", icon: <InstagramIcon />, cls: "bg-sand text-ink" },
+    { href: settings.facebook, label: "Facebook", icon: <FacebookIcon />, cls: "bg-sand text-ink" },
+  ].filter((s) => s.href);
+
   return (
-    <footer className="mt-20 border-t border-ink/5 bg-white pb-28 md:pb-10">
-      <div className="container-x grid gap-10 pt-12 md:grid-cols-[1.4fr_1fr_1fr]">
-        <div>
-          <LogoFull className="w-32" />
-          <p className="mt-4 max-w-sm text-[15px] text-muted">{t("ft.about")}</p>
-          <div className="mt-5 flex gap-2">
-            {settings.whatsapp && (
-              <a href={whatsappLink(settings.whatsapp)} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" className="flex size-11 items-center justify-center rounded-full bg-[#25D366] text-white">
-                <WhatsAppIcon />
-              </a>
-            )}
-            {settings.instagram && (
-              <a href={settings.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="flex size-11 items-center justify-center rounded-full bg-sand text-ink">
-                <InstagramIcon />
-              </a>
-            )}
-            {settings.facebook && (
-              <a href={settings.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="flex size-11 items-center justify-center rounded-full bg-sand text-ink">
-                <FacebookIcon />
-              </a>
-            )}
-          </div>
-        </div>
-        <div>
-          <p className="text-sm font-extrabold tracking-wide text-ink/50 uppercase">{t("ft.shop")}</p>
-          <ul className="mt-3 space-y-2 text-[15px] font-semibold">
-            <li><Link href="/histoires?pour=garcons">{t("ft.boys")}</Link></li>
-            <li><Link href="/histoires?pour=filles">{t("ft.girls")}</Link></li>
-            {couples && <li><Link href="/histoires?pour=couples">{t("home.couples_title")}</Link></li>}
-            <li><Link href="/livraison">{t("nav.delivery")}</Link></li>
-            <li><Link href="/contact">{t("nav.contact")}</Link></li>
-          </ul>
-        </div>
-        <div>
-          <p className="text-sm font-extrabold tracking-wide text-ink/50 uppercase">{t("ft.reach")}</p>
-          <ul className="mt-3 space-y-2 text-[15px] font-semibold">
-            {settings.phone && <li><a href={telLink(settings.phone)} dir="ltr">{prettyPhone(settings.phone)}</a></li>}
-            {settings.email && <li><a href={`mailto:${settings.email}`}>{settings.email}</a></li>}
-            {settings.address && <li className="text-muted">{settings.address}</li>}
-            <li className="text-muted">{t("ft.cod")}</li>
-          </ul>
+    <footer className="mt-14 border-t border-ink/5 bg-white md:mt-20">
+      <div className="px-4 min-[900px]:px-(--side)">
+        <div className="mx-auto flex max-w-(--wide) flex-col items-center gap-5 pt-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-6">
+          <Logo className="lg:justify-self-start" />
+          <nav className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-[13.5px] font-bold text-ink/70 sm:gap-x-7 sm:text-[15px]" aria-label={t("menu.title")}>
+            {links.map(([href, label]) => (
+              <Link key={href} href={href} className="py-1.5 whitespace-nowrap transition-colors hover:text-ink">{label}</Link>
+            ))}
+          </nav>
+          {social.length > 0 && (
+            <div className="flex gap-2 lg:justify-self-end">
+              {social.map((s) => (
+                <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} className={`flex size-11 items-center justify-center rounded-full ${s.cls}`}>
+                  {s.icon}
+                </a>
+              ))}
+            </div>
+          )}
         </div>
       </div>
-      <p className="container-x mt-10 text-xs text-muted">
-        © {new Date().getFullYear()} {settings.shopName}. {t("ft.privacy")}
+      <p className="container-x pt-5 pb-7 text-center text-[12.5px] text-balance text-muted lg:pb-12">
+        © {new Date().getFullYear()} {settings.shopName}. {t("ft.privacy")}{" "}
+        <Link href="/questions" className="font-bold whitespace-nowrap underline decoration-ink/20 underline-offset-4 hover:text-ink max-lg:mx-auto max-lg:mt-1 max-lg:block max-lg:w-fit max-lg:py-2 max-lg:text-[14px]">{t("faq.title")}</Link>
       </p>
     </footer>
   );

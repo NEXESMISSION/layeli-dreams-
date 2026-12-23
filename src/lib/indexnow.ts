@@ -1,5 +1,7 @@
 import "server-only";
+import { openLists } from "./catalog";
 import { db } from "./db";
+import { getSettings } from "./settings";
 import { SITE_URL, absUrl, withLang } from "./site";
 
 /**
@@ -8,17 +10,33 @@ import { SITE_URL, absUrl, withLang } from "./site";
  */
 export const INDEXNOW_KEY = "25bf1b26bb1acf64ecfeaa1e50aa56cc";
 
-/** Pages publiques fixes (sans ?lang) */
-export const STATIC_PATHS = ["/", "/histoires", "/histoires?pour=garcons", "/histoires?pour=filles", "/histoires?pour=couples", "/sur-mesure", "/livraison", "/contact"];
+/**
+ * Les pages publiques fixes (sans ?lang). On ne propose jamais une page qui n'a rien à montrer :
+ * une liste vide, le puzzle ou le sur mesure cachés dans l'admin.
+ */
+export function publicPaths(active: { slug: string; audience: string; custom: boolean }[], puzzlePrice: number): string[] {
+  const books = active.filter((s) => !s.custom);
+  return [
+    "/",
+    "/histoires",
+    ...openLists(books).map((k) => `/histoires?pour=${k}`),
+    ...(puzzlePrice > 0 ? ["/puzzle"] : []),
+    ...(books.length < active.length ? ["/sur-mesure"] : []),
+    "/questions",
+    "/livraison",
+    "/contact",
+  ];
+}
 
-/** Fiche + lecteur d'une histoire, en français et en arabe */
+/** La page d'une histoire, en français et en arabe */
 export function storyUrls(slug: string) {
-  return [`/histoires/${slug}`, `/histoires/${slug}/lire`].flatMap((p) => [absUrl(p), absUrl(withLang(p, "ar"))]);
+  const p = `/histoires/${slug}`;
+  return [absUrl(p), absUrl(withLang(p, "ar"))];
 }
 
 export async function allPublicUrls() {
-  const stories = await db.story.findMany({ where: { active: true, custom: false }, select: { slug: true } });
-  return [...STATIC_PATHS.flatMap((p) => [absUrl(p), absUrl(withLang(p, "ar"))]), ...stories.flatMap((s) => storyUrls(s.slug))];
+  const [active, { puzzlePrice }] = await Promise.all([db.story.findMany({ where: { active: true }, select: { slug: true, audience: true, custom: true } }), getSettings()]);
+  return [...publicPaths(active, puzzlePrice).flatMap((p) => [absUrl(p), absUrl(withLang(p, "ar"))]), ...active.filter((s) => !s.custom).flatMap((s) => storyUrls(s.slug))];
 }
 
 /** Envoie les adresses à IndexNow. Ne lève jamais d'erreur (le site ne doit pas en souffrir). */
