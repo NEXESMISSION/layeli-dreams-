@@ -1,0 +1,17 @@
+{
+  "id": "/admin",
+  "name": "Layeli Admin",
+  "short_name": "Layeli Admin",
+  "description": "Les commandes de Layeli Dreams",
+  "lang": "fr",
+  "start_url": "/admin",
+  "scope": "/admin",
+  "display": "standalone",
+  "background_color": "#f6f5fa",
+  "theme_color": "#ffffff",
+  "icons": [
+    { "src": "/brand/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

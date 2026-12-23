@@ -16,7 +16,7 @@ export default async function MenuPage() {
           { href: "/admin/parametres", label: "Paramètres", text: "Contact, livraison, connexion livreur", icon: Settings },
         ]
       : []),
-    { href: "/admin/compte", label: "Mon compte", text: "Nom et mot de passe", icon: UserCircle },
+    { href: "/admin/compte", label: "Mon compte", text: "Alertes, nom et mot de passe", icon: UserCircle },
   ];
   return (
     <>

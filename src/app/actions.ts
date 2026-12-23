@@ -10,6 +10,8 @@ import { publicTrackingUrl } from "@/lib/courier";
 import { ORDER_STATUSES, PUZZLE_ID, type OrderStatus } from "@/lib/constants";
 import { getLang } from "@/i18n/server";
 import { sendMetaEvent } from "@/lib/meta-capi";
+import { alertTeam } from "@/lib/alerts";
+import { formatPrice } from "@/lib/format";
 
 /**
  * Les messages renvoyés sont des clés de traduction (src/i18n/dict.ts).
@@ -170,7 +172,7 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
     ]);
     return { ok: true, code, total: order.total };
   }
-  await db.order.create({
+  const { id } = await db.order.create({
     data: {
       ...order,
       code,
@@ -178,6 +180,17 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
       events: { create: { type: "created", message: `Commande passée sur le site (${lang === "ar" ? "arabe" : "français"}${from ? `, venue de ${from}` : ""})` } },
     },
     select: { id: true },
+  });
+
+  // « Sarra · Sakiet Ezzit, Sfax / 2 × Mon petit dragon, Puzzle photo 120 pièces »
+  const books = new Map<string, number>();
+  for (const i of order.items.create) books.set(i.storyTitle, (books.get(i.storyTitle) ?? 0) + i.quantity);
+  alertTeam({
+    what: "Nouvelle commande",
+    detail: formatPrice(order.total),
+    body: `${data.customerName} · ${[...new Set([data.city, data.governorate])].join(", ")}\n${[...books].map(([title, n]) => (n > 1 ? `${n} × ${title}` : title)).join(", ")}`,
+    url: `/admin/commandes/${id}`,
+    tag: code,
   });
 
   // Facebook / Instagram : commande envoyée aussi côté serveur (même event_id que le pixel)
@@ -206,7 +219,8 @@ export async function sendMessage(_prev: FormState, formData: FormData): Promise
     body: formData.get("body") ?? "",
   });
   if (!parsed.success) return { ok: false, errors: firstErrors(parsed.error) };
-  await db.message.create({ data: parsed.data });
+  const { id } = await db.message.create({ data: parsed.data, select: { id: true } });
+  alertTeam({ what: "Nouveau message", body: `${parsed.data.name} : ${parsed.data.body.slice(0, 160)}`, url: "/admin/messages", tag: id });
   return { ok: true };
 }
 
@@ -244,6 +258,12 @@ export async function requestCustomStory(_prev: CustomRequestState, formData: Fo
   if (!code) return { ok: false, message: "err.generic" };
 
   await db.customRequest.create({ data: { ...parsed.data, code, lang } });
+  alertTeam({
+    what: "Demande sur mesure",
+    body: `${parsed.data.name} · ${parsed.data.channel === "whatsapp" ? "à suivre sur WhatsApp" : "à appeler"}`,
+    url: "/admin/sur-mesure",
+    tag: code,
+  });
   sendMetaEvent({ name: "Lead", eventId: code, user: { phone: parsed.data.phone, name: parsed.data.name } });
   return { ok: true, code, channel: parsed.data.channel, phone: parsed.data.phone };
 }

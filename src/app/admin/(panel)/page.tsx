@@ -3,9 +3,12 @@ import { ArrowRight, BellRing, CheckCircle2, MessageSquare, Package, Paintbrush,
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
+import { countDevices } from "@/lib/alerts";
+import { pushKey } from "@/lib/web-push";
 import { formatPrice, timeAgo } from "@/lib/format";
 import { StatusBadge, PageHeader } from "@/components/admin/ui";
 import { OrdersChart } from "@/components/admin/OrdersChart";
+import { AlertsCard } from "@/components/admin/Alerts";
 
 export const metadata = { title: "Tableau de bord" };
 
@@ -21,7 +24,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
   const since = new Date(now.getTime() - 14 * 86_400_000);
 
-  const [newCount, inProgress, shipped, deliveredMonth, revenue, unread, recent, lastDays, settings, mine, newCustom] = await Promise.all([
+  const [newCount, inProgress, shipped, deliveredMonth, revenue, unread, recent, lastDays, settings, mine, newCustom, devices] = await Promise.all([
     db.order.count({ where: { status: "new" } }),
     db.order.count({ where: { status: { in: ["confirmed", "preview", "in_production", "ready"] } } }),
     db.order.count({ where: { status: "shipped" } }),
@@ -33,6 +36,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     getSettings(),
     db.order.count({ where: { assignedToId: user.id, status: { notIn: ["delivered", "cancelled"] } } }),
     db.customRequest.count({ where: { status: "new" } }),
+    countDevices(user.id),
   ]);
 
   // série des 14 derniers jours (heure de Tunis)
@@ -68,6 +72,8 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {refuse && (
         <p className="mb-4 rounded-xl bg-coral-50 px-4 py-3 text-sm font-semibold text-coral-700">Cette page est réservée aux administrateurs.</p>
       )}
+
+      <AlertsCard siteKey={pushKey()} devices={devices} home />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((t) => (

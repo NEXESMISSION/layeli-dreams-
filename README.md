@@ -9,6 +9,7 @@ Personalized story books for kids and couples. The customer picks a story, uploa
   - **20 stories, all readable**: "📖 Lire l'histoire" opens a book reader (8 pages, illustration + text, swipe to turn pages). The customer types their child's name (or the couple's names) and picks boy/girl, and the whole story updates live. At the end, "Créer ce livre pour …" opens the book creator already filled in. Story texts (French + Arabic) are in `src/content/stories/`.
   - Checkout form (no online payment), thank-you page, delivery & order tracking, contact page, floating WhatsApp/call button.
 - **Admin** (`/admin`, always in French): secure login, dashboard, orders (status, customer photos, call/WhatsApp buttons, notes, assignment, courier, plus the customer's language so you call them in Arabic or French), stories (add/edit/hide, cover upload, Arabic version), contact messages, team (several accounts, roles), settings, my account.
+- **Phone alerts**: open `/admin` on a phone and tap **Activer les alertes** (on iPhone, add the page to the home screen first). Every order, custom story request and message then rings there within seconds, and tapping the alert opens it. No extra account: `src/lib/alerts.ts` (who gets it), `src/lib/web-push.ts` (encryption and sending), `public/admin-sw.js` (the phone side). The keys come from `AUTH_SECRET`; if it ever changes, each phone signs up again the next time the admin is opened on it.
 
 Brand identity, logo files and the ChatGPT prompts for the covers: see [BRAND.md](BRAND.md).
 

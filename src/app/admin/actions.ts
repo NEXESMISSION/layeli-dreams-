@@ -1,5 +1,6 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { revalidatePath } from "next/cache";
@@ -14,6 +15,7 @@ import { publicMediaUrl, removeFiles, saveFile, sniffImage } from "@/lib/storage
 import { COURIER_TOKEN_KEY, META_CAPI_TOKEN_KEY, saveSettings } from "@/lib/settings";
 import { allPublicUrls, pingIndexNow, storyUrls } from "@/lib/indexnow";
 import { createCourierShipment, fetchCourierStatus } from "@/lib/courier";
+import { DEVICE_COOKIE, removeDevice } from "@/lib/alerts";
 
 export type ActionState = { ok?: boolean; message?: string; errors?: Record<string, string> };
 
@@ -49,6 +51,9 @@ export async function login(_prev: ActionState, fd: FormData): Promise<ActionSta
 }
 
 export async function logout() {
+  // déconnectée : cet appareil ne reçoit plus d'alerte, jusqu'à sa prochaine connexion
+  const device = (await cookies()).get(DEVICE_COOKIE)?.value;
+  if (device) await removeDevice(device);
   await destroySession();
   redirect("/admin/login");
 }

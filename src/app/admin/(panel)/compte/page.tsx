@@ -1,7 +1,10 @@
 import { KeyRound, LogOut, UserCircle } from "lucide-react";
 import { requireUser } from "@/lib/auth";
+import { countDevices } from "@/lib/alerts";
+import { pushKey } from "@/lib/web-push";
 import { PageHeader } from "@/components/admin/ui";
 import { FieldError, StatefulForm, SubmitButton } from "@/components/admin/forms";
+import { AlertsCard } from "@/components/admin/Alerts";
 import { changeOwnPassword, logout, updateOwnName } from "@/app/admin/actions";
 import { ROLE_LABELS } from "@/lib/constants";
 
@@ -12,6 +15,9 @@ export default async function AccountPage() {
   return (
     <>
       <PageHeader title="Mon compte" subtitle={`${me.email} · ${ROLE_LABELS[me.role]}`} />
+      <div className="mb-4 max-w-3xl">
+        <AlertsCard siteKey={pushKey()} devices={await countDevices(me.id)} />
+      </div>
       <div className="grid max-w-3xl gap-4 md:grid-cols-2 md:items-start">
         <section className="a-card p-5">
           <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold"><UserCircle className="size-4 text-night-400" /> Mon nom</h2>

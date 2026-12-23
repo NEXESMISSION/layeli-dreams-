@@ -211,17 +211,17 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                     <div className="flex flex-wrap gap-2">
                       {item.photos.map((p, i) => (
                         <div key={p.id} className="group relative">
-                          <a href={`/api/admin/photos/${p.id}`} target="_blank" rel="noopener noreferrer">
+                          <a href={`/admin/photos/${p.id}`} target="_blank" rel="noopener noreferrer">
                             {/hei[cf]/.test(p.mimeType) ? (
                               // photo d'iPhone : Chrome et Edge ne savent pas l'afficher
                               <span className="flex size-28 items-start justify-center rounded-xl bg-ink/5 p-2 text-center text-xs font-bold text-muted ring-1 ring-ink/10">Photo d&apos;iPhone (HEIC) : téléchargez-la pour la voir</span>
                             ) : (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={`/api/admin/photos/${p.id}`} alt={`Photo ${i + 1}`} loading="lazy" className="size-28 rounded-xl bg-ink/5 object-cover ring-1 ring-ink/10" />
+                              <img src={`/admin/photos/${p.id}`} alt={`Photo ${i + 1}`} loading="lazy" className="size-28 rounded-xl bg-ink/5 object-cover ring-1 ring-ink/10" />
                             )}
                           </a>
                           <a
-                            href={`/api/admin/photos/${p.id}?download=1`}
+                            href={`/admin/photos/${p.id}?download=1`}
                             className="absolute right-1.5 bottom-1.5 flex size-8 items-center justify-center rounded-lg bg-white/95 text-ink shadow"
                             aria-label={`Télécharger la photo ${i + 1}`}
                             title="Télécharger"
@@ -235,7 +235,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                         <figure className="ms-2">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={`/api/admin/photos/${item.photos[0].id}`}
+                            src={`/admin/photos/${item.photos[0].id}`}
                             alt="Cadrage choisi par le client"
                             loading="lazy"
                             className="h-28 rounded-xl object-cover ring-2 ring-coral-400"
