@@ -8,13 +8,11 @@ import { BookCover } from "@/components/shop/BookCover";
 import { useShop } from "@/components/shop/ShopProvider";
 import { readDraft } from "@/lib/draft";
 import { cn } from "@/lib/format";
-import { imgSet } from "@/lib/images";
+import { HERO_SIZES } from "@/lib/images";
+import { Pic } from "@/components/Pic";
 import { OrderSheet, type HomeData } from "./order";
 import { Products } from "./tiles";
 import css from "./home.module.css";
-
-/** La largeur de la grande tuile (le visage dépasse un peu : elle est plus haute que large sur ordinateur) */
-const PIC = "(min-width: 900px) 46vw, 100vw";
 
 /** Sa photo d'un côté, son dessin de l'autre : on tire la barre. Elle bouge une fois toute seule pour montrer le geste. */
 function BeforeAfter({ rtl }: { rtl: boolean }) {
@@ -62,10 +60,8 @@ function BeforeAfter({ rtl }: { rtl: boolean }) {
       onPointerUp={() => (held.current = false)}
       onPointerCancel={() => (held.current = false)}
     >
-      {/* eslint-disable @next/next/no-img-element */}
-      <img {...imgSet("/accueil/photo.webp", PIC)} alt={t("l1.alt_photo")} fetchPriority="high" />
-      <img {...imgSet("/accueil/dessin.webp", PIC)} alt={t("l1.alt_page")} fetchPriority="high" style={{ clipPath: rtl ? `inset(0 ${100 - cut}% 0 0)` : `inset(0 0 0 ${cut}%)` }} />
-      {/* eslint-enable @next/next/no-img-element */}
+      <Pic url="/accueil/photo.webp" sizes={HERO_SIZES} alt={t("l1.alt_photo")} priority />
+      <Pic url="/accueil/dessin.webp" sizes={HERO_SIZES} alt={t("l1.alt_page")} style={{ clipPath: rtl ? `inset(0 ${100 - cut}% 0 0)` : `inset(0 0 0 ${cut}%)` }} />
       <span aria-hidden className={css.bar} style={{ transform: `translateX(${cut}%)` }}>
         <span className={css.grip}><MoveHorizontal className="size-6" /></span>
       </span>
@@ -168,7 +164,7 @@ export function Home({ stories, lang, customPrice }: HomeData) {
           </Link>
           {shown.map((s, i) => (
             <Link key={s.slug} href={`/histoires/${s.slug}`} className={cn(css.tile, css.book)} style={d(2 + i)}>
-              <BookCover slug={s.slug} lang={lang} title={s.title} name={s.sample} forLabel={t("book.cover_for")} gender={s.gender} coverUrl={s.coverUrl} alt={t("card.cover_alt", { title: s.title })} sizes="(min-width: 1500px) 440px, (min-width: 900px) 30vw, 47vw" />
+              <BookCover slug={s.slug} lang={lang} title={s.title} name={s.sample} forLabel={t("book.cover_for")} gender={s.gender} coverUrl={s.coverUrl} alt={t("card.cover_alt", { title: s.title })} />
             </Link>
           ))}
         </section>

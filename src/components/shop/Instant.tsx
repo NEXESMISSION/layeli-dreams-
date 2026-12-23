@@ -3,15 +3,31 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { usePath } from "@/lib/use-path";
+import type { Picture } from "@/lib/images";
 import { useShop } from "./ShopProvider";
-
-/** Une image de la page suivante : exactement le même fichier que celui qu'elle choisira (mêmes tailles, même largeur) */
-export type NextPicture = { src: string; srcSet?: string; sizes?: string };
 
 declare global {
   interface Window {
     ldAlive?: (() => void) | null;
   }
+}
+
+/** Charge en silence une image de la page suivante : le même fichier que celui qu'elle choisira (même format, même largeur), comme <Pic> */
+function warm(p: Picture, done: () => void) {
+  const img = new Image();
+  img.fetchPriority = "low";
+  img.onload = img.onerror = done;
+  if (p.avif) {
+    const source = document.createElement("source");
+    source.type = "image/avif";
+    source.sizes = p.sizes ?? "";
+    source.srcset = p.avif;
+    document.createElement("picture").append(source, img);
+  } else if (p.srcSet) {
+    img.sizes = p.sizes ?? "";
+    img.srcset = p.srcSet;
+  }
+  img.src = p.src;
 }
 
 type Net = { saveData?: boolean; effectiveType?: string };
@@ -23,7 +39,7 @@ const net = () => (navigator as Navigator & { connection?: Net }).connection;
  *    un clic ne demande plus rien au réseau.
  * 2. Si une page se fait quand même attendre (clic dans la première seconde, réseau très lent), une barre fine le montre tout de suite.
  */
-export function Instant({ pages, pictures }: { pages: string[]; pictures: NextPicture[] }) {
+export function Instant({ pages, pictures }: { pages: string[]; pictures: Picture[] }) {
   const router = useRouter();
   const { lang } = useShop();
   const path = usePath();
@@ -44,13 +60,7 @@ export function Instant({ pages, pictures }: { pages: string[]; pictures: NextPi
         const queue = [...pictures];
         const next = () => {
           const p = queue.shift();
-          if (!p || gone) return;
-          const img = new Image();
-          img.fetchPriority = "low";
-          img.onload = img.onerror = () => later(next);
-          if (p.sizes) img.sizes = p.sizes;
-          if (p.srcSet) img.srcset = p.srcSet;
-          img.src = p.src;
+          if (p && !gone) warm(p, () => later(next));
         };
         window.setTimeout(next, 1500);
       });

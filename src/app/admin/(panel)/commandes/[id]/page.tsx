@@ -12,6 +12,7 @@ import { PARENTS_WORDS, parsePersonalization, personalizationLines } from "@/lib
 import { PageHeader, StatusBadge } from "@/components/admin/ui";
 import { FieldError, StatefulForm, SubmitButton } from "@/components/admin/forms";
 import { WhatsAppIcon } from "@/components/icons";
+import { Pic } from "@/components/Pic";
 import {
   addOrderNote,
   assignOrder,
@@ -166,10 +167,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               return (
                 <div key={item.id} className="p-5">
                   <div className="flex gap-4">
-                    {cover && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={cover} alt="" className={cn("shrink-0 rounded-lg object-cover", isPuzzle ? "size-20" : "h-20 w-[60px]")} />
-                    )}
+                    {cover && <Pic url={cover} sizes="80px" alt="" className={cn("shrink-0 rounded-lg object-cover", isPuzzle ? "size-20" : "h-20 w-[60px]")} />}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-extrabold">
@@ -217,7 +215,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                               <span className="flex size-28 items-start justify-center rounded-xl bg-ink/5 p-2 text-center text-xs font-bold text-muted ring-1 ring-ink/10">Photo d&apos;iPhone (HEIC) : téléchargez-la pour la voir</span>
                             ) : (
                               // eslint-disable-next-line @next/next/no-img-element
-                              <img src={`/admin/photos/${p.id}`} alt={`Photo ${i + 1}`} loading="lazy" className="size-28 rounded-xl bg-ink/5 object-cover ring-1 ring-ink/10" />
+                              <img src={`/admin/photos/${p.id}?petite=1`} alt={`Photo ${i + 1}`} loading="lazy" className="size-28 rounded-xl bg-ink/5 object-cover ring-1 ring-ink/10" />
                             )}
                           </a>
                           <a
@@ -235,7 +233,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                         <figure className="ms-2">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={`/admin/photos/${item.photos[0].id}`}
+                            src={`/admin/photos/${item.photos[0].id}?petite=1`}
                             alt="Cadrage choisi par le client"
                             loading="lazy"
                             className="h-28 rounded-xl object-cover ring-2 ring-coral-400"

@@ -2,7 +2,8 @@ import type { Lang } from "@/i18n/dict";
 import { coverV2, type CoverTitle } from "@/content/books-v2";
 import { personalize } from "@/content/stories/types";
 import { cn, frTypo } from "@/lib/format";
-import { imgSet } from "@/lib/images";
+import { COVER_SIZES } from "@/lib/images";
+import { Pic } from "../Pic";
 
 /** Le titre dessiné sur l'image, le prénom de l'enfant en or. Mêmes mesures que le livre imprimé (design/books-v2/couverture.mjs) : 1 cqw = 2 mm. */
 function Title({ c, name, gender, rtl }: { c: CoverTitle; name: string; gender: "boy" | "girl"; rtl: boolean }) {
@@ -37,7 +38,7 @@ export function BookCover({
   coverUrl,
   alt = "",
   priority = false,
-  sizes = "(min-width: 900px) 300px, 46vw",
+  sizes = COVER_SIZES,
   className,
 }: {
   slug: string;
@@ -61,11 +62,11 @@ export function BookCover({
 
   return (
     <div className={cn("@container relative aspect-square w-full overflow-hidden bg-night-900", className)}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
+      <Pic
+        url={v2?.img ?? coverUrl}
+        sizes={sizes}
+        priority={priority}
         loading={loading}
-        fetchPriority={priority ? "high" : undefined}
-        {...imgSet(v2?.img ?? coverUrl, sizes)}
         alt={alt}
         draggable={false}
         className={cn("absolute inset-0 size-full object-cover", !v2 && "object-[50%_40%]")}
@@ -73,8 +74,7 @@ export function BookCover({
       {v2 ? (
         <>
           <Title c={v2[lang]} rtl={rtl} {...who} />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-clair.webp" alt="" loading={loading} draggable={false} className="absolute bottom-[3.4%] left-[3.6%] w-[10.5%]" />
+          <Pic url="/brand/logo-clair.png" sizes="57px" alt="" loading={loading} draggable={false} className="absolute bottom-[3.4%] left-[3.6%] w-[10.5%]" />
         </>
       ) : (
         <div aria-hidden className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-night-900/90 via-night-900/55 to-transparent px-[8%] pt-[20%] pb-[6%] text-center text-white">

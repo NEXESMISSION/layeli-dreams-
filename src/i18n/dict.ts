@@ -111,6 +111,7 @@ export const DICT = {
   "pv.open": ["Voir l'histoire", "شوفوا الحكاية"],
   "pv.order": ["Commander", "اطلبوا"],
   "pv.from_photo": ["Dessiné d'après sa photo", "مرسوم من صورته"],
+  "pv.pull": ["Tirez la page pour la tourner", "اسحبوا الصفحة لتقليبها"],
   "story.pages": ["{n} pages à colorier · carré\u00A020 × 20 cm", "{n} صفحة للتلوين · مربّعة\u00A020 × 20 سم"],
   "book.cover_for": ["pour", "[البطل|البطلة]"],
 

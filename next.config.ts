@@ -43,13 +43,21 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
-      // nos images changent rarement : le téléphone les garde un jour, puis les rafraîchit sans faire attendre (jamais les photos des clients)
+      // nos images : le téléphone les garde un jour, puis les rafraîchit sans faire attendre (jamais les photos des clients)
       ...(process.env.NODE_ENV === "production"
         ? [
             {
-              source: "/:dir(accueil|books-v2|books|icons|brand|lili|demo|covers|puzzle)/:file(.*\\.(?:webp|jpg|png|svg))",
+              source: "/:dir(accueil|books-v2|books|icons|brand|lili|demo|covers|puzzle|photo-guide)/:file(.*\\.(?:avif|webp|jpg|png|svg))",
               headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
             },
+            // … et un an quand l'adresse porte leur empreinte (?v=, src/lib/images.ts) : une image qui change change d'adresse
+            {
+              source: "/:dir(accueil|books-v2|icons|brand|lili|demo|covers|puzzle|photo-guide)/:file(.*\\.(?:avif|webp|jpg))",
+              has: [{ type: "query" as const, key: "v" }],
+              headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+            },
+            // l'icône de l'onglet et de l'écran d'accueil : sans cette règle, le téléphone la recharge à chaque page
+            { source: "/:file(icon|apple-icon).png", headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=2592000" }] },
           ]
         : []),
       {

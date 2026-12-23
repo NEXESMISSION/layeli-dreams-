@@ -6,7 +6,8 @@ import { i18nFor, type LangProps } from "@/i18n/server";
 import { CustomRequestForm } from "@/components/shop/CustomRequestForm";
 import { ProductLayout } from "@/components/shop/ProductLayout";
 import { pageMeta, jsonLd } from "@/lib/seo";
-import { CUSTOM_PICTURE, imgSet } from "@/lib/images";
+import { CUSTOM_PICTURE, PRODUCT_SIZES } from "@/lib/images";
+import { Pic } from "@/components/Pic";
 import { shareImage } from "@/lib/share";
 import { SITE_URL, absUrl, dtValue, withLang } from "@/lib/site";
 
@@ -26,7 +27,7 @@ export default async function CustomStoryPage({ params }: LangProps) {
     name: t("custom.title"),
     description: t("seo.custom_desc"),
     url: absUrl(withLang("/sur-mesure", lang)),
-    image: [absUrl(CUSTOM_PICTURE.src(lang)), absUrl(shareImage("sur-mesure", lang))],
+    image: [absUrl(CUSTOM_PICTURE), absUrl(shareImage("sur-mesure", lang))],
     provider: { "@id": `${SITE_URL}/#store` },
     areaServed: { "@type": "Country", name: "Tunisia" },
     offers: { "@type": "Offer", price: dtValue(story.price), priceCurrency: "TND" },
@@ -37,8 +38,7 @@ export default async function CustomStoryPage({ params }: LangProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(serviceLd)} />
       <ProductLayout
         picture={
-          // eslint-disable-next-line @next/next/no-img-element
-          <img {...imgSet(CUSTOM_PICTURE.src(lang), CUSTOM_PICTURE.sizes)} alt={t("cu.alt")} width={1440} height={1440} fetchPriority="high" className="aspect-square w-full rounded-2xl object-cover shadow-lift md:rounded-[22px]" />
+          <Pic url={CUSTOM_PICTURE} sizes={PRODUCT_SIZES} alt={t("cu.alt")} width={1440} height={1440} priority className="aspect-square w-full rounded-2xl object-cover shadow-lift md:rounded-[22px]" />
         }
         title={t("cu.title")}
         text={t("cu.text")}

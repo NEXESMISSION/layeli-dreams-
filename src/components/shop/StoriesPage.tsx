@@ -2,6 +2,7 @@ import { Products } from "@/components/home/tiles";
 import type { Lang } from "@/i18n/dict";
 import { listsOf, type ListKey } from "@/lib/catalog";
 import { db } from "@/lib/db";
+import { COVER_SIZES, COVER_WIDE } from "@/lib/images";
 import { jsonLd } from "@/lib/seo";
 import { absUrl, withLang } from "@/lib/site";
 import { StoryBrowser } from "./StoryBrowser";
@@ -24,7 +25,7 @@ export async function StoriesPage({ lang, pour = null }: { lang: Lang; pour?: Li
     })),
   };
   // la largeur des couvertures (voir stories.module.css)
-  const sizes = stories.length > 2 ? "(min-width: 1152px) 362px, (min-width: 700px) 31vw, 47vw" : "(min-width: 1152px) 553px, (min-width: 700px) 48vw, 94vw";
+  const sizes = stories.length > 2 ? COVER_SIZES : COVER_WIDE;
 
   return (
     <div className="container-wide pt-3 lg:pt-4">

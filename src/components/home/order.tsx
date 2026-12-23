@@ -40,7 +40,7 @@ export function QuickOrder({ stories, slug, onSlug, mixed }: { stories: HomeStor
           return (
             <button key={s.slug} type="button" role="radio" aria-checked={on} aria-label={who ? `${s.title}, ${who}` : s.title} onClick={() => onSlug(s.slug)} tabIndex={on ? 0 : -1} className={cn("rounded-[16px]", two ? "w-[calc((100%-12px)/2)] md:w-full" : "w-[calc((100%-24px)/3)] md:w-[calc((100%-12px)/2)]")}>
               <span className={cn("relative block overflow-hidden rounded-[16px] transition duration-300", on && "shadow-lift ring-[3px] ring-coral-500 ring-offset-2")}>
-                <BookCover slug={s.slug} lang={lang} title={s.title} name={s.sample} forLabel={t("book.cover_for")} gender={s.gender} coverUrl={s.coverUrl} sizes={two ? "240px" : "130px"} />
+                <BookCover slug={s.slug} lang={lang} title={s.title} name={s.sample} forLabel={t("book.cover_for")} gender={s.gender} coverUrl={s.coverUrl} />
                 {/* en bas à droite : le titre est en haut, le logo en bas à gauche */}
                 {on && (
                   <span className="absolute right-1.5 bottom-1.5 flex size-6 animate-pop items-center justify-center rounded-full bg-coral-500 text-white">

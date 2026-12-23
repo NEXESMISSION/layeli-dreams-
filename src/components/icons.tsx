@@ -1,4 +1,4 @@
-import { imgSet } from "@/lib/images";
+import { Pic } from "./Pic";
 
 type P = { className?: string };
 
@@ -6,8 +6,7 @@ type P = { className?: string };
 
 /** L'icône seule : la lune qui tient un livre */
 export function LogoMark({ className = "h-10 w-auto" }: P) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/brand/logo-mark.webp" alt="" width={150} height={147} className={className} />;
+  return <Pic url="/brand/logo-mark.png" sizes="45px" alt="" width={140} height={137} className={className} />;
 }
 
 /** Icône + texte « Layeli Dreams » côte à côte (en-tête, pied de page) */
@@ -15,16 +14,14 @@ export function Logo({ className = "" }: P) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`} dir="ltr">
       <LogoMark className="h-11 w-auto" />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/brand/logo-word.webp" alt="Layeli Dreams" width={252} height={120} className="h-9 w-auto" />
+      <Pic url="/brand/logo-word.png" sizes="76px" alt="Layeli Dreams" width={232} height={110} className="h-9 w-auto" />
     </span>
   );
 }
 
 /** Logo complet (icône au-dessus du texte) */
 export function LogoFull({ className = "w-40" }: P) {
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src="/brand/logo.webp" alt="Layeli Dreams" width={440} height={473} loading="lazy" className={`h-auto ${className}`} />;
+  return <Pic url="/brand/logo.png" sizes="160px" alt="Layeli Dreams" width={330} height={355} loading="lazy" className={`h-auto ${className}`} />;
 }
 
 export function WhatsAppIcon({ className = "size-5" }: P) {
@@ -77,9 +74,9 @@ export function BrandIcon({ name, className = "size-8" }: { name: BrandIconName;
   const m = /(?:^|\s)size-(?:(\d+)|\[(\d+)px\])(?:\s|$)/.exec(className);
   const px = m ? (m[1] ? Number(m[1]) * 4 : Number(m[2])) : 64;
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      {...imgSet(`/icons/${name}.webp`, `${px}px`)}
+    <Pic
+      url={`/icons/${name}.webp`}
+      sizes={`${px}px`}
       alt=""
       aria-hidden="true"
       width={256}
@@ -98,10 +95,10 @@ export function Lili({ pose, className = "size-24", lazy }: { pose: LiliPose; cl
   // « size-8 » = 32 px : la petite version suffit
   const px = Number(/(?:^|\s)size-(\d+)(?:\s|$)/.exec(className)?.[1] ?? 60) * 4;
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <Pic
       loading={lazy ? "lazy" : undefined}
-      {...imgSet(`/lili/${pose}.webp`, `${px}px`)}
+      url={`/lili/${pose}.webp`}
+      sizes={`(-webkit-min-device-pixel-ratio: 2.5) ${Math.round(px * 0.67)}px, ${px}px`}
       alt=""
       aria-hidden="true"
       width={480}

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Loader2, Plus, X } from "lucide-react";
 import { BrandIcon } from "@/components/icons";
+import { Pic } from "@/components/Pic";
 import { MAX_PHOTOS_PER_ITEM } from "@/lib/constants";
 import { cn } from "@/lib/format";
 import { isPhoto, preparePhoto, sendPhoto, type PhotoNote } from "@/lib/photo-upload";
@@ -27,8 +28,7 @@ function GuideRow({ good = false }: { good?: boolean }) {
       <ul className={cn("grid min-w-0 flex-1 gap-2", good ? "grid-cols-3" : "grid-cols-4")}>
         {(good ? GOOD : BAD).map((k) => (
           <li key={k} className="min-w-0 text-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`/photo-guide/${k}.webp`} alt="" width={208} height={208} loading="lazy" className={cn("aspect-square w-full rounded-[14px] object-cover", good ? "outline-2 -outline-offset-2 outline-emerald-300" : "opacity-90")} />
+            <Pic url={`/photo-guide/${k}.webp`} sizes="100px" alt="" width={208} height={208} loading="lazy" className={cn("aspect-square w-full rounded-[14px] object-cover", good ? "outline-2 -outline-offset-2 outline-emerald-300" : "opacity-90")} />
             <span className="mt-1 block text-[12.5px] leading-tight font-bold text-ink/75 @min-[460px]:whitespace-nowrap">{t(`pg.${k}`)}</span>
           </li>
         ))}

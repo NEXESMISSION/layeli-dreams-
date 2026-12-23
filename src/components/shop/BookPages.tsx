@@ -6,7 +6,8 @@ import { personalize } from "@/content/stories/types";
 import type { Bi, BookV2, Box } from "@/content/books-v2";
 import { BookCover } from "./BookCover";
 import { cn, frTypo } from "@/lib/format";
-import { imgSet } from "@/lib/images";
+import { PAGE_SIZES } from "@/lib/images";
+import { Pic } from "../Pic";
 
 /** Le prénom ressort dans les phrases */
 function withName(text: string, name: string) {
@@ -70,9 +71,6 @@ export function usePager(total: number, rtl: boolean, active = true) {
   return { i, setI, go, swipe };
 }
 
-/** La largeur d'une page à l'écran (un peu moins que le vrai chiffre au téléphone : assez net, bien plus léger) */
-const PAGE_SIZES = "(min-width: 768px) 600px, 66vw";
-
 /** Combien de pages à tourner : la couverture, l'histoire, puis le mot des parents et le dos s'ils sont dessinés */
 export const bookLength = (book: BookV2) => 1 + book.pages.length + (book.letter ? 1 : 0) + (book.back ? 1 : 0);
 
@@ -92,24 +90,21 @@ export function BookPage({ i, book, title, coverUrl, name }: { i: number; book: 
       {page ? (
         <div className="relative h-full bg-white">
           {/* key : réseau lent, le dessin d'avant part avec sa phrase */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={page.img} {...imgSet(page.img, PAGE_SIZES)} alt="" decoding="sync" className="absolute inset-0 size-full" draggable={false} />
+          <Pic key={page.img} url={page.img} sizes={PAGE_SIZES} alt="" decoding="sync" className="absolute inset-0 size-full" draggable={false} />
           {/* pre-line : l'arabe passe à la ligne au même endroit que dans le livre imprimé */}
           <FitText box={book.box} max={rtl ? 4.3 : 4} className={cn("font-extrabold text-balance whitespace-pre-line text-ink", rtl ? "leading-[1.36]" : "leading-[1.22]")}>
             {withName(say(page), name)}
           </FitText>
         </div>
       ) : end ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={end[lang]} {...imgSet(end[lang], PAGE_SIZES)} alt={end.alt[lang]} className="absolute inset-0 size-full bg-white" draggable={false} />
+        <Pic key={end[lang]} url={end[lang]} sizes={PAGE_SIZES} alt={end.alt[lang]} className="absolute inset-0 size-full bg-white" draggable={false} />
       ) : (
         <BookCover slug={book.slug} lang={lang} title={title} name={name} forLabel={t("book.cover_for")} gender={book.model} coverUrl={coverUrl} priority sizes={PAGE_SIZES} />
       )}
 
       {/* le dessin suivant se charge à l'avance */}
       {next && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img key={next} {...imgSet(next, PAGE_SIZES)} alt="" className="hidden" />
+        <Pic key={next} url={next} sizes={PAGE_SIZES} alt="" className="hidden" />
       )}
     </>
   );

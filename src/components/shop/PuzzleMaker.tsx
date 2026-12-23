@@ -8,7 +8,8 @@ import { PUZZLE_ID, PUZZLE_TITLES } from "@/lib/constants";
 import { keepDraft, readDraft } from "@/lib/draft";
 import { cn } from "@/lib/format";
 import { useQuery } from "@/lib/use-path";
-import { PUZZLE_PICTURE, imgSet } from "@/lib/images";
+import { PRODUCT_SIZES, PUZZLE_PICTURE } from "@/lib/images";
+import { Pic } from "@/components/Pic";
 import { isPhoto, preparePhoto, sendPhoto } from "@/lib/photo-upload";
 import { ErrorText } from "./ErrorText";
 import { cropAxis, isPortrait, PuzzleBoard, type Crop, type PhotoSize } from "./PuzzleBoard";
@@ -232,8 +233,7 @@ export function PuzzleMaker() {
         <div className="[grid-area:board] md:self-center">
           <div className={cn("relative mx-auto", !chosen ? "max-w-md md:max-w-none" : photo && isPortrait(photo.size) ? "max-w-[250px] pe-[2.5%] pb-[2%] md:max-w-[380px]" : "max-w-[560px] pe-[2.5%] pb-[2%]")} dir="ltr">
             {!chosen ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img {...imgSet(PUZZLE_PICTURE.src(lang), PUZZLE_PICTURE.sizes)} alt={t("pz.shot_1")} width={1400} height={1400} fetchPriority="high" onClick={openPicker} className="aspect-square w-full cursor-pointer rounded-[22px] object-cover shadow-lift" />
+              <Pic url={PUZZLE_PICTURE(lang)} sizes={PRODUCT_SIZES} alt={t("pz.shot_1")} width={1440} height={1440} priority onClick={openPicker} className="aspect-square w-full cursor-pointer rounded-[22px] object-cover shadow-lift" />
             ) : !photo ? (
               <div className="flex aspect-[29/20] flex-col items-center justify-center gap-3 rounded-3xl bg-white p-6 text-center shadow-soft">
                 {busy ? <Loader2 className="size-10 animate-spin text-night-700" /> : <BrandIcon name={photoId ? "success" : "camera"} className="size-16" />}

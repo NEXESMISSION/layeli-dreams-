@@ -6,6 +6,7 @@ import { formatPrice, cn } from "@/lib/format";
 import { EmptyState, PageHeader } from "@/components/admin/ui";
 import { SubmitButton } from "@/components/admin/forms";
 import { toggleStory } from "@/app/admin/actions";
+import { Pic } from "@/components/Pic";
 
 export const metadata = { title: "Histoires" };
 
@@ -37,8 +38,7 @@ export default async function StoriesAdmin({ searchParams }: { searchParams: Pro
           {stories.map((s) => (
             <li key={s.id} className={cn("a-card flex gap-4 p-3", !s.active && "opacity-60")}>
               <Link href={`/admin/histoires/${s.id}`} className="shrink-0">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={s.coverUrl} alt="" className="h-28 w-[84px] rounded-xl object-cover" />
+                <Pic url={s.coverUrl} sizes="112px" loading="lazy" alt="" className="h-28 w-[84px] rounded-xl object-cover" />
               </Link>
               <div className="flex min-w-0 flex-1 flex-col py-1">
                 <Link href={`/admin/histoires/${s.id}`} className="font-extrabold leading-snug hover:text-night-700">{s.title}</Link>

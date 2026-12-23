@@ -120,6 +120,8 @@ export default async function StoryPage({ params }: Props) {
       <TrackOnView event={{ type: "view_item", item: { id: story.slug, name: story.title, price: story.price } }} />
       <ProductLayout
         picture={
+          // data-cover : c'est elle qui s'envole quand on ouvre le livre (StoryPreview)
+          <div data-cover>
           <BookCover
             slug={story.slug}
             lang={lang}
@@ -133,6 +135,7 @@ export default async function StoryPage({ params }: Props) {
             sizes={COVER_SIZES}
             className="rounded-2xl shadow-lift md:rounded-[22px]"
           />
+          </div>
         }
         more={book && <StoryPreview book={book} story={{ title, coverUrl: story.coverUrl, price: story.price }} />}
         over={
