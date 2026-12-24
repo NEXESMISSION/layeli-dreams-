@@ -51,9 +51,9 @@ export function jsonLd(data: unknown) {
   return { __html: JSON.stringify(data).replace(/</g, "\\u003c") };
 }
 
-/** Délais annoncés (Paramètres : création 3 à 5 jours + livraison 24 à 72 h), au format que Google comprend */
+/** Délai annoncé (2 à 3 jours en tout : création et impression, puis transport), au format que Google comprend */
 const days = (minValue: number, maxValue: number) => ({ "@type": "QuantitativeValue", minValue, maxValue, unitCode: "DAY" });
-export const DELIVERY_TIME = { "@type": "ShippingDeliveryTime", handlingTime: days(3, 5), transitTime: days(1, 3) };
+export const DELIVERY_TIME = { "@type": "ShippingDeliveryTime", handlingTime: days(1, 2), transitTime: days(1, 1) };
 
 /** Une adresse inconnue. Dans les deux langues : l'onglet s'écrit avant de savoir laquelle est la sienne. */
 export const NOT_FOUND: Metadata = { title: "Page introuvable · الصفحة غير موجودة", robots: { index: false } };

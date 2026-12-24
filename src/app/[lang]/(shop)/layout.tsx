@@ -12,7 +12,7 @@ import { SITE_NAME, SITE_URL, absUrl, ALSO_KNOWN_AS } from "@/lib/site";
 import { shareImage } from "@/lib/share";
 import { notFound } from "next/navigation";
 import { coverV2 } from "@/content/books-v2";
-import { COVER_SIZES, COVER_WIDE, CUSTOM_PICTURE, PRODUCT_SIZES, PUZZLE_PICTURE, picture } from "@/lib/images";
+import { COVER_SIZES, CUSTOM_PICTURE, PRODUCT_SIZES, PUZZLE_PICTURE, picture } from "@/lib/images";
 import { openLists } from "@/lib/catalog";
 import { db } from "@/lib/db";
 
@@ -40,7 +40,7 @@ export default async function ShopLayout({ children, params }: LangProps & { chi
   const next = {
     pages: ["/histoires", ...books.slice(0, 8).map((s) => `/histoires/${s.slug}`), ...(puzzle ? ["/puzzle"] : []), ...(custom ? ["/sur-mesure"] : []), "/commande", "/", "/livraison", "/contact", "/questions"],
     pictures: [
-      ...(books.length > 2 ? [COVER_SIZES] : [COVER_SIZES, COVER_WIDE]).flatMap((sizes) => books.slice(0, 4).map((s) => picture(coverV2(s.slug)?.img ?? s.coverUrl, sizes))),
+      ...books.slice(0, 4).map((s) => picture(coverV2(s.slug)?.img ?? s.coverUrl, COVER_SIZES)),
       ...(puzzle ? [picture(PUZZLE_PICTURE(lang), PRODUCT_SIZES)] : []),
       ...(custom ? [picture(CUSTOM_PICTURE, PRODUCT_SIZES)] : []),
     ],

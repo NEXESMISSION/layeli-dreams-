@@ -1,0 +1,83 @@
+/* La scène de nuit et ses enseignes au néon. La lumière ne se calcule qu'une fois : ce qui bouge est en opacité et en transform. */
+.night { position: relative; isolation: isolate; background: #17133d; transition: --glow 0.7s; }
+/* la couleur de l'enseigne choisie éclaire toute la scène */
+.night::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; opacity: 0.72; background: radial-gradient(80% 95% at 50% 118%, var(--glow), transparent 70%), radial-gradient(50% 70% at 100% 0%, #5b4cba, transparent 70%); }
+
+/* la rangée va jusqu'aux bords de la scène ; de la place autour, pour que la lumière ne soit pas coupée */
+.wide { margin: -16px -14px; }
+.row { gap: 4px; padding: 22px 14px; }
+/* --k cases à l'écran, jamais un nombre entier : la dernière est coupée, on voit que ça continue */
+.sign { --k: 3.55; position: relative; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; width: calc((100% + 14px) / var(--k) - 4px); height: 104px; border-radius: 22px; color: #fff; transition: scale 0.2s; }
+.sign:active { scale: 0.94; }
+/* le cadre, un tube lui aussi : il s'allume autour de celle qui est choisie */
+.sign::before { content: ""; position: absolute; inset: 2px; border: 2px solid color-mix(in srgb, var(--n) 45%, #fff); border-radius: 20px; background: color-mix(in srgb, var(--n) 16%, transparent); box-shadow: 0 0 5px var(--n), 0 0 18px color-mix(in srgb, var(--n) 65%, transparent), inset 0 0 12px color-mix(in srgb, var(--n) 45%, transparent); opacity: 0; scale: 0.86; transition: opacity 0.2s, scale 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+.sign[aria-current]::before { opacity: 1; scale: 1; animation: allume 0.55s linear; }
+.sign:focus-visible { outline: 3px solid #fff; outline-offset: -1px; }
+
+.tube { position: relative; display: block; width: 42px; height: 42px; color: color-mix(in srgb, var(--n) 48%, #fff); animation: allume 0.7s linear calc(0.15s + var(--i) * 70ms) backwards; transition: scale 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.5), rotate 0.4s; }
+.tube svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 1.5px var(--n)) drop-shadow(0 0 7px var(--n)); }
+/* le halo sur le mur, derrière le tube */
+.tube::before { content: ""; position: absolute; z-index: -1; inset: -55%; background: radial-gradient(closest-side, color-mix(in srgb, var(--n) 34%, transparent), transparent); opacity: 0.6; transition: opacity 0.25s; }
+.sign[aria-current] .tube { scale: 1.12; }
+.sign[aria-current] .tube::before { opacity: 1; }
+.word { position: relative; font-size: 15px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+
+/* la page des histoires : tous les thèmes sous les yeux */
+.board { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; margin-inline: -6px; }
+.board .sign { width: auto; height: 86px; gap: 8px; }
+.board .tube { width: 38px; height: 38px; }
+.board small { font-size: 12px; font-weight: 800; opacity: 0.75; }
+.sign[aria-disabled] { opacity: 0.32; }
+@media (max-width: 349px) { .board .word { font-size: 13.5px; } .board small { display: none; } }
+
+/* un néon hésite avant de s'allumer */
+@keyframes allume { 0%, 12% { opacity: 0.08; } 14%, 22% { opacity: 1; } 24%, 38% { opacity: 0.15; } 40%, 52% { opacity: 0.95; } 54%, 60% { opacity: 0.35; } 62%, 100% { opacity: 1; } }
+
+@media (min-width: 420px) { .sign { --k: 4.5; } }
+@media (min-width: 540px) { .sign { --k: 5.5; } }
+@media (min-width: 640px) {
+  .wide { margin-inline: -20px; }
+  .row { padding-inline: 20px; }
+  .sign { --k: 6.5; height: 118px; }
+  .tube { width: 50px; height: 50px; }
+}
+@media (min-width: 640px) { .board { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .board .sign { height: 104px; } .board .tube { width: 46px; height: 46px; } }
+@media (min-width: 860px) { .sign { --k: 8.5; } }
+@media (min-width: 1100px) {
+  .wide { grid-column: 1 / -1; margin: 0; }
+  /* tout tient : ni flèches ni bord effacé */
+  .row { padding: 0; overflow: visible; gap: 6px; cursor: auto; mask: none !important; }
+  .wide > button { display: none; }
+  .board { grid-column: 1 / -1; grid-template-columns: repeat(12, minmax(0, 1fr)); margin: 0; }
+  .board small { display: none; }
+  .sign, .board .sign { flex: 1 1 0; width: auto; min-width: 0; height: 134px; gap: 13px; }
+  .tube, .board .tube { width: clamp(50px, 4.3vw, 62px); height: clamp(50px, 4.3vw, 62px); }
+  .word { font-size: clamp(14.5px, 1.2vw, 17px); }
+}
+@media (hover: hover) {
+  .sign:hover .tube { scale: 1.18; rotate: -4deg; }
+  .sign:hover .tube::before { opacity: 1; }
+}
+
+/* l'accueil : l'enseigne choisie montre ses histoires, juste dessous */
+.worlds { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 24px 14px 16px; overflow: hidden; overflow: clip; border-radius: 28px; color: #fff; }
+.worlds h2 { margin: 0; text-align: center; font-size: 1.7rem; font-weight: 600; line-height: 1.2; }
+.books { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.book { position: relative; display: block; overflow: hidden; border-radius: 20px; background: #1b1842; animation: sort 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.2) calc(var(--i) * 60ms) backwards; transition: scale 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s; }
+.book:active { scale: 0.97; }
+.book:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+@keyframes sort { from { opacity: 0; transform: translateY(44px) scale(0.8) rotate(4deg); } }
+.book:nth-child(n + 5) { display: none; }
+.go { justify-self: center; display: inline-flex; align-items: center; gap: 8px; min-height: 52px; margin-top: 2px; padding-inline: 24px; border-radius: 99px; font-size: 16px; font-weight: 800; color: #2a2463; background: #fff; transition: scale 0.2s; }
+.go:hover { scale: 1.04; }
+@media (min-width: 700px) {
+  .books { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .book:nth-child(5) { display: block; }
+}
+@media (min-width: 900px) {
+  .worlds { gap: 22px; padding: 40px 30px 34px; border-radius: 34px; }
+  .worlds h2 { font-size: 2.6rem; }
+  .book { border-radius: 26px; }
+  .go { min-height: 58px; font-size: 18px; padding-inline: 30px; }
+}
+@media (hover: hover) { .book:hover { z-index: 1; scale: 1.05; box-shadow: 0 0 34px -4px var(--glow); } }

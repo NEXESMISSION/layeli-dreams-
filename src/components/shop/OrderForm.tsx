@@ -8,6 +8,7 @@ import { ErrorText } from "./ErrorText";
 import { Photos } from "./Photos";
 import { personalize } from "@/content/stories/types";
 import { MAX_WORDS } from "@/lib/constants";
+import { childName, setChildName } from "@/lib/child-name";
 import { keepDraft, readDraft } from "@/lib/draft";
 import { cn } from "@/lib/format";
 import { useQuery } from "@/lib/use-path";
@@ -69,7 +70,8 @@ export function useOrder(story: OrderStory, editable = false) {
   function start() {
     const typed = (id: string) => (document.getElementById(id) as HTMLInputElement | null)?.value;
     const kept = readDraft<Draft>(story.slug);
-    fill({ ...kept, name: typed("o-name") || kept.name, partner: typed("o-partner") || kept.partner });
+    // le prénom déjà écrit sur la page des histoires est déjà là
+    fill({ ...kept, name: typed("o-name") || (!couples && childName()) || kept.name, partner: typed("o-partner") || kept.partner });
     setKeep(true);
   }
 
@@ -90,6 +92,11 @@ export function useOrder(story: OrderStory, editable = false) {
     fill({ name: p.heroName, partner: p.partnerName, words: p.dedication, photos: item.photos });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, editLineId, items, story.id]);
+
+  // la couverture, à côté, porte le prénom au fur et à mesure
+  useEffect(() => {
+    if (keep && !couples) setChildName(name);
+  }, [keep, couples, name]);
 
   useEffect(() => {
     if (!keep) return;
@@ -167,7 +174,7 @@ export function useOrder(story: OrderStory, editable = false) {
 }
 
 /** La commande directement dans la page : un prénom, ses photos, un bouton, et on arrive à la dernière page (/commande). */
-export function OrderForm({ story, editable, cta }: { story: OrderStory; editable?: boolean; cta?: string }) {
+export function OrderForm({ story, editable }: { story: OrderStory; editable?: boolean }) {
   const { t, P, couples, gender, name, setName, partner, setPartner, words, setWords, photos, addPhoto, removePhoto, setBusy, photoLabel, errors, clear, busy, leaving, edited, submit } = useOrder(story, editable);
   const sample = t(gender === "girl" ? "reader.default_girl" : "reader.default_boy");
   const wordsLabel = (
@@ -254,7 +261,7 @@ export function OrderForm({ story, editable, cta }: { story: OrderStory; editabl
         ) : edited ? (
           <><Check className="size-5" /> {t("wz.save")}</>
         ) : (
-          <>{cta ?? t("go.order")} <ArrowRight className="size-5 rtl:rotate-180" /></>
+          <>{t("go.order")} <ArrowRight className="size-5 rtl:rotate-180" /></>
         )}
       </button>
     </form>

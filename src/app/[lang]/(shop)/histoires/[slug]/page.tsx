@@ -1,9 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { BrandIcon } from "@/components/icons";
-import { getBookV2 } from "@/content/books-v2";
+import { livreALire } from "@/content/books-v2/lire";
 import { personalize } from "@/content/stories/types";
-import { BookCover } from "@/components/shop/BookCover";
+import { LiveCover } from "@/components/shop/LiveCover";
 import { storiesAtBuild, storyGender } from "@/lib/catalog";
 import { StoryPreview } from "@/components/shop/StoryPreview";
 import { db } from "@/lib/db";
@@ -12,6 +12,7 @@ import { COVER_SIZES } from "@/lib/images";
 import { getSettings } from "@/lib/settings";
 import { i18nFor, localizeStory, type LangProps } from "@/i18n/server";
 import { OrderForm } from "@/components/shop/OrderForm";
+import { Back } from "@/components/shop/Back";
 import { ProductLayout } from "@/components/shop/ProductLayout";
 import { ageLabel } from "@/components/shop/StoryCard";
 import { TrackOnView } from "@/components/shop/Tracking";
@@ -57,7 +58,7 @@ export default async function StoryPage({ params }: Props) {
   const settings = await getSettings();
   const couples = story.audience === "couples";
   const { title, tagline, description } = localizeStory(story, lang);
-  const book = getBookV2(story.slug);
+  const book = livreALire(story.slug, lang, title);
   const gender = couples ? null : storyGender(story.slug);
 
   const url = absUrl(withLang(`/histoires/${story.slug}`, lang));
@@ -89,14 +90,15 @@ export default async function StoryPage({ params }: Props) {
           url,
           price: dtValue(story.price),
           priceCurrency: "TND",
-          availability: "https://schema.org/InStock",
+          availability: book ? "https://schema.org/InStock" : "https://schema.org/MadeToOrder",
           itemCondition: "https://schema.org/NewCondition",
           seller: { "@id": `${SITE_URL}/#store` },
           shippingDetails: {
             "@type": "OfferShippingDetails",
             shippingRate: { "@type": "MonetaryAmount", value: dtValue(settings.deliveryFee), currency: "TND" },
             shippingDestination: { "@type": "DefinedRegion", addressCountry: "TN" },
-            deliveryTime: DELIVERY_TIME,
+            // pas encore dessinée : aucun délai annoncé
+            ...(book ? { deliveryTime: DELIVERY_TIME } : {}),
           },
         },
       },
@@ -119,10 +121,11 @@ export default async function StoryPage({ params }: Props) {
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(productLd)} />
       <TrackOnView event={{ type: "view_item", item: { id: story.slug, name: story.title, price: story.price } }} />
       <ProductLayout
+        back={<Back slug={story.slug} />}
         picture={
           // data-cover : c'est elle qui s'envole quand on ouvre le livre (StoryPreview)
           <div data-cover>
-          <BookCover
+          <LiveCover
             slug={story.slug}
             lang={lang}
             title={title}
@@ -137,7 +140,7 @@ export default async function StoryPage({ params }: Props) {
           />
           </div>
         }
-        more={book && <StoryPreview book={book} story={{ title, coverUrl: story.coverUrl, price: story.price }} />}
+        more={book && <StoryPreview pages={book.pages} story={{ slug: story.slug, title, coverUrl: story.coverUrl, price: story.price, model: book.model, photo: book.photo }} />}
         over={
           (couples || gender) && (
             <p className="mb-1 flex items-center gap-1 text-[12px] font-extrabold whitespace-nowrap text-ink/65 min-[390px]:text-[13px] md:mb-1.5 md:text-[15px]">
@@ -150,7 +153,7 @@ export default async function StoryPage({ params }: Props) {
         title={title}
         text={tagline}
         price={formatPrice(story.price, lang)}
-        note={`${t("story.pages", { n: story.pages })}\n${t("story.when")}`}
+        note={`${t("story.pages", { n: story.pages })}\n${t(!couples && !book ? "story.when_new" : "story.when")}`}
       >
         <OrderForm
           story={{

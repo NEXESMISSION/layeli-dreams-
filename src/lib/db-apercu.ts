@@ -19,13 +19,13 @@ export function withChange(rows: Row[]): Row[] {
   const file = path.join(/* turbopackIgnore: true */ process.cwd(), "design/books-v2/mise-en-ligne.json");
   if (!fs.existsSync(file)) return rows;
   const { ajouter, modifier } = JSON.parse(fs.readFileSync(file, "utf8")) as {
-    ajouter: Omit<Row, "createdAt" | "updatedAt" | "_count">;
+    ajouter: Omit<Row, "createdAt" | "updatedAt" | "_count">[];
     modifier: Record<string, Partial<Story>>;
   };
-  // la nouvelle histoire est dans la base : la mise en ligne est faite, plus rien à imiter
-  if (rows.some((r) => r.slug === ajouter.slug)) return rows;
+  // celles qui sont déjà dans la base n'ont plus à être imitées
+  const known = new Set(rows.map((r) => r.slug));
   const now = new Date();
-  return [...rows.map((r) => ({ ...r, ...modifier[r.slug] })), { ...ajouter, createdAt: now, updatedAt: now, _count: { items: 0 } }];
+  return [...rows.map((r) => ({ ...r, ...modifier[r.slug] })), ...ajouter.filter((a) => !known.has(a.slug)).map((a) => ({ ...a, createdAt: now, updatedAt: now, _count: { items: 0 } }))];
 }
 
 /** { active: true }, { id: { in: […] } }, { slug, NOT: { id } } : ce que le site demande, rien de plus */

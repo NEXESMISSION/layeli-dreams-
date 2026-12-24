@@ -1,0 +1,241 @@
+{
+ "choix": [
+  "voyage-vers-la-lune",
+  "mon-petit-dragon",
+  "la-petite-docteure",
+  "l-aventure-d-anniversaire",
+  "le-pouvoir-de-la-gentillesse"
+ ],
+ "categories": [
+  {
+   "id": "aventure",
+   "ar": "مغامرات",
+   "fr": "Aventure",
+   "court": {
+    "fr": "Aventure",
+    "ar": "مغامرات"
+   },
+   "image": "la-carte-au-tresor",
+   "histoires": [
+    "la-carte-au-tresor",
+    "l-ile-perdue",
+    "la-foret-enchantee",
+    "la-vallee-des-dinosaures",
+    "la-montagne-du-dragon"
+   ],
+   "aussi": [
+    "voyage-vers-la-lune",
+    "le-tresor-de-la-medina",
+    "safari-avec-mes-amis",
+    "le-champion-de-football"
+   ]
+  },
+  {
+   "id": "espace",
+   "ar": "فضاء وعلوم",
+   "fr": "Espace et science",
+   "court": {
+    "fr": "Espace",
+    "ar": "فضاء"
+   },
+   "image": "la-petite-astronaute",
+   "histoires": [
+    "la-petite-astronaute",
+    "mission-planete-zora",
+    "mon-premier-robot",
+    "le-mystere-des-etoiles",
+    "le-labo-incroyable"
+   ],
+   "aussi": [
+    "voyage-vers-la-lune"
+   ]
+  },
+  {
+   "id": "heros",
+   "ar": "أبطال وشجاعة",
+   "fr": "Super-héros et courage",
+   "court": {
+    "fr": "Héros",
+    "ar": "أبطال"
+   },
+   "image": "le-petit-super-heros",
+   "histoires": [
+    "le-petit-super-heros",
+    "la-gardienne-de-la-ville",
+    "le-heros-qui-aide",
+    "le-robot-geant",
+    "le-pouvoir-du-courage"
+   ],
+   "aussi": [
+    "la-montagne-du-dragon"
+   ]
+  },
+  {
+   "id": "sport",
+   "ar": "رياضة وهوايات",
+   "fr": "Sport et loisirs",
+   "court": {
+    "fr": "Sport",
+    "ar": "رياضة"
+   },
+   "image": "le-champion-de-football",
+   "histoires": [
+    "le-champion-de-football",
+    "la-grande-course",
+    "le-petit-musicien",
+    "la-jeune-artiste",
+    "l-aventure-en-skate"
+   ],
+   "aussi": []
+  },
+  {
+   "id": "metiers",
+   "ar": "عندما أكبر",
+   "fr": "Quand je serai grand",
+   "court": {
+    "fr": "Métiers",
+    "ar": "مهن"
+   },
+   "image": "la-petite-docteure",
+   "histoires": [
+    "la-petite-docteure",
+    "capitaine-du-ciel",
+    "la-docteure-des-animaux",
+    "petit-pompier",
+    "la-grande-cheffe"
+   ],
+   "aussi": []
+  },
+  {
+   "id": "animaux",
+   "ar": "حيوانات وطبيعة",
+   "fr": "Animaux et nature",
+   "court": {
+    "fr": "Animaux",
+    "ar": "حيوانات"
+   },
+   "image": "safari-avec-mes-amis",
+   "histoires": [
+    "safari-avec-mes-amis",
+    "le-monde-sous-marin",
+    "une-journee-a-la-ferme",
+    "le-jardin-magique",
+    "le-sauvetage-en-montagne"
+   ],
+   "aussi": [
+    "la-docteure-des-animaux"
+   ]
+  },
+  {
+   "id": "magie",
+   "ar": "سحر وخيال",
+   "fr": "Contes et magie",
+   "court": {
+    "fr": "Magie",
+    "ar": "سحر"
+   },
+   "image": "la-couronne-perdue",
+   "histoires": [
+    "la-couronne-perdue",
+    "le-prince-et-le-dragon",
+    "la-mission-de-la-fee",
+    "le-jeune-magicien",
+    "la-porte-du-royaume"
+   ],
+   "aussi": [
+    "mon-petit-dragon",
+    "la-foret-enchantee"
+   ]
+  },
+  {
+   "id": "tunisie",
+   "ar": "بلادي تونس",
+   "fr": "Ma Tunisie",
+   "court": {
+    "fr": "Tunisie",
+    "ar": "تونس"
+   },
+   "image": "le-tresor-de-la-medina",
+   "histoires": [
+    "le-tresor-de-la-medina",
+    "la-petite-exploratrice-du-marche",
+    "voyage-a-carthage",
+    "la-magie-de-l-aid",
+    "le-village-bleu"
+   ],
+   "aussi": [
+    "mon-aid-a-moi",
+    "a-la-grande-mosquee",
+    "la-fete-du-mouled"
+   ]
+  },
+  {
+   "id": "valeurs",
+   "ar": "قيم جميلة",
+   "fr": "Gentillesse et valeurs",
+   "court": {
+    "fr": "Valeurs",
+    "ar": "قيم"
+   },
+   "image": "le-pouvoir-de-la-gentillesse",
+   "histoires": [
+    "le-pouvoir-de-la-gentillesse",
+    "apprendre-a-partager",
+    "oser-essayer",
+    "le-puzzle-de-l-amitie",
+    "petites-mains-grands-changements"
+   ],
+   "aussi": [
+    "le-heros-qui-aide",
+    "le-pouvoir-du-courage",
+    "la-joie-de-donner"
+   ]
+  },
+  {
+   "id": "moments",
+   "ar": "مناسبات",
+   "fr": "Grands moments",
+   "court": {
+    "fr": "Fêtes",
+    "ar": "مناسبات"
+   },
+   "image": "l-aventure-d-anniversaire",
+   "histoires": [
+    "l-aventure-d-anniversaire",
+    "premier-jour-d-ecole",
+    "une-surprise-pour-toi",
+    "chez-papi-et-mamie",
+    "mon-aid-a-moi"
+   ],
+   "aussi": [
+    "la-magie-de-l-aid",
+    "mon-premier-ramadan",
+    "la-fete-du-mouled"
+   ]
+  },
+  {
+   "id": "religion",
+   "ar": "ديننا الجميل",
+   "fr": "Foi et religion",
+   "court": {
+    "fr": "Religion",
+    "ar": "ديننا"
+   },
+   "image": "mon-premier-ramadan",
+   "histoires": [
+    "mon-premier-ramadan",
+    "ma-premiere-priere",
+    "le-coran-dans-mon-coeur",
+    "voyage-a-la-mecque",
+    "la-fete-du-mouled",
+    "la-joie-de-donner",
+    "a-la-grande-mosquee",
+    "le-petit-muezzin"
+   ],
+   "aussi": [
+    "la-magie-de-l-aid",
+    "mon-aid-a-moi"
+   ]
+  }
+ ]
+}

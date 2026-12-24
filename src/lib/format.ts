@@ -1,15 +1,11 @@
-/** Prix stockés en millimes (1 DT = 1000 millimes) */
+/**
+ * Prix stockés en millimes (1 DT = 1000 millimes) : « 59,900 DT », « 1 250 DT ». Espaces insécables, le prix ne se coupe jamais en deux lignes.
+ * Écrit à la main exprès : Intl.NumberFormat fige un téléphone faible une demi-seconde la première fois, et il y a un prix sur chaque page.
+ */
 export function formatPrice(millimes: number, lang: "fr" | "ar" = "fr"): string {
-  const dt = millimes / 1000;
-  const hasMillimes = millimes % 1000 !== 0;
-  const n = new Intl.NumberFormat("fr-FR", {
-    minimumFractionDigits: hasMillimes ? 3 : 0,
-    maximumFractionDigits: 3,
-  })
-    .format(dt)
-    .replace(/ | /g, " ");
-  // espace insécable : le prix ne se coupe jamais en deux lignes
-  return (lang === "ar" ? `${n} د.ت` : `${n} DT`).replace(/ /g, "\u00a0");
+  const m = Math.abs(Math.round(millimes)), reste = m % 1000;
+  const dt = String((m - reste) / 1000).replace(/\B(?=(\d{3})+$)/g, "\u00a0");
+  return `${millimes < 0 ? "-" : ""}${dt}${reste ? `,${String(reste).padStart(3, "0")}` : ""}\u00a0${lang === "ar" ? "د.ت" : "DT"}`;
 }
 
 /** « 59,900 DT », ou « de 54,900 DT à 59,900 DT » quand les prix ne sont pas les mêmes */

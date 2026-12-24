@@ -54,8 +54,10 @@ export function useOverlay(open: boolean, onClose: () => void, back = true) {
     // la barre de défilement disparaît : sa place est gardée, la page derrière ne saute pas de côté
     const root = document.documentElement, bar = window.innerWidth - root.clientWidth;
     root.style.overflow = "hidden";
-    root.style.paddingRight = `${bar}px`;
-    root.style.setProperty("--barre", `${bar}px`); // la bulle de contact, accrochée à l'écran, se décale d'autant
+    if (bar) {
+      root.style.paddingRight = `${bar}px`;
+      root.style.setProperty("--barre", `${bar}px`); // la bulle de contact, accrochée à l'écran, se décale d'autant
+    }
     window.addEventListener("keydown", onKey);
     const frame = requestAnimationFrame(() => box.current?.focus({ preventScroll: true }));
     // page rechargée avec la fenêtre ouverte : sa place dans l'historique existe déjà, on la reprend (sinon un « Retour » ne ferait rien)
@@ -64,8 +66,10 @@ export function useOverlay(open: boolean, onClose: () => void, back = true) {
     return () => {
       cancelAnimationFrame(frame);
       root.style.overflow = "";
-      root.style.paddingRight = "";
-      root.style.removeProperty("--barre");
+      if (bar) {
+        root.style.paddingRight = "";
+        root.style.removeProperty("--barre");
+      }
       el?.removeEventListener("click", calm, true);
       el?.removeEventListener("focusin", onFocus);
       window.removeEventListener("keydown", onKey);

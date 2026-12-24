@@ -5,6 +5,7 @@
  * Portable (`bas`) : l'image prend la hauteur qui reste, pour voir les deux boutons sans descendre.
  */
 export function ProductLayout({
+  back,
   picture,
   more,
   over,
@@ -14,6 +15,8 @@ export function ProductLayout({
   note,
   children,
 }: {
+  /** « Retour », en haut */
+  back?: React.ReactNode;
   picture: React.ReactNode;
   /** un bouton sous l'image (« Voir l'histoire ») */
   more?: React.ReactNode;
@@ -27,9 +30,11 @@ export function ProductLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="container-wide pt-3 md:pt-8 bas:pt-3">
-      <div className="grid grid-cols-[42%_1fr] gap-4 [grid-template-areas:'picture_head'_'text_text'_'more_more'_'form_form'] sm:grid-cols-[34%_1fr] sm:[grid-template-areas:'picture_head'_'more_more'_'form_form'] md:grid-cols-2 md:grid-rows-[auto_auto_1fr] md:gap-x-14 md:gap-y-5 bas:grid-cols-[min(50%-1.75rem,100svh-11.75rem)_minmax(0,1fr)] bas:gap-y-2.5 md:[grid-template-areas:'picture_head'_'picture_form'_'more_form']">
-        <div className="self-start [grid-area:picture]">{picture}</div>
+    <div className="container-wide pt-3 md:pt-8 bas:pt-3" style={back ? ({ "--back": "3.25rem" } as React.CSSProperties) : undefined}>
+      {/* ordinateur : au-dessus de l'image seulement, l'autre colonne reste en haut */}
+      {back && <div className="relative z-[1] mb-2 w-fit md:-mb-11">{back}</div>}
+      <div className="grid grid-cols-[42%_1fr] gap-4 [grid-template-areas:'picture_head'_'text_text'_'more_more'_'form_form'] sm:grid-cols-[34%_1fr] sm:[grid-template-areas:'picture_head'_'more_more'_'form_form'] md:grid-cols-2 md:grid-rows-[auto_auto_1fr] md:gap-x-14 md:gap-y-5 bas:grid-cols-[min(50%-1.75rem,100svh-11.75rem-var(--back,0rem))_minmax(0,1fr)] bas:gap-y-2.5 md:[grid-template-areas:'picture_head'_'picture_form'_'more_form']">
+        <div className="self-start [grid-area:picture] md:pt-[var(--back,0px)]">{picture}</div>
         <div className="flex min-w-0 flex-col [grid-area:head]">
           {over}
           {/* portable : le titre et le prix sur la même ligne */}

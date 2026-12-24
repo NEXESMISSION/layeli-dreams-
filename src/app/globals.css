@@ -45,6 +45,7 @@
   --animate-slide-up: slide-up 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-slide-in: slide-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-attend: fade-in 0.25s ease-out 0.2s both;
   --animate-load: load 9s cubic-bezier(0.1, 0.75, 0.15, 1) both;
   --animate-pop: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1.4);
   --animate-shake: shake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
@@ -233,6 +234,16 @@
   0% { box-shadow: 0 0 0 0 rgb(242 111 79 / 0.55); }
   100% { box-shadow: 0 0 0 12px rgb(242 111 79 / 0); }
 }
+
+/* un livre choisi sur le mur : sa couverture vole jusqu'à sa page (src/components/shop/StoryBrowser.tsx) */
+/* la couleur du néon choisi : la scène passe doucement de l'une à l'autre */
+/* le bord d'une rangée qui glisse (slide.module.css) */
+@property --fade-s { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --fade-e { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --glow { syntax: "<color>"; inherits: true; initial-value: #a48bff; }
+[data-cover] { view-transition-name: ld-cover; }
+::view-transition-group(ld-cover) { z-index: 2; animation-duration: 0.46s; animation-timing-function: cubic-bezier(0.3, 0.9, 0.25, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.26s; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

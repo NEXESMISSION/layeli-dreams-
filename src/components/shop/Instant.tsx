@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { trail } from "@/lib/trail";
 import { usePath } from "@/lib/use-path";
 import type { Picture } from "@/lib/images";
 import { useShop } from "./ShopProvider";
@@ -76,6 +77,7 @@ export function Instant({ pages, pictures }: { pages: string[]; pictures: Pictur
 
   // la page est là
   useEffect(() => {
+    trail.pages++;
     window.clearTimeout(timer.current);
     setSlow(false);
   }, [path]);
@@ -83,10 +85,10 @@ export function Instant({ pages, pictures }: { pages: string[]; pictures: Pictur
   useEffect(() => {
     // la page répond : ce qu'elle a touché pendant le chargement part maintenant (petit script de [lang]/layout.tsx)
     window.ldAlive?.();
+    // data-stay : un lien qui change la page sur place (les catégories), rien ne se charge
     const onClick = (e: MouseEvent) => {
       const a = e.target instanceof Element ? e.target.closest<HTMLAnchorElement>("a[href]") : null;
-      // data-here : un lien qui ouvre une fenêtre dans la page, il n'y a rien à attendre
-      if (!a || a.dataset.here !== undefined || a.target || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.origin !== window.location.origin || a.pathname === window.location.pathname) return;
+      if (!a || a.target || "stay" in a.dataset || e.button || e.metaKey || e.ctrlKey || e.shiftKey || a.origin !== window.location.origin || a.pathname === window.location.pathname) return;
       window.clearTimeout(timer.current);
       timer.current = window.setTimeout(() => {
         setSlow(true);

@@ -1,55 +1,107 @@
-/* La liste : une ou deux histoires en grand ; dès qu'il y en a plus, deux petites par rangée au téléphone */
-.list { display: grid; gap: 10px; }
-.many { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
-@media (min-width: 700px) {
-  .list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .list:has(> :only-child) { grid-template-columns: minmax(0, 35rem); justify-content: center; }
-  .many { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px 16px; }
-}
-@media (min-width: 900px) { .list { gap: 14px; } .many { gap: 36px 16px; } }
-@media (min-width: 1024px) { .four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* La page des histoires (refaite le 24 décembre 2026) : une scène de nuit (le prénom, garçon ou fille, les catégories au néon, neon.module.css),
+   puis le mur des livres. Deux par ligne au téléphone, six sur un ordinateur. Tout ce qui bouge est en transform : fluide même sur un petit téléphone. */
+.stage { --doux: cubic-bezier(0.3, 0.9, 0.25, 1); display: grid; gap: 14px; padding: 20px 14px 14px; overflow: hidden; overflow: clip; border-radius: 30px; color: #fff; }
+.title { min-width: 0; text-align: center; }
+.title :is(h1, h2) { margin: 0; font-size: 1.8rem; font-weight: 600; line-height: 1.15; text-wrap: balance; }
+.title p { margin: 4px 0 0; font-size: 15px; font-weight: 700; line-height: 1.5; text-wrap: balance; color: rgb(255 255 255 / 0.84); }
+.price { display: inline-block; font-weight: 800; white-space: nowrap; color: var(--color-gold); }
+.tools { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
 
-/* La carte suit sa propre largeur. Petite : la couverture, le titre, le prix (tous les prix d'une rangée sur la même ligne). */
-.card { display: block; height: 100%; container-type: inline-size; color: #2a2463; }
-.in { display: flex; flex-direction: column; height: 100%; }
-.cover { flex: none; overflow: hidden; border-radius: 18px; box-shadow: var(--shadow-soft); transition: translate 0.3s, box-shadow 0.3s; }
-.card:hover .cover { translate: 0 -4px; box-shadow: var(--shadow-lift); }
-.words { flex: 1; display: flex; flex-direction: column; padding: 12px 2px 0; }
-.name { font-size: 15px; font-weight: 600; line-height: 1.3; }
-.price { margin: auto 0 0; padding-top: 4px; font-size: 15px; font-weight: 800; white-space: nowrap; color: var(--color-coral-600); }
-.who { order: 1; display: flex; align-items: center; gap: 4px; margin: 2px 0 0; font-size: 13px; font-weight: 800; color: rgb(30 27 58 / 0.65); }
-.age, .say, .cta { display: none; }
+/* le prénom : il s'écrit sur toutes les couvertures */
+.name { position: relative; display: flex; align-items: center; height: 52px; border-radius: 99px; background: #fff; color: #2a2463; transition: box-shadow 0.25s; }
+.name:focus-within { box-shadow: 0 0 0 4px rgb(245 196 81 / 0.75); }
+.name > svg { position: absolute; inset-inline-start: 18px; pointer-events: none; color: var(--color-coral-600); }
+.name input { width: 100%; height: 100%; padding-inline: 48px; border: 0; border-radius: inherit; outline: 0; background: none; font-size: 17px; font-weight: 800; color: inherit; }
+.name input::placeholder { color: rgb(42 36 99 / 0.72); opacity: 1; }
+.name button { position: absolute; inset-inline-end: 4px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
 
-/* Grande : la même carte que le puzzle et le sur mesure (products.module.css), avec son bouton */
-@container (min-width: 280px) {
-  .in { overflow: hidden; border-radius: 28px; background: #fff; transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s; }
-  .card:hover .in { translate: 0 -4px; box-shadow: 0 24px 44px -22px rgb(42 36 99 / 0.5); }
-  .cover, .card:hover .cover { border-radius: 0; box-shadow: none; translate: none; }
-  .words { display: grid; grid-template: auto auto 1fr auto / 1fr auto; align-items: baseline; gap: 0 8px; padding: 16px clamp(16px, 5.5cqw, 24px) 20px; }
-  .who { grid-area: 1 / 1 / 2 / 3; margin: 0 0 2px; font-size: 14px; }
-  .name { grid-area: 2 / 1; font-size: clamp(0.95rem, 5.7cqw, 1.7rem); }
-  .price { grid-area: 2 / 2; margin: 0; padding: 0; font-size: clamp(0.8rem, 4.5cqw, 1.25rem); }
-  .age { display: inline; }
-  .say { display: block; grid-area: 3 / 1 / 4 / 3; margin: 4px 0 0; font-size: 15.5px; line-height: 1.5; font-weight: 600; color: rgb(30 27 58 / 0.8); }
-  .cta { display: inline-flex; grid-area: 4 / 1 / 5 / 3; min-height: 52px; margin-top: 16px; font-size: 16px; font-weight: 800; background: var(--color-coral-600); }
-  .card:hover .cta { background: var(--color-coral-700); }
-  .cta svg { transition: translate 0.3s; }
-  .card:hover .cta svg { translate: 4px 0; }
-  [dir="rtl"] .card:hover .cta svg { translate: -4px 0; }
+/* garçon ou fille : le rond blanc glisse de l'un à l'autre */
+.who { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); padding: 4px; border-radius: 99px; background: rgb(255 255 255 / 0.14); }
+.who::before { content: ""; position: absolute; inset-block: 4px; inset-inline-start: calc(4px + (100% - 8px) / var(--n) * var(--at)); width: calc((100% - 8px) / var(--n)); border-radius: 99px; background: #fff; transition: inset-inline-start 0.38s var(--doux); }
+.who a { position: relative; display: flex; align-items: center; justify-content: center; gap: 6px; height: 44px; border-radius: 99px; font-size: 15px; font-weight: 800; white-space: nowrap; color: #fff; transition: color 0.25s; }
+.who a[aria-current] { color: #2a2463; }
+.who a > span { flex: none; padding: 2px; border-radius: 50%; background: #fff; }
+@media (max-width: 349px) { .who a > span { display: none; } }
+
+/* la scène est passée : les catégories restent sous la barre du haut */
+.dock { position: sticky; z-index: 20; top: 82px; height: 0; opacity: 0; visibility: hidden; translate: 0 -14px; transition: opacity 0.2s, translate 0.35s cubic-bezier(0.3, 0.9, 0.25, 1), visibility 0.2s; }
+.dock[data-on] { opacity: 1; visibility: visible; translate: 0; }
+/* rien ne passe entre la barre du haut et celle-ci */
+.dock::before { content: ""; position: absolute; inset: -44px -8px auto; height: 78px; background: linear-gradient(var(--page) 70%, transparent); }
+.cats { position: relative; display: flex; gap: 2px; padding: 4px; border-radius: 99px; background: #fff; box-shadow: 0 14px 30px -14px rgb(30 27 58 / 0.45); }
+
+/* les catégories en une ligne, quand on descend */
+.cat { flex: none; display: inline-flex; align-items: center; justify-content: center; height: 44px; margin-inline-end: 4px; padding-inline: 17px; border-radius: 99px; font-size: 15px; font-weight: 800; white-space: nowrap; color: #2a2463; background: #fff; transition: background-color 0.2s, color 0.2s; }
+.cat:hover { background: var(--color-night-100); }
+.cat[aria-current] { background: #2a2463; color: #fff; }
+
+.phone { position: relative; min-width: 0; }
+/* en descendant : au téléphone, ce qui est choisi (Chosen) ; sur ordinateur, tous les thèmes en une ligne */
+@media (min-width: 1100px) { .phone { display: none; } }
+@media (max-width: 1099px) { .dock .cats { display: none; } }
+
+/* le mur */
+.wall { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
+.more { grid-column: 1 / -1; min-width: 0; }
+.card { position: relative; display: block; border-radius: 20px; perspective: 700px; transition: scale 0.2s; }
+.card:active { scale: 0.96; }
+.card:focus-visible { outline: 3px solid #6556c4; outline-offset: 3px; }
+.book { position: relative; display: block; overflow: hidden; border-radius: 20px; background: #1b1842; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s; }
+.light, .line { display: none; }
+/* le prénom vient d'être écrit : il saute en or sur chaque couverture */
+.wall[data-named] :global(.cover-name) { display: inline-block; animation: saute 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.6); }
+@keyframes saute { from { transform: scale(0.6); } }
+/* en descendant, chaque rangée se lève (le navigateur s'en charge tout seul) */
+@supports (animation-timeline: view()) {
+  .card { animation: leve linear backwards; animation-timeline: view(); animation-range: entry 0% entry 75%; }
+  @keyframes leve { from { translate: 0 46px; scale: 0.93; } }
 }
 
-/* Sur ordinateur : la couverture prend toute la place, les mots et le bouton tiennent sur une bande */
-@container (min-width: 440px) {
-  .words { grid-template: auto auto / auto 1fr auto; align-items: center; gap: 2px 12px; padding: 16px 24px 18px; }
-  .name { grid-area: 1 / 1 / 2 / 3; }
-  .price { grid-area: 2 / 1; }
-  .who { grid-area: 2 / 2; margin: 0; }
-  .say { display: none; }
-  .cta { grid-area: 1 / 3 / 3 / 4; margin: 0; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { z-index: 2; }
+  .card:hover .book { transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.06); box-shadow: 0 30px 50px -18px rgb(30 27 58 / 0.65); transition-duration: 0.12s, 0.35s; }
+  .light { position: absolute; inset: 0; display: block; opacity: 0; background: radial-gradient(60% 60% at var(--mx, 50%) var(--my, 0%), rgb(255 255 255 / 0.3), transparent); transition: opacity 0.3s; }
+  .line { position: absolute; inset: auto 0 0; display: block; padding: 46px 14px 13px; font-size: 14px; font-weight: 700; line-height: 1.45; color: #fff; background: linear-gradient(transparent, rgb(20 17 56 / 0.9) 34%, rgb(20 17 56 / 0.97)); opacity: 0; transform: translateY(26px); transition: opacity 0.22s, transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .line b { display: flex; align-items: center; gap: 5px; margin-top: 5px; font-weight: 800; color: var(--color-gold); }
+  .card:hover .light { opacity: 1; }
+  .card:is(:hover, :focus-visible) .line { opacity: 1; transform: none; }
 }
-/* petit écran d'ordinateur : sans la petite tête, « Pour un garçon · 3–8 ans » tient sur une ligne */
-@container (min-width: 440px) and (max-width: 489px) {
-  .who { font-size: 13px; white-space: nowrap; }
-  .who img { display: none; }
+
+/* la dernière case du mur : une autre idée ? Elle prend juste la place qui reste (--r2, --r4, --r6 : calculés selon le nombre d'histoires) */
+.other { --r: var(--r2); display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 14px; grid-column: span var(--r); min-height: 120px; padding: 16px; border-radius: 20px; color: #fff; background: radial-gradient(90% 140% at 100% 0%, #5b4cba 0%, transparent 60%), radial-gradient(70% 120% at 0% 100%, #7a3f7c 0%, transparent 55%), #2a2463; transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.other:hover { translate: 0 -4px; }
+.other strong { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; line-height: 1.3; text-wrap: balance; }
+.other span { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #2a2463; }
+
+/* au téléphone, les douze premières, puis un bouton */
+.more { display: none; }
+@media (max-width: 639px) {
+  .short > .later { display: none; }
+  .short > .more { display: flex; margin-top: 6px; }
+  .other[data-r2="0"] { display: none; }
 }
-@media (min-width: 900px) { @container (min-width: 280px) { .in { border-radius: 34px; } } }
+
+@media (min-width: 640px) {
+  .stage { padding: 22px 20px 18px; }
+  .tools { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; }
+  .wall { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+  .other { --r: var(--r4); }
+}
+@media (min-width: 640px) and (max-width: 1099px) { .other[data-r4="0"] { display: none; } }
+
+@media (min-width: 1100px) {
+  .stage { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px 28px; padding: 24px; border-radius: 34px; }
+  .title { padding-inline-start: 8px; text-align: start; }
+  .title :is(h1, h2) { font-size: 2.5rem; }
+  .title p { font-size: 17px; }
+  .tools { grid-template-columns: 290px 330px; gap: 12px; }
+  .dock { top: 90px; }
+  .dock .cat { flex: 1 1 auto; margin: 0; padding-inline: 10px; font-size: 16px; }
+  .wall { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .other { --r: var(--r6); padding: 22px; }
+  .other[data-r6="0"] { display: none; }
+  .other strong { font-size: 1.35rem; }
+}
+/* large : la phrase et la flèche sur la même ligne */
+@media (min-width: 640px) and (max-width: 1099px) { .other:is([data-r4="2"], [data-r4="3"]) { flex-direction: row; align-items: center; } }
+@media (min-width: 1100px) { .other:not([data-r6="1"]) { flex-direction: row; align-items: center; padding-inline: 34px; } .other:is([data-r6="3"], [data-r6="4"], [data-r6="5"]) strong { font-size: 2rem; } }

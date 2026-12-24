@@ -1,0 +1,1290 @@
+{
+ "voyage-vers-la-lune": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/voyage-vers-la-lune/cover.webp",
+   "fr": {
+    "lines": [
+     "Le voyage de {name}",
+     "vers la Lune"
+    ],
+    "size": 8.4,
+    "top": 4.7
+   },
+   "ar": {
+    "lines": [
+     "رحلة {name} إلى القمر"
+    ],
+    "size": 10.6,
+    "top": 4.8
+   }
+  }
+ },
+ "mon-petit-dragon": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/mon-petit-dragon/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et Nunu"
+    ],
+    "size": 12.2,
+    "top": 4.6,
+    "small": "Nunu apprend à voler",
+    "smallSize": 4.6
+   },
+   "ar": {
+    "lines": [
+     "{name} ونونو"
+    ],
+    "size": 11,
+    "top": 3,
+    "small": "نونو يتعلّم الطيران",
+    "smallSize": 4.6
+   }
+  }
+ },
+ "la-carte-au-tresor": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-carte-au-tresor/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et la carte",
+     "au trésor"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وخريطة الكنز"
+    ],
+    "size": 10.6,
+    "top": 3.6
+   }
+  }
+ },
+ "l-ile-perdue": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/l-ile-perdue/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et l'île",
+     "perdue"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} والجزيرة",
+     "الضائعة"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "la-foret-enchantee": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-foret-enchantee/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} dans la",
+     "forêt enchantée"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} والغابة",
+     "المسحورة"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "la-vallee-des-dinosaures": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/la-vallee-des-dinosaures/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et la vallée",
+     "des dinosaures"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} في وادي",
+     "الديناصورات"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "la-montagne-du-dragon": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-montagne-du-dragon/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et la montagne",
+     "du dragon"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وجبل التنين"
+    ],
+    "size": 11.3,
+    "top": 3.6
+   }
+  }
+ },
+ "la-petite-astronaute": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-petite-astronaute/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, petite",
+     "astronaute"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} رائدة الفضاء"
+    ],
+    "size": 10.6,
+    "top": 3.6
+   }
+  }
+ },
+ "mission-planete-zora": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/mission-planete-zora/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, mission",
+     "planète Zora"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وكوكب زورا"
+    ],
+    "size": 11.4,
+    "top": 3.6
+   }
+  }
+ },
+ "mon-premier-robot": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/mon-premier-robot/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et son",
+     "premier robot"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name}",
+     "وروبوتها الأول"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "le-mystere-des-etoiles": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-mystere-des-etoiles/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et le mystère",
+     "des étoiles"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وسرّ النجوم"
+    ],
+    "size": 11.3,
+    "top": 3.6
+   }
+  }
+ },
+ "le-labo-incroyable": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/le-labo-incroyable/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et le labo",
+     "incroyable"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} والمخبر",
+     "العجيب"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "le-petit-super-heros": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-petit-super-heros/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, petit",
+     "super-héros"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} البطل الخارق"
+    ],
+    "size": 10.6,
+    "top": 3.6
+   }
+  }
+ },
+ "la-gardienne-de-la-ville": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-gardienne-de-la-ville/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, gardienne",
+     "de la ville"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} حارسة المدينة"
+    ],
+    "size": 10.1,
+    "top": 3.6
+   }
+  }
+ },
+ "le-heros-qui-aide": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-heros-qui-aide/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, le héros qui",
+     "aide tout le monde"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} يساعد الجميع"
+    ],
+    "size": 10.6,
+    "top": 3.6
+   }
+  }
+ },
+ "le-robot-geant": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/le-robot-geant/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et le",
+     "robot géant"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} والروبوت",
+     "العملاق"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "le-pouvoir-du-courage": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-pouvoir-du-courage/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et le pouvoir",
+     "du courage"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وقوّة الشجاعة"
+    ],
+    "size": 10.1,
+    "top": 3.6
+   }
+  }
+ },
+ "le-champion-de-football": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-champion-de-football/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, champion",
+     "de football"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} بطل كرة القدم"
+    ],
+    "size": 10.1,
+    "top": 3.6
+   }
+  }
+ },
+ "la-grande-course": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-grande-course/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et la",
+     "grande course"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} والسباق",
+     "الكبير"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "le-petit-musicien": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-petit-musicien/cover.webp",
+   "fr": {
+    "lines": [
+     "{name},",
+     "petit musicien"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} الموسيقي",
+     "الصغير"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "la-jeune-artiste": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-jeune-artiste/cover.webp",
+   "fr": {
+    "lines": [
+     "{name},",
+     "jeune artiste"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} الرسّامة",
+     "الصغيرة"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "l-aventure-en-skate": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/l-aventure-en-skate/cover.webp",
+   "fr": {
+    "lines": [
+     "{name},",
+     "l'aventure en skate"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} ومغامرة",
+     "التزلّج"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "la-petite-docteure": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-petite-docteure/cover.webp",
+   "fr": {
+    "lines": [
+     "{name},",
+     "petite docteure"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} الطبيبة",
+     "الصغيرة"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "capitaine-du-ciel": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/capitaine-du-ciel/cover.webp",
+   "fr": {
+    "lines": [
+     "{name},",
+     "capitaine du ciel"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} قبطان السماء"
+    ],
+    "size": 10.6,
+    "top": 3.6
+   }
+  }
+ },
+ "la-docteure-des-animaux": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-docteure-des-animaux/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, docteure",
+     "des animaux"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} طبيبة",
+     "الحيوانات"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "la-grande-cheffe": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-grande-cheffe/cover.webp",
+   "fr": {
+    "lines": [
+     "{name},",
+     "la grande cheffe"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} الطاهية",
+     "الماهرة"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "safari-avec-mes-amis": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/safari-avec-mes-amis/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} en safari",
+     "avec ses amis"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} في السفاري"
+    ],
+    "size": 11.4,
+    "top": 3.6
+   }
+  }
+ },
+ "le-monde-sous-marin": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/le-monde-sous-marin/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et le monde",
+     "sous-marin"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وعالم البحر"
+    ],
+    "size": 11.3,
+    "top": 3.6
+   }
+  }
+ },
+ "une-journee-a-la-ferme": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/une-journee-a-la-ferme/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, une journée",
+     "à la ferme"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} في المزرعة"
+    ],
+    "size": 11.4,
+    "top": 3.6
+   }
+  }
+ },
+ "le-jardin-magique": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/le-jardin-magique/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et le",
+     "jardin magique"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} والحديقة",
+     "السحرية"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "le-sauvetage-en-montagne": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-sauvetage-en-montagne/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, sauvetage",
+     "en montagne"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} ينقذ العصفور"
+    ],
+    "size": 10.6,
+    "top": 3.6
+   }
+  }
+ },
+ "la-couronne-perdue": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-couronne-perdue/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et la",
+     "couronne perdue"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} والتاج الضائع"
+    ],
+    "size": 10.1,
+    "top": 3.6
+   }
+  }
+ },
+ "le-prince-et-le-dragon": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-prince-et-le-dragon/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, le prince",
+     "et le gentil dragon"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} الأمير",
+     "والتنين الطيّب"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "la-mission-de-la-fee": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-mission-de-la-fee/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, la petite",
+     "fée en mission"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} الجنّية",
+     "الصغيرة"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "le-jeune-magicien": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-jeune-magicien/cover.webp",
+   "fr": {
+    "lines": [
+     "{name},",
+     "le jeune magicien"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} الساحر الصغير"
+    ],
+    "size": 10.1,
+    "top": 3.6
+   }
+  }
+ },
+ "la-porte-du-royaume": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-porte-du-royaume/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et la porte",
+     "du royaume magique"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} والباب السحري"
+    ],
+    "size": 10.1,
+    "top": 3.6
+   }
+  }
+ },
+ "le-tresor-de-la-medina": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-tresor-de-la-medina/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et le trésor",
+     "de la médina"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وكنز",
+     "المدينة العتيقة"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "la-petite-exploratrice-du-marche": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-petite-exploratrice-du-marche/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} au marché"
+    ],
+    "size": 9.4,
+    "top": 3.6
+   },
+   "ar": {
+    "lines": [
+     "{name} في السوق"
+    ],
+    "size": 11.4,
+    "top": 3.6
+   }
+  }
+ },
+ "voyage-a-carthage": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/voyage-a-carthage/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, voyage",
+     "à Carthage"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} في قرطاج"
+    ],
+    "size": 11.4,
+    "top": 3.6
+   }
+  }
+ },
+ "la-magie-de-l-aid": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-magie-de-l-aid/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et la magie",
+     "de l'Aïd"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وفرحة العيد"
+    ],
+    "size": 11.3,
+    "top": 3.6
+   }
+  }
+ },
+ "le-village-bleu": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-village-bleu/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et le secret",
+     "du village bleu"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وسرّ",
+     "القرية الزرقاء"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "le-pouvoir-de-la-gentillesse": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/le-pouvoir-de-la-gentillesse/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et le pouvoir",
+     "de la gentillesse"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وقوّة اللطف"
+    ],
+    "size": 11.3,
+    "top": 3.6
+   }
+  }
+ },
+ "apprendre-a-partager": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/apprendre-a-partager/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} apprend",
+     "à partager"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} يتعلّم",
+     "المشاركة"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "oser-essayer": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/oser-essayer/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} ose essayer"
+    ],
+    "size": 9.4,
+    "top": 3.6
+   },
+   "ar": {
+    "lines": [
+     "{name} تستطيع!"
+    ],
+    "size": 11.4,
+    "top": 3.6
+   }
+  }
+ },
+ "le-puzzle-de-l-amitie": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-puzzle-de-l-amitie/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et le puzzle",
+     "de l'amitié"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} ولعبة الصداقة"
+    ],
+    "size": 10.1,
+    "top": 3.6
+   }
+  }
+ },
+ "petites-mains-grands-changements": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/petites-mains-grands-changements/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, petites mains,",
+     "grands changements"
+    ],
+    "size": 7.9,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} والحديقة",
+     "النظيفة"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "l-aventure-d-anniversaire": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/l-aventure-d-anniversaire/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, l'aventure",
+     "d'anniversaire"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} ومغامرة",
+     "يوم ميلاده"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "une-surprise-pour-toi": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/une-surprise-pour-toi/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} prépare",
+     "une surprise"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} والمفاجأة",
+     "الكبيرة"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "chez-papi-et-mamie": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/chez-papi-et-mamie/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} chez",
+     "papi et mamie"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} في",
+     "بيت الجدّين"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "mon-aid-a-moi": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/mon-aid-a-moi/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et son",
+     "Aïd à lui"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وعيده المميّز"
+    ],
+    "size": 10.1,
+    "top": 3.6
+   }
+  }
+ },
+ "petit-pompier": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/petit-pompier/cover.webp",
+   "fr": {
+    "lines": [
+     "{name},",
+     "petit pompier"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} رجل الإطفاء",
+     "الصغير"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "premier-jour-d-ecole": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/premier-jour-d-ecole/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, mon premier",
+     "jour d'école"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وأول يوم",
+     "في المدرسة"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "mon-premier-ramadan": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/mon-premier-ramadan/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et son",
+     "premier Ramadan"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وأول رمضان"
+    ],
+    "size": 11.4,
+    "top": 3.6
+   }
+  }
+ },
+ "ma-premiere-priere": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/ma-premiere-priere/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et sa",
+     "première prière"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وأول صلاة"
+    ],
+    "size": 11.4,
+    "top": 3.6
+   }
+  }
+ },
+ "le-coran-dans-mon-coeur": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/le-coran-dans-mon-coeur/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} apprend",
+     "le Coran"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} تحفظ القرآن"
+    ],
+    "size": 11.3,
+    "top": 3.6
+   }
+  }
+ },
+ "voyage-a-la-mecque": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/voyage-a-la-mecque/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, voyage",
+     "à La Mecque"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} في مكّة"
+    ],
+    "size": 11.4,
+    "top": 3.6
+   }
+  }
+ },
+ "la-fete-du-mouled": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-fete-du-mouled/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et la fête",
+     "du Mouled"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وفرحة المولد"
+    ],
+    "size": 10.6,
+    "top": 3.6
+   }
+  }
+ },
+ "la-joie-de-donner": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/la-joie-de-donner/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et la joie",
+     "de donner"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} وفرحة العطاء"
+    ],
+    "size": 10.6,
+    "top": 3.6
+   }
+  }
+ },
+ "a-la-grande-mosquee": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/a-la-grande-mosquee/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} à la mosquée",
+     "de Kairouan"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} في",
+     "جامع القيروان"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "le-petit-muezzin": {
+  "model": "boy",
+  "cover": {
+   "img": "/books-v2/le-petit-muezzin/cover.webp",
+   "fr": {
+    "lines": [
+     "{name},",
+     "le petit muezzin"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} المؤذّن",
+     "الصغير"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ }
+}

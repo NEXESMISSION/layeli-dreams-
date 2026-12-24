@@ -1,0 +1,73 @@
+/* Commander en trois scènes. Tout est en transform et en opacité, et à l'arrêt quand on ne le voit pas. */
+.steps { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.step { display: grid; grid-template-columns: 46% 1fr; align-items: center; gap: 14px; overflow: hidden; padding-inline-end: 16px; border-radius: 28px; background: #fff; }
+.step > p { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; font-size: 17px; font-weight: 800; line-height: 1.4; text-wrap: balance; color: #2a2463; }
+.step > p > b { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; font-size: 17px; line-height: 1; color: #fff; background: #2a2463; }
+.step small { display: block; margin-top: 3px; font-size: 14px; font-weight: 700; color: rgb(30 27 58 / 0.7); }
+
+.scene { --s: 1; position: relative; height: 150px; overflow: hidden; background: #e6defa; }
+.scene, .scene * { animation-play-state: paused !important; }
+.steps[data-on] .scene, .steps[data-on] .scene * { animation-play-state: running !important; }
+
+/* 1. trois livres passent devant à tour de rôle */
+.pick > div { position: absolute; inset: 0; margin: auto; width: 96px; height: 96px; overflow: hidden; border-radius: 14px; box-shadow: 0 12px 24px -10px rgb(30 27 58 / 0.55); animation: tour 7.8s cubic-bezier(0.4, 0, 0.2, 1) calc(var(--i) * -2.6s) infinite; }
+@keyframes tour {
+  0%, 26% { transform: scale(1.08); z-index: 3; }
+  33%, 59% { transform: translateX(-46%) rotate(-9deg) scale(0.8); z-index: 1; }
+  66%, 92% { transform: translateX(46%) rotate(9deg) scale(0.8); z-index: 2; }
+  100% { transform: scale(1.08); z-index: 3; }
+}
+
+/* 2. les photos se posent, puis le « oui » */
+.photos > div { position: absolute; inset: 0; margin: auto; width: 58px; height: 58px; translate: calc((var(--i) - 1) * 82%) calc((var(--i) - 1) * (var(--i) - 1) * 10% - 6%); rotate: calc((var(--i) - 1) * 8deg); animation: pose 6s cubic-bezier(0.2, 0.9, 0.3, 1.2) calc(var(--i) * 0.45s) infinite both; }
+.photos img { display: block; width: 100%; height: 100%; object-fit: cover; border: 4px solid #fff; border-radius: 14px; box-shadow: 0 12px 24px -10px rgb(30 27 58 / 0.55); }
+.photos i { position: absolute; bottom: -9px; inset-inline-start: calc(50% - 13px); display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; background: #12805c; animation: oui 6s cubic-bezier(0.2, 0.9, 0.3, 1.5) calc(var(--i) * 0.45s) infinite both; }
+@keyframes pose { 0% { opacity: 0; transform: translateY(-70px) scale(1.25); } 9%, 88% { opacity: 1; transform: none; } 95%, 100% { opacity: 0; transform: scale(0.85); } }
+@keyframes oui { 0%, 12% { transform: scale(0); } 19%, 100% { transform: scale(1); } }
+
+/* 3. la couverture arrive dans la conversation, un cœur, et la camionnette part */
+.send { background: linear-gradient(#e6defa 0 78%, #d5caf3 78%); }
+.bubble { position: absolute; top: 14px; inset-inline-start: 16%; width: 84px; padding: 5px; border-radius: 16px; border-end-start-radius: 4px; background: #dcf8c6; box-shadow: 0 10px 22px -12px rgb(30 27 58 / 0.6); animation: bulle 6.5s cubic-bezier(0.2, 0.9, 0.3, 1.25) infinite both; }
+.bubble > div { border-radius: 11px; }
+.bubble i { position: absolute; bottom: -9px; inset-inline-end: -10px; padding: 4px; border-radius: 50%; background: #fff; box-shadow: 0 4px 10px -3px rgb(30 27 58 / 0.5); animation: coeur 6.5s cubic-bezier(0.2, 0.9, 0.3, 1.6) infinite both; }
+.road { position: absolute; inset-inline: 0; bottom: 6px; height: 56px; }
+.road::after { content: ""; position: absolute; inset-inline: 0; bottom: 6px; height: 3px; background: repeating-linear-gradient(90deg, #fff 0 16px, transparent 16px 32px); }
+.van { position: absolute; z-index: 1; bottom: 2px; left: 0; width: 58px; height: 58px; animation: route 6.5s cubic-bezier(0.5, 0, 0.3, 1) infinite both; }
+@keyframes bulle { 0% { opacity: 0; transform: translateY(26px) scale(0.6); } 8%, 90% { opacity: 1; transform: none; } 97%, 100% { opacity: 0; transform: scale(0.9); } }
+@keyframes coeur { 0%, 20% { transform: scale(0); } 27%, 100% { transform: scale(1); } }
+/* la camionnette roule vers la gauche dans son dessin : elle traverse dans ce sens */
+@keyframes route { 0%, 34% { left: 100%; transform: none; } 62%, 72% { left: 50%; transform: translateX(-10%); } 100% { left: 0; transform: translateX(-110%); } }
+
+@media (min-width: 700px) {
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .step { grid-template-columns: 1fr; align-content: start; gap: 0; padding: 0; }
+  .step > p { flex-direction: row; gap: 12px; padding: 18px 18px 20px; }
+  .step > p > span { padding-top: 5px; }
+  .scene { height: 190px; }
+  .pick > div { width: 126px; height: 126px; }
+  .photos > div { width: 74px; height: 74px; }
+  .bubble { width: 112px; }
+}
+@media (min-width: 900px) {
+  .steps { gap: 14px; }
+  .step { border-radius: 34px; }
+  .step > p { font-size: 20px; padding: 20px 24px 24px; }
+  .step small { font-size: 16px; }
+  .step > p > span { padding-top: 2px; }
+}
+@media (min-width: 1100px) {
+  .scene { height: 240px; }
+  .pick > div { width: 164px; height: 164px; }
+  .photos > div { width: 116px; height: 116px; }
+  .bubble { width: 148px; }
+  .road { height: 72px; }
+  .van { width: 78px; height: 78px; }
+}
+/* sans animation : chaque scène montre son image finale */
+@media (prefers-reduced-motion: reduce) {
+  .scene * { animation: none !important; }
+  .pick > div:nth-child(1) { z-index: 3; }
+  .pick > div:nth-child(2) { transform: translateX(-46%) rotate(-9deg) scale(0.8); }
+  .pick > div:nth-child(3) { transform: translateX(46%) rotate(9deg) scale(0.8); }
+  .van { left: 60%; }
+}

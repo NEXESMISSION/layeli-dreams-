@@ -4,8 +4,9 @@ import { getSettings } from "./settings";
 import { formatPrice, prettyPhone, priceRange } from "./format";
 import { makeT, messagesFor } from "@/i18n/dict";
 import { storyGender } from "./catalog";
+import { openCategories } from "./categories";
 import { getFaq } from "./faq";
-import { getBookV2 } from "@/content/books-v2";
+import { livreALire } from "@/content/books-v2/lire";
 import { ALSO_KNOWN_AS, SITE_NAME, SITE_URL, absUrl, withLang } from "./site";
 
 /**
@@ -46,7 +47,7 @@ export async function buildLlmsTxt(full: boolean) {
     [
       `### ${s.title} — ${s.titleAr || s.title}`,
       `- Page : ${absUrl(`/histoires/${s.slug}`)} (arabe : ${absUrl(withLang(`/histoires/${s.slug}`, "ar"))})`,
-      ...(getBookV2(s.slug) ? [`- Lire l'histoire gratuitement : ${absUrl(`/histoires/${s.slug}?lire=1`)}`] : []),
+      ...(livreALire(s.slug, "fr", s.title) ? [`- Lire l'histoire gratuitement : ${absUrl(`/histoires/${s.slug}?lire=1`)}`] : []),
       `- Pour : ${who(s)} · ${s.pages} pages · ${p(s.price)}`,
       `- Résumé : ${s.description}`,
       ...(s.descriptionAr ? [`- الملخص: ${s.descriptionAr}`] : []),
@@ -109,6 +110,7 @@ export async function buildLlmsTxt(full: boolean) {
     "## Pages",
     `- [Accueil](${SITE_URL}/)`,
     `- [Toutes les histoires](${absUrl("/histoires")})`,
+    ...openCategories(books.map((b) => b.slug)).map((c) => `- [Histoires : ${c.fr} (${c.ar})](${absUrl(`/histoires?theme=${c.id}`)})`),
     ...(settings.puzzlePrice > 0 ? [`- [Puzzle photo](${absUrl("/puzzle")})`] : []),
     ...(custom ? [`- [Histoire sur mesure](${absUrl("/sur-mesure")})`] : []),
     `- [Questions fréquentes](${absUrl("/questions")}) (arabe : ${absUrl(withLang("/questions", "ar"))})`,

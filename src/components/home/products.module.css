@@ -1,6 +1,7 @@
 /* Les deux autres produits (accueil, et sous la liste des histoires).
    Une carte claire : la photo en grand, le nom et le prix sur la même ligne, une phrase, un bouton. Tout s'aligne d'une carte à l'autre. */
 .pair { grid-column: 1 / -1; display: grid; gap: 10px; }
+.deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 .card { display: flex; flex-direction: column; overflow: hidden; border-radius: 28px; color: #2a2463; background: #fff; container-type: inline-size; transition: translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.35s; }
 .card:hover { translate: 0 -4px; box-shadow: 0 24px 44px -22px rgb(42 36 99 / 0.5); }
@@ -22,6 +23,19 @@
 .card:hover .cta svg { translate: 4px 0; }
 [dir="rtl"] .card:hover .cta svg { translate: -4px 0; }
 .card:active .cta { transform: scale(0.98); }
+.court { display: none; }
+
+/* petite carte (deux par ligne au téléphone) : la même que celle des histoires, stories.module.css */
+@container (max-width: 279px) {
+  .words { display: flex; flex-direction: column; padding: 10px 12px 12px; }
+  .line { flex: 1; flex-direction: column; align-items: stretch; gap: 4px; }
+  .name { font-size: 16px; line-height: 1.25; white-space: normal; text-wrap: balance; }
+  .price { font-size: 16px; }
+  .say, .long { display: none; }
+  .court { display: inline; }
+  .cta { min-height: 44px; margin-top: 8px; padding-inline: 8px; font-size: 15px; }
+}
+.deux .card { border-radius: 22px; }
 
 /* carte large : la photo moins haute, le bouton à côté de la phrase, sous le prix */
 @container (min-width: 480px) { .photo { aspect-ratio: 5 / 4; } }
@@ -32,10 +46,11 @@
   .cta { margin: 0; }
 }
 
+@media (min-width: 600px) { .deux .card { border-radius: 28px; } }
 @media (min-width: 700px) { .pair:not(.alone) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 900px) {
   .pair { gap: 14px; }
-  .card { border-radius: 34px; }
+  .card, .deux .card { border-radius: 34px; }
   /* un seul des deux en ligne : toute la largeur, la photo d'un côté, les mots de l'autre */
   .alone .card { flex-direction: row; align-items: center; }
   .alone .photo { width: 57%; aspect-ratio: 4 / 3; }

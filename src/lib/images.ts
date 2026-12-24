@@ -11,7 +11,7 @@ const list = (l: { w: number; src: string }[]) => l.map((f) => `${f.src} ${f.w}w
 export type Picture = { src: string; srcSet?: string; sizes?: string; avif?: string };
 
 /**
- * Les images du site existent en plusieurs tailles, au plus léger (design/images/alleger.py) : chaque écran ne charge que ce qu'il affiche.
+ * Les images du site sont des aperçus, au plus léger (design/images/alleger.py), et chaque écran ne charge que la taille qu'il lui faut.
  * `sizes` : la largeur affichée, comme en HTML. Une image inconnue (couverture envoyée depuis l'admin…) reste telle quelle.
  */
 export function picture(url: string, sizes: string): Picture {
@@ -25,24 +25,22 @@ export function picture(url: string, sizes: string): Picture {
 export const preview = (url: string) => (sets.flou as Record<string, string | undefined>)[url];
 
 /**
- * Les téléphones ont trois points par pixel ; au-delà de deux, l'œil ne voit plus rien.
- * On leur annonce donc une image un peu moins large (`px`) : même netteté, deux fois moins à charger.
+ * Un téléphone a deux ou trois points par pixel : la taille exacte pèserait trois fois plus lourd sans que l'œil y gagne.
+ * On lui annonce donc une image moins large (`px` × 3 points = la largeur du fichier voulu).
  */
-const phone = (px: number, others: string) => `(-webkit-min-device-pixel-ratio: 2.5) and (max-width: 640px) ${px}px, ${others}`;
+const phone = (px: number, others: string) => `(max-width: 640px) ${px}px, ${others}`;
 
 /*
  * Chaque image annonce la même largeur partout où on la voit : le téléphone ne la charge qu'une fois, page après page,
  * et src/components/shop/Instant.tsx prépare exactement le même fichier pour la page suivante.
  */
-/** Une couverture à côté d'une autre ou d'un formulaire (accueil, page de l'histoire, fenêtre de commande) */
+/** Une couverture : il y en a toujours deux par ligne, ou une à côté d'un formulaire */
 export const COVER_SIZES = phone(133, "(min-width: 1024px) 540px, 46vw");
-/** Une couverture qui prend toute la largeur du téléphone (toutes les histoires, tant qu'il y en a deux) */
-export const COVER_WIDE = phone(260, "(min-width: 1024px) 540px, (min-width: 700px) 48vw, 94vw");
+/** La même dans la liste des histoires : au téléphone le même fichier, sur ordinateur six par ligne */
+export const CARD_SIZES = phone(133, "(min-width: 640px) 230px, 46vw");
 /** Les deux autres produits : la même photo sur l'accueil, sous les histoires et sur leur page (design/accueil/images.py) */
-export const PRODUCT_SIZES = phone(260, "(min-width: 1024px) 711px, (min-width: 700px) 48vw, 94vw");
+export const PRODUCT_SIZES = phone(213, "(min-width: 1024px) 711px, (min-width: 700px) 48vw, 94vw");
 export const PUZZLE_PICTURE = (lang: string) => `/puzzle/photo-${lang}.webp`;
 export const CUSTOM_PICTURE = "/accueil/sur-mesure.webp";
 /** Sa photo et son dessin, en haut de l'accueil */
-export const HERO_SIZES = phone(260, "(min-width: 1560px) 610px, (min-width: 1100px) 39vw, (min-width: 900px) 46vw, 94vw");
-/** Une page du livre qu'on lit (StoryPreview.tsx : aussi grande que la hauteur de l'écran le permet) */
-export const PAGE_SIZES = phone(260, "(min-width: 768px) calc(100vh - 216px), 92vw");
+export const HERO_SIZES = phone(213, "(min-width: 1560px) 610px, (min-width: 1100px) 39vw, (min-width: 900px) 46vw, 94vw");
