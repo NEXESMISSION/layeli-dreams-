@@ -16,6 +16,7 @@ import { COURIER_TOKEN_KEY, META_CAPI_TOKEN_KEY, saveSettings } from "@/lib/sett
 import { allPublicUrls, pingIndexNow, storyUrls } from "@/lib/indexnow";
 import { createCourierShipment, fetchCourierStatus } from "@/lib/courier";
 import { DEVICE_COOKIE, removeDevice } from "@/lib/alerts";
+import { connectTelegram, disconnectTelegram, tell } from "@/lib/telegram";
 
 export type ActionState = { ok?: boolean; message?: string; errors?: Record<string, string> };
 
@@ -453,6 +454,28 @@ export async function notifySearchEngines(_prev: ActionState): Promise<ActionSta
   return ok
     ? { ok: true, message: `${urls.length} pages envoyées à Bing, Yandex et Seznam (IndexNow). Google lit le plan du site tout seul.` }
     : { ok: false, message: "Envoi impossible pour le moment (réessayez plus tard)." };
+}
+
+/** Le bot Telegram : le brancher avec sa clé, l'essayer ou le débrancher */
+export async function saveTelegram(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireUser({ admin: true });
+  const what = str(fd, "do");
+  if (what === "off") {
+    await disconnectTelegram();
+    revalidatePath("/admin/parametres");
+    return { ok: true, message: "Telegram est débranché." };
+  }
+  if (what === "test") {
+    return (await tell(["👋 <b>Essai réussi</b>", "Vos commandes arriveront ici."]))
+      ? { ok: true, message: "Message envoyé : regardez Telegram." }
+      : { ok: false, message: "Le message n'est pas parti. Réessayez, ou débranchez puis rebranchez le bot." };
+  }
+  // tout le message de @BotFather collé d'un coup marche aussi
+  const token = /\b\d{6,12}:[A-Za-z0-9_-]{30,50}/.exec(str(fd, "telegramToken"))?.[0];
+  if (!token) return { ok: false, errors: { telegramToken: "Collez la clé donnée par @BotFather (des chiffres, « : », puis des lettres)" } };
+  const r = await connectTelegram(token);
+  if (r.ok) revalidatePath("/admin/parametres");
+  return r;
 }
 
 export async function saveShopSettings(_prev: ActionState, fd: FormData): Promise<ActionState> {

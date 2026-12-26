@@ -188,7 +188,10 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
   // « Sarra · Sakiet Ezzit, Sfax / 2 × Mon petit dragon, Puzzle photo 120 pièces »
   const books = new Map<string, number>();
   for (const i of order.items.create) books.set(i.storyTitle, (books.get(i.storyTitle) ?? 0) + i.quantity);
-  alertTeam({
+  await alertTeam({
+    icon: "🎉",
+    phone: data.phone,
+    from,
     what: "Nouvelle commande",
     detail: formatPrice(order.total),
     body: `${data.customerName} · ${[...new Set([data.city, data.governorate])].join(", ")}\n${[...books].map(([title, n]) => (n > 1 ? `${n} × ${title}` : title)).join(", ")}`,
@@ -223,7 +226,7 @@ export async function sendMessage(_prev: FormState, formData: FormData): Promise
   });
   if (!parsed.success) return { ok: false, errors: firstErrors(parsed.error) };
   const { id } = await db.message.create({ data: parsed.data, select: { id: true } });
-  alertTeam({ what: "Nouveau message", body: `${parsed.data.name} : ${parsed.data.body.slice(0, 160)}`, url: "/admin/messages", tag: id });
+  await alertTeam({ icon: "✉️", phone: parsed.data.phone || undefined, what: "Nouveau message", body: `${parsed.data.name} : ${parsed.data.body.slice(0, 160)}`, url: "/admin/messages", tag: id });
   return { ok: true };
 }
 
@@ -261,7 +264,9 @@ export async function requestCustomStory(_prev: CustomRequestState, formData: Fo
   if (!code) return { ok: false, message: "err.generic" };
 
   await db.customRequest.create({ data: { ...parsed.data, code, lang } });
-  alertTeam({
+  await alertTeam({
+    icon: "✨",
+    phone: parsed.data.phone,
     what: "Demande sur mesure",
     body: `${parsed.data.name} · ${parsed.data.channel === "whatsapp" ? "à suivre sur WhatsApp" : "à appeler"}`,
     url: "/admin/sur-mesure",

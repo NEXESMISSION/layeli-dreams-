@@ -1,21 +1,46 @@
-import { Store, Truck, Phone, PlugZap, Puzzle, Search, Sticker, Megaphone, Send } from "lucide-react";
+import { Store, Truck, Phone, PlugZap, Puzzle, Search, Sticker, Megaphone, Send, BellRing } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getCourierToken, getMetaCapiToken, getSettings } from "@/lib/settings";
 import { SITE_URL } from "@/lib/site";
+import { telegramChat } from "@/lib/telegram";
 import { millimesToDt } from "@/lib/format";
 import { PageHeader } from "@/components/admin/ui";
 import { FieldError, StatefulForm, SubmitButton } from "@/components/admin/forms";
-import { notifySearchEngines, saveShopSettings } from "@/app/admin/actions";
+import { notifySearchEngines, saveShopSettings, saveTelegram } from "@/app/admin/actions";
 
 export const metadata = { title: "Paramètres" };
 
 export default async function SettingsPage() {
   await requireUser({ admin: true });
-  const [s, token, capi] = await Promise.all([getSettings(), getCourierToken(), getMetaCapiToken()]);
+  const [s, token, capi, telegram] = await Promise.all([getSettings(), getCourierToken(), getMetaCapiToken(), telegramChat()]);
 
   return (
     <>
       <PageHeader title="Paramètres" subtitle="Ces informations s'affichent sur le site (boutons de contact, livraison…)." />
+      <section id="telegram" className="a-card mb-4 scroll-mt-24 p-5">
+        <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold"><BellRing className="size-4 text-night-400" /> Alertes sur Telegram</h2>
+        <StatefulForm key={telegram ? "on" : "off"} action={saveTelegram} className="mt-2">
+          {telegram ? (
+            <>
+              <p className="text-sm text-muted">
+                Branché ✓ <b className="text-ink">@{telegram.bot}</b> écrit à <b className="text-ink">{telegram.name || "vous"}</b> pour chaque commande, message et demande,
+                et avant : article au panier (sans sonner), commande commencée, clic WhatsApp ou Appeler.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <SubmitButton name="do" value="test" className="a-btn-primary">Envoyer un essai</SubmitButton>
+                <SubmitButton name="do" value="off" className="a-btn-ghost">Débrancher</SubmitButton>
+              </div>
+            </>
+          ) : (
+            <>
+              <p className="mb-3 text-sm text-muted">Un message pour chaque commande, et pour ce qui se passe avant. Collez la clé du bot (Telegram → @BotFather), puis Brancher.</p>
+              <Field label="Clé du bot" name="telegramToken" type="password" autoComplete="off" placeholder="1234567890:AA…" />
+              <SubmitButton name="do" value="on" className="a-btn-primary mt-3">Brancher Telegram</SubmitButton>
+            </>
+          )}
+        </StatefulForm>
+      </section>
+
       <StatefulForm action={saveShopSettings} className="space-y-4">
         <section className="a-card grid gap-4 p-5 sm:grid-cols-2">
           <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold sm:col-span-2"><Store className="size-4 text-night-400" /> Boutique</h2>

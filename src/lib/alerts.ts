@@ -2,10 +2,13 @@ import "server-only";
 import { createHash } from "node:crypto";
 import { after } from "next/server";
 import { db } from "./db";
+import { prettyPhone, whatsappLink } from "./format";
+import { SITE_URL } from "./site";
+import { esc, tell } from "./telegram";
 import { push, pushKey, type Device } from "./web-push";
 
 /**
- * L'alerte sur les téléphones de l'équipe dès qu'une commande arrive.
+ * L'alerte de l'équipe dès qu'une commande arrive : sur les téléphones qui l'ont activée, et sur Telegram (src/lib/telegram.ts).
  * Un téléphone qui les a activées (Admin → Activer) = une ligne « alerte.… » dans la table des réglages.
  */
 type Row = Device & { userId: string; /** sa session du moment (User.tokenVersion) */ v: number; /** la signature du site ce jour-là */ key: string };
@@ -20,6 +23,10 @@ export type Alert = {
   url: string;
   /** Deux alertes du même nom n'en font qu'une */
   tag: string;
+  /** Telegram seulement : le dessin devant le titre, le numéro de la cliente (et son bouton WhatsApp), d'où elle vient */
+  icon: string;
+  phone?: string;
+  from?: string;
 };
 
 const PREFIX = "alerte.";
@@ -54,15 +61,27 @@ export async function removeDevice(key: string) {
   if (key.startsWith(PREFIX)) await db.setting.deleteMany({ where: { key } });
 }
 
-export async function alertDevice(d: Device, a: Alert, waiting = 0) {
+export async function alertDevice(d: Device, a: Omit<Alert, "icon">, waiting = 0) {
   const text = { title: a.detail ? `${a.what} · ${a.detail}` : a.what, body: a.body.slice(0, 400), url: a.url, tag: a.tag, waiting };
   const result = await push(d, JSON.stringify(text));
   if (result === "gone") await removeDevice(rowKey(d.endpoint));
   return result;
 }
 
-/** Programmé après la réponse : la cliente n'attend jamais, et une alerte ratée ne gêne jamais une commande */
-export function alertTeam(a: Alert) {
+function alertTelegram(a: Alert) {
+  const title = `${a.icon} <b>${esc(a.detail ? `${a.what} · ${a.detail}` : a.what)}</b>`;
+  const buttons = [{ text: "Voir dans l'admin", url: `${SITE_URL}${a.url}` }];
+  if (a.phone) buttons.push({ text: "WhatsApp", url: whatsappLink(a.phone) });
+  return tell([title, ...a.body.split("\n").map(esc), a.phone && `☎️ ${esc(prettyPhone(a.phone))}`, a.from && `📣 ${esc(a.from)}`], buttons);
+}
+
+/**
+ * Une alerte ratée ne gêne jamais une commande. Telegram part tout de suite et la cliente l'attend 1,2 seconde au plus :
+ * laissé entièrement pour après la réponse, il arrive que l'hébergeur s'endorme avant de l'envoyer. Les téléphones, eux, partent après.
+ */
+export async function alertTeam(a: Alert) {
+  const telegram = alertTelegram(a);
+  after(() => telegram);
   after(async () => {
     try {
       const list = await devices();
@@ -85,4 +104,5 @@ export function alertTeam(a: Alert) {
       console.error("[alertes]", e);
     }
   });
+  await Promise.race([telegram, new Promise((r) => setTimeout(r, 1200))]);
 }

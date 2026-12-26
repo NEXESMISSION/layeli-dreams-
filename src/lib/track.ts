@@ -29,12 +29,34 @@ const qty = (i: Item) => i.quantity ?? 1;
 
 export function track(e: TrackEvent) {
   if (typeof window === "undefined") return;
+  tellShop(e);
   const w = window as W;
   if (!w.__ldReady) {
     (w.__ldQueue ??= []).push(e);
     return;
   }
   safeSend(w, e);
+}
+
+/**
+ * La boutique est prévenue sur Telegram de ce qui se passe avant une commande (src/app/api/etape) :
+ * une seule fois par visite pour la même chose. Une commande, un message ou une demande préviennent déjà côté serveur.
+ */
+function tellShop(e: TrackEvent) {
+  try {
+    const items = e.type === "add_to_cart" ? [e.item] : e.type === "begin_checkout" ? e.items : [];
+    const step =
+      e.type === "add_to_cart" ? "cart" : e.type === "begin_checkout" ? "checkout" : e.type === "contact" && (e.method === "whatsapp" || e.method === "phone") ? e.method : null;
+    if (!step) return;
+    const key = `ld_etape_${step}_${items.map((i) => i.id).sort().join("+")}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+    const body = { step, items: items.slice(0, 10).map((i) => ({ slug: i.id, quantity: qty(i) })), from: sessionStorage.getItem("ld_from") ?? "", page: window.location.pathname };
+    // keepalive : part même si elle quitte la page vers WhatsApp
+    void fetch("/api/etape", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(() => {});
+  } catch {
+    /* stockage bloqué : la boutique ne le saura pas, le site marche quand même */
+  }
 }
 
 /** Appelé par <Tracking /> une fois les scripts posés */
