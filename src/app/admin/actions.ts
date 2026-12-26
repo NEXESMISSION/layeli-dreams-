@@ -470,6 +470,7 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
       deliveryFee: money,
       freeDeliveryFrom: money,
       puzzlePrice: money,
+      stickersPrice: money,
       deliveryDelay: z.string().trim().max(120),
       deliveryDelayAr: z.string().trim().max(120),
       courierName: z.string().trim().max(60),
@@ -495,6 +496,7 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
       deliveryFee: str(fd, "deliveryFee"),
       freeDeliveryFrom: str(fd, "freeDeliveryFrom"),
       puzzlePrice: str(fd, "puzzlePrice"),
+      stickersPrice: str(fd, "stickersPrice"),
       deliveryDelay: str(fd, "deliveryDelay"),
       deliveryDelayAr: str(fd, "deliveryDelayAr"),
       courierName: str(fd, "courierName"),
@@ -525,6 +527,7 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
     deliveryFee: dtToMillimes(d.deliveryFee),
     freeDeliveryFrom: dtToMillimes(d.freeDeliveryFrom),
     puzzlePrice: dtToMillimes(d.puzzlePrice),
+    stickersPrice: dtToMillimes(d.stickersPrice),
     // champ laissé vide = on garde le jeton actuel ; "-" pour l'effacer
     ...(token ? { [COURIER_TOKEN_KEY]: token === "-" ? "" : token } : {}),
   });

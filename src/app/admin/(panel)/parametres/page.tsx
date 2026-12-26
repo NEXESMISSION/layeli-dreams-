@@ -1,4 +1,4 @@
-import { Store, Truck, Phone, PlugZap, Puzzle, Search, Megaphone, Send } from "lucide-react";
+import { Store, Truck, Phone, PlugZap, Puzzle, Search, Sticker, Megaphone, Send } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getCourierToken, getMetaCapiToken, getSettings } from "@/lib/settings";
 import { SITE_URL } from "@/lib/site";
@@ -35,6 +35,11 @@ export default async function SettingsPage() {
         <section className="a-card grid gap-4 p-5 sm:grid-cols-2" id="puzzle">
           <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold sm:col-span-2"><Puzzle className="size-4 text-night-400" /> Puzzle photo</h2>
           <Field label="Prix du puzzle (DT)" name="puzzlePrice" defaultValue={millimesToDt(s.puzzlePrice)} inputMode="decimal" hint="120 pièces, 20 × 29 cm. Mettez 0 pour cacher le puzzle du site." />
+        </section>
+
+        <section className="a-card grid gap-4 p-5 sm:grid-cols-2" id="stickers">
+          <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold sm:col-span-2"><Sticker className="size-4 text-night-400" /> Pack de stickers</h2>
+          <Field label="Prix du pack (DT)" name="stickersPrice" defaultValue={millimesToDt(s.stickersPrice)} inputMode="decimal" hint="12 stickers découpés. Mettez 0 pour cacher les stickers du site." />
         </section>
 
         <section className="a-card grid gap-4 p-5 sm:grid-cols-2" id="livraison">

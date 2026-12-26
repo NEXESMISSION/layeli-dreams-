@@ -10,6 +10,7 @@ export async function Footer({ settings, custom }: { settings: PublicSettings; /
   const links = [
     ["/histoires", t("nav.stories")],
     ...(settings.puzzlePrice > 0 ? [["/puzzle", t("nav.puzzle")]] : []),
+    ...(settings.stickersPrice > 0 ? [["/stickers", t("nav.stickers")]] : []),
     ...(custom ? [["/sur-mesure", t("custom.nav")]] : []),
     ["/livraison", t("nav.ship")],
     ["/contact", t("nav.contact")],

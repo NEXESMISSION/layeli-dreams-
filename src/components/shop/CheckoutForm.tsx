@@ -9,7 +9,7 @@ import { CartLine, CartTotals } from "./CartLines";
 import { ErrorText } from "./ErrorText";
 import { Thanks } from "./Thanks";
 import { placeOrder, type OrderState } from "@/app/actions";
-import { GOVERNORATES, GOVERNORATES_AR } from "@/lib/constants";
+import { GOVERNORATES, GOVERNORATES_AR, isBook } from "@/lib/constants";
 import { safe, useTyped } from "@/lib/safe-action";
 import { customerSchema, firstErrors, CUSTOMER_FIELDS } from "@/lib/validation";
 import { cn } from "@/lib/format";
@@ -231,7 +231,7 @@ export function CheckoutForm({ prices }: { prices: Record<string, number> }) {
           ))}
         </ul>
         <Link href="/histoires" className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-extrabold text-night-700">
-          <BookPlus className="size-4" /> {t(items.some((i) => i.audience !== "puzzle") ? "cart.add_another" : "cart.add_first")}
+          <BookPlus className="size-4" /> {t(items.some((i) => isBook(i.audience)) ? "cart.add_another" : items.some((i) => i.audience === "stickers") ? "cart.see_stories" : "cart.add_first")}
         </Link>
       </aside>
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { useShop } from "@/components/shop/ShopProvider";
 import { cn } from "@/lib/format";
-import { CUSTOM_PICTURE, PRODUCT_SIZES, PUZZLE_PICTURE } from "@/lib/images";
+import { CUSTOM_PICTURE, PRODUCT_SIZES, PUZZLE_PICTURE, STICKERS_PICTURE } from "@/lib/images";
 import { Pic } from "@/components/Pic";
 import css from "./products.module.css";
 
@@ -32,16 +32,19 @@ function Product({ href, img, y, alt, title, price, text, cta, court }: { href: 
 }
 
 /**
- * Le puzzle photo et l'histoire sur mesure : les mêmes deux cartes sur l'accueil et sous les histoires.
- * Prix du puzzle à 0 dans l'admin = pas de puzzle ; `custom` : le prix du sur mesure, null s'il n'est pas en ligne.
+ * Le puzzle photo, les stickers et l'histoire sur mesure : les mêmes cartes sur l'accueil et sous les histoires.
+ * Prix à 0 dans l'admin = pas de puzzle, pas de stickers ; `custom` : le prix du sur mesure, null s'il n'est pas en ligne.
  */
 export function Products({ custom, deux = false }: { custom: number | null; /** deux par ligne même au téléphone, comme les histoires juste au-dessus */ deux?: boolean }) {
   const { t, lang, price, settings } = useShop();
   const puzzle = settings.puzzlePrice > 0;
-  if (!puzzle && custom === null) return null;
+  const stickers = settings.stickersPrice > 0;
+  const n = [puzzle, stickers, custom !== null].filter(Boolean).length;
+  if (n === 0) return null;
   return (
-    <div className={cn(css.pair, !puzzle || custom === null ? css.alone : deux && css.deux)}>
+    <div className={cn(css.pair, n === 1 && css.alone, n === 3 && css.trio, n > 1 && deux && css.deux)}>
       {puzzle && <Product href="/puzzle" img={PUZZLE_PICTURE(lang)} y="4%" alt={t("pz.shot_1")} title={t("pz.nav")} price={price(settings.puzzlePrice)} text={t("pz.card_say")} cta={t("pz.choose")} court={t("card.choose")} />}
+      {stickers && <Product href="/stickers" img={STICKERS_PICTURE()} y="50%" alt={t("st.shot_love")} title={t("st.nav")} price={price(settings.stickersPrice)} text={t("st.card_say")} cta={t("st.cta")} court={t("card.choose")} />}
       {custom !== null && <Product href="/sur-mesure" img={CUSTOM_PICTURE} y="72%" alt={t("cu.alt")} title={t("cu.card")} price={t("cu.from", { price: price(custom) })} text={t("cu.say")} cta={t("cu.cta")} court={t("card.choose")} />}
     </div>
   );

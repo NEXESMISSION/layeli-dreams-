@@ -112,8 +112,8 @@ export function Home({ stories, inside, lang, customPrice }: HomeData) {
   const low = Math.min(...stories.map((s) => s.price));
   const from = stories.every((s) => s.price === low) ? price(low) : t("cu.from", { price: price(low) });
 
-  // Téléphone : le puzzle et le sur mesure ont leur bouton, celui du livre s'efface devant eux.
-  // On regarde la ligne à 70 % de la hauteur de l'écran : est-elle sur ces deux cartes ?
+  // Téléphone : le puzzle, les stickers et le sur mesure ont leur bouton, celui du livre s'efface devant eux.
+  // On regarde la ligne à 70 % de la hauteur de l'écran : est-elle sur ces cartes ?
   const others = useRef<HTMLDivElement>(null);
   const [aside, setAside] = useState(false);
   useEffect(() => {
@@ -168,7 +168,7 @@ export function Home({ stories, inside, lang, customPrice }: HomeData) {
       {/* Ce qu'il aime : une enseigne au néon par thème, ses histoires juste dessous */}
       {categories.length > 1 && <Worlds stories={stories} categories={categories} className={css.block} />}
 
-      {/* Les deux autres produits, en grand */}
+      {/* Les autres produits, en grand */}
       <div ref={others} className={cn(css.block, "empty:hidden")}>
         <Products custom={customPrice} />
       </div>

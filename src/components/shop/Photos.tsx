@@ -51,6 +51,7 @@ export function Photos({
   onRemove,
   onBusy,
   error,
+  guide = true,
 }: {
   id: string;
   label: string;
@@ -59,6 +60,8 @@ export function Photos({
   onRemove: (id: string) => void;
   onBusy: (busy: boolean) => void;
   error?: string;
+  /** « quelle photo envoyer ? » : pour dessiner un visage ; inutile pour des stickers, faits avec la photo elle-même */
+  guide?: boolean;
 }) {
   const { t } = useShop();
   const input = useRef<HTMLInputElement>(null);
@@ -132,12 +135,12 @@ export function Photos({
 
       {count === 0 ? (
         <>
-          <div className="@container mb-3 bas:mb-2">
+          {guide && <div className="@container mb-3 bas:mb-2">
             <div className="grid max-w-[400px] gap-2.5 @min-[460px]:max-w-none @min-[460px]:grid-cols-[3fr_4fr] @min-[460px]:gap-4">
               <GuideRow good />
               <GuideRow />
             </div>
-          </div>
+          </div>}
           <button
             id={id}
             type="button"
@@ -152,7 +155,7 @@ export function Photos({
               <BrandIcon name="camera" className="size-11 bas:size-9" />
             </span>
             <span className="min-w-0">
-              <span className="block text-[16px] leading-snug font-extrabold text-night-700">{t("wz.photo_add")}</span>
+              <span className="block text-[16px] leading-snug font-extrabold text-night-700">{t(guide ? "wz.photo_add" : "st.photo_add")}</span>
               <span className="mt-0.5 block text-sm text-muted">{t("go.photo_hint", { n: MAX_PHOTOS_PER_ITEM })}</span>
             </span>
           </button>
@@ -210,7 +213,7 @@ export function Photos({
           {flagged.length > 0 ? (
             <p role="status" className="mt-2.5 rounded-xl bg-gold/25 px-3 py-2 text-[14px] leading-snug font-bold text-ink">{t(`pn.${flagged[0]}`)}</p>
           ) : (
-            count < 3 && <p className="mt-2.5 text-[14px] leading-snug text-muted">{t("wz.photo_angles")}</p>
+            guide && count < 3 && <p className="mt-2.5 text-[14px] leading-snug text-muted">{t("wz.photo_angles")}</p>
           )}
         </>
       )}

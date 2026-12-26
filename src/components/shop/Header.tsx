@@ -70,6 +70,7 @@ export function Header({ lists, custom }: Online) {
     { href: "/histoires", label: t("nav.stories") },
     ...(lists.includes("couples") ? [{ href: "/histoires?pour=couples", label: t("nav.couples") }] : []),
     ...(settings.puzzlePrice > 0 ? [{ href: "/puzzle", label: t("nav.puzzle") }] : []),
+    ...(settings.stickersPrice > 0 ? [{ href: "/stickers", label: t("nav.stickers") }] : []),
     ...(custom ? [{ href: "/sur-mesure", label: t("custom.nav") }] : []),
     { href: "/livraison", label: t("nav.ship") },
     { href: "/contact", label: t("nav.contact") },
@@ -240,6 +241,7 @@ function MobileMenu({ lists, custom, onClose }: Online & { onClose: () => void }
             )}
             {lists.includes("couples") && <Row href="/histoires?pour=couples" icon="couple" label={t("nav.couples")} />}
             {settings.puzzlePrice > 0 && <Row href="/puzzle" icon="puzzle" label={t("pz.nav")} />}
+            {settings.stickersPrice > 0 && <Row href="/stickers" icon="heart" label={t("st.nav")} />}
             {custom && <Row href="/sur-mesure" icon="wand" label={t("custom.nav")} />}
             <Row href="/livraison" icon="van" label={t("nav.delivery")} />
             <Row href="/contact" icon="chat" label={t("nav.contact")} />

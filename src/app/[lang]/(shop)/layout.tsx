@@ -12,7 +12,7 @@ import { SITE_NAME, SITE_URL, absUrl, ALSO_KNOWN_AS } from "@/lib/site";
 import { shareImage } from "@/lib/share";
 import { notFound } from "next/navigation";
 import { coverV2 } from "@/content/books-v2";
-import { COVER_SIZES, CUSTOM_PICTURE, PRODUCT_SIZES, PUZZLE_PICTURE, picture } from "@/lib/images";
+import { COVER_SIZES, CUSTOM_PICTURE, PRODUCT_SIZES, PUZZLE_PICTURE, STICKERS_PICTURE, picture } from "@/lib/images";
 import { openLists } from "@/lib/catalog";
 import { db } from "@/lib/db";
 
@@ -35,13 +35,14 @@ export default async function ShopLayout({ children, params }: LangProps & { chi
     i18nFor(params),
     db.story.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }], select: { slug: true, custom: true, audience: true, coverUrl: true } }),
   ]);
-  const books = stories.filter((s) => !s.custom), custom = books.length < stories.length, puzzle = settings.puzzlePrice > 0;
+  const books = stories.filter((s) => !s.custom), custom = books.length < stories.length, puzzle = settings.puzzlePrice > 0, stickers = settings.stickersPrice > 0;
   // les pages où un clic peut mener (les plus probables d'abord), et leur grande image
   const next = {
-    pages: ["/histoires", ...books.slice(0, 8).map((s) => `/histoires/${s.slug}`), ...(puzzle ? ["/puzzle"] : []), ...(custom ? ["/sur-mesure"] : []), "/commande", "/", "/livraison", "/contact", "/questions"],
+    pages: ["/histoires", ...books.slice(0, 8).map((s) => `/histoires/${s.slug}`), ...(puzzle ? ["/puzzle"] : []), ...(stickers ? ["/stickers"] : []), ...(custom ? ["/sur-mesure"] : []), "/commande", "/", "/livraison", "/contact", "/questions"],
     pictures: [
       ...books.slice(0, 4).map((s) => picture(coverV2(s.slug)?.img ?? s.coverUrl, COVER_SIZES)),
       ...(puzzle ? [picture(PUZZLE_PICTURE(lang), PRODUCT_SIZES)] : []),
+      ...(stickers ? [picture(STICKERS_PICTURE(), PRODUCT_SIZES)] : []),
       ...(custom ? [picture(CUSTOM_PICTURE, PRODUCT_SIZES)] : []),
     ],
   };

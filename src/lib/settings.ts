@@ -16,6 +16,8 @@ export type ShopSettings = {
   freeDeliveryFrom: number;
   /** millimes, 0 = puzzle caché du site */
   puzzlePrice: number;
+  /** millimes, 0 = stickers cachés du site */
+  stickersPrice: number;
   deliveryDelay: string;
   deliveryDelayAr: string;
   courierName: string;
@@ -49,6 +51,7 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   deliveryFee: 8000,
   freeDeliveryFrom: 150000,
   puzzlePrice: 39900,
+  stickersPrice: 19900,
   deliveryDelay: "Chez vous en 2 à 3 jours",
   deliveryDelayAr: "تصلكم خلال 2 إلى 3 أيام",
   courierName: "Best Delivery",
@@ -64,7 +67,7 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   tiktokPixelId: "",
 };
 
-const NUMERIC_KEYS = new Set<keyof ShopSettings>(["deliveryFee", "freeDeliveryFrom", "puzzlePrice"]);
+const NUMERIC_KEYS = new Set<keyof ShopSettings>(["deliveryFee", "freeDeliveryFrom", "puzzlePrice", "stickersPrice"]);
 
 export const getSettings = cache(async (): Promise<ShopSettings> => {
   const rows = await db.setting.findMany();

@@ -26,17 +26,17 @@ function both(path: string, priority: number, extra: Partial<Entry> = {}): Entry
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [active, { puzzlePrice }] = await Promise.all([
+  const [active, settings] = await Promise.all([
     db.story.findMany({ where: { active: true }, orderBy: { sortOrder: "asc" }, select: { slug: true, updatedAt: true, audience: true, custom: true } }),
     getSettings(),
   ]);
   const stories = active.filter((s) => !s.custom);
   const latest = stories.reduce<Date | undefined>((d, s) => (!d || s.updatedAt > d ? s.updatedAt : d), undefined);
-  const priority = (p: string) => (p === "/" ? 1 : p.startsWith("/histoires") || p === "/puzzle" ? 0.9 : p === "/sur-mesure" ? 0.8 : 0.5);
+  const priority = (p: string) => (p === "/" ? 1 : p.startsWith("/histoires") || p === "/puzzle" || p === "/stickers" ? 0.9 : p === "/sur-mesure" ? 0.8 : 0.5);
 
   return [
     // seulement les pages qui ont quelque chose à montrer (voir publicPaths)
-    ...publicPaths(active, puzzlePrice).flatMap((p) => both(p, priority(p), latest && p.startsWith("/histoires") ? { lastModified: latest } : {})),
+    ...publicPaths(active, settings).flatMap((p) => both(p, priority(p), latest && p.startsWith("/histoires") ? { lastModified: latest } : {})),
     // both() : le français, puis l'arabe ; chacun avec son image
     ...stories.flatMap((s) => both(`/histoires/${s.slug}`, 0.8, { lastModified: s.updatedAt }).map((e, i) => ({ ...e, images: [absUrl(shareImage(s.slug, i ? "ar" : "fr"))] }))),
   ];

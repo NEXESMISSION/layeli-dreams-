@@ -7,7 +7,7 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { deliveryFeeFor, getSettings } from "@/lib/settings";
 import { generateOrderCode } from "@/lib/orders";
 import { publicTrackingUrl } from "@/lib/courier";
-import { ORDER_STATUSES, PUZZLE_ID, type OrderStatus } from "@/lib/constants";
+import { isBook, ORDER_STATUSES, PUZZLE_ID, STICKERS_COUNT, STICKERS_ID, type OrderStatus } from "@/lib/constants";
 import { getLang } from "@/i18n/server";
 import { sendMetaEvent } from "@/lib/meta-capi";
 import { alertTeam } from "@/lib/alerts";
@@ -74,12 +74,12 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
   const from = String(formData.get("from") ?? "").replace(/[^\p{L}\p{N} ._/-]/gu, "").trim().slice(0, 60);
 
   // Prix et disponibilité toujours recalculés côté serveur
-  const storyIds = [...new Set(data.items.map((i) => i.storyId))].filter((id) => id !== PUZZLE_ID);
+  const storyIds = [...new Set(data.items.map((i) => i.storyId))].filter(isBook);
   const allPhotoIds = data.items.flatMap((i) => i.photoIds);
   if (new Set(allPhotoIds).size !== allPhotoIds.length) return { ok: false, message: "err.photo_dup" };
 
   const [stories, uploads, settings] = await Promise.all([
-    // une histoire vient de la base ; le puzzle photo, lui, n'a qu'un prix (Paramètres)
+    // une histoire vient de la base ; le puzzle photo et les stickers, eux, n'ont qu'un prix (Paramètres)
     db.story.findMany({ where: { id: { in: storyIds }, active: true } }),
     db.upload.findMany({ where: { id: { in: allPhotoIds }, orderItemId: null }, select: { id: true } }),
     getSettings(),
@@ -89,6 +89,9 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
   const byId = new Map<string, Product>(stories.filter((s) => !s.custom).map((s) => [s.id, s]));
   if (settings.puzzlePrice > 0) {
     byId.set(PUZZLE_ID, { id: null, slug: "puzzle-photo", title: "Puzzle photo 120 pièces", audience: "puzzle", price: settings.puzzlePrice, photosRequired: 1 });
+  }
+  if (settings.stickersPrice > 0) {
+    byId.set(STICKERS_ID, { id: null, slug: "pack-stickers", title: `Pack de ${STICKERS_COUNT} stickers`, audience: "stickers", price: settings.stickersPrice, photosRequired: 1 });
   }
   const found = new Set(uploads.map((u) => u.id));
 

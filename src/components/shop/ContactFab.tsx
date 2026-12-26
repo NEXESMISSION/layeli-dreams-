@@ -46,7 +46,7 @@ export function useContactLinks() {
 }
 
 /** Pages où l'on remplit quelque chose : sur téléphone, rien ne flotte par-dessus */
-const FORMS = ["/commande", "/sur-mesure", "/puzzle", "/histoires/", "/livraison"];
+const FORMS = ["/commande", "/sur-mesure", "/puzzle", "/stickers", "/histoires/", "/livraison"];
 /** Là, on nous parle déjà, ou (accueil) le bouton pour commander a cette place */
 const TALK = ["/", "/contact", "/sur-mesure"];
 

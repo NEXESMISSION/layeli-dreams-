@@ -5,14 +5,15 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 import { publicTrackingUrl } from "@/lib/courier";
-import { ORDER_STATUSES, STATUS_LABELS, GOVERNORATES, GOVERNORATES_AR, type OrderStatus } from "@/lib/constants";
+import { ORDER_STATUSES, STATUS_LABELS, GOVERNORATES, GOVERNORATES_AR, isBook, type OrderStatus, type StickerPack } from "@/lib/constants";
 import { elide } from "@/i18n/dict";
 import { formatDate, formatPrice, millimesToDt, prettyPhone, telLink, whatsappLink, cn } from "@/lib/format";
-import { PARENTS_WORDS, parsePersonalization, personalizationLines } from "@/lib/orders";
+import { PARENTS_WORDS, parsePersonalization, personalizationLines, STICKER_WORDS } from "@/lib/orders";
 import { PageHeader, StatusBadge } from "@/components/admin/ui";
 import { FieldError, StatefulForm, SubmitButton } from "@/components/admin/forms";
 import { WhatsAppIcon } from "@/components/icons";
 import { Pic } from "@/components/Pic";
+import { STICKERS_PICTURE } from "@/lib/images";
 import {
   addOrderNote,
   assignOrder,
@@ -58,7 +59,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const firstName = order.customerName.split(" ")[0];
   const arabic = order.lang === "ar";
   const hasPuzzle = order.items.some((i) => i.audience === "puzzle");
-  const hasBook = order.items.some((i) => i.audience !== "puzzle");
+  const hasStickers = order.items.some((i) => i.audience === "stickers");
+  const hasBook = order.items.some((i) => isBook(i.audience));
   // le livre existe dans les deux langues : on le demande avec l'adresse, sans ajouter de case au formulaire
   const waConfirm = arabic
     ? `مرحبًا ${firstName} 👋 معكم ${settings.shopName}. استلمنا طلبكم ${order.code} (${formatPrice(order.total, "ar")}، الدفع عند الاستلام). هل يمكنكم تأكيد العنوان: ${order.address}، ${order.city}، ${GOVERNORATES_AR[order.governorate as keyof typeof GOVERNORATES_AR] ?? order.governorate}؟${hasBook ? " والقصة، تريدونها بالعربية أم بالفرنسية؟" : ""}`
@@ -67,7 +69,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const heroNames = [
     ...new Set(
       order.items
-        .filter((i) => i.audience !== "puzzle")
+        .filter((i) => isBook(i.audience))
         .map((i) => {
           const p = parsePersonalization(i.personalization);
           return p.partnerName ? `${p.heroName} & ${p.partnerName}` : p.heroName;
@@ -75,10 +77,10 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
         .filter(Boolean),
     ),
   ].join(arabic ? " و" : " et ");
-  // ce qu'on montre dans l'aperçu : le livre, le puzzle, ou les deux
+  // ce qu'on montre dans l'aperçu : le livre, le puzzle, les stickers
   const shown = arabic
-    ? [hasBook && `قصة ${heroNames}`, hasPuzzle && "الـ Puzzle الخاص بكم"].filter(Boolean).join(" و")
-    : [hasBook && elide("du livre de {name}", heroNames).replace("{name}", () => heroNames), hasPuzzle && "de votre puzzle"].filter(Boolean).join(" et ");
+    ? [hasBook && `قصة ${heroNames}`, hasPuzzle && "الـ Puzzle الخاص بكم", hasStickers && "الـ Stickers الخاصة بكم"].filter(Boolean).join(" و")
+    : [hasBook && elide("du livre de {name}", heroNames).replace("{name}", () => heroNames), hasPuzzle && "de votre puzzle", hasStickers && "de vos stickers"].filter(Boolean).join(" et ");
   const waPreview = arabic
     ? `مرحبًا ${firstName} 🌙 معكم ${settings.shopName}. إليكم معاينة ${shown} (الطلب ${order.code}). إن أعجبتكم، أجيبونا بـ«نعم» لنبدأ الطباعة. التوصيل خلال بضعة أيام، والدفع عند الاستلام.`
     : `Bonjour ${firstName} 🌙 C'est ${settings.shopName}. Voici l'aperçu ${shown} (commande ${order.code}). Si tout vous plaît, répondez « OK » et on lance l'impression. Livraison en quelques jours, paiement à la livraison.`;
@@ -117,7 +119,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       </div>
       {showPreview && (
         <p className="-mt-2 mb-4 rounded-xl bg-fuchsia-50 px-4 py-2.5 text-sm font-semibold text-fuchsia-900">
-          Avant d&apos;imprimer : envoyez les pages du livre (ou le puzzle) sur WhatsApp avec ce message, puis passez la commande à « Aperçu envoyé ». On imprime seulement après le « OK » du client.
+          Avant d&apos;imprimer : envoyez les pages du livre (ou le puzzle, ou les stickers) sur WhatsApp avec ce message, puis passez la commande à « Aperçu envoyé ». On imprime seulement après le « OK » du client.
         </p>
       )}
 
@@ -163,11 +165,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               const lines = personalizationLines(p, item.audience);
               const isCustom = item.story?.custom || Boolean(p.idea);
               const isPuzzle = item.audience === "puzzle";
-              const cover = isPuzzle ? "/puzzle/boite-fr.webp" : item.story?.coverUrl;
+              const isStickers = item.audience === "stickers";
+              const cover = isStickers ? STICKERS_PICTURE(p.pack as StickerPack | undefined) : isPuzzle ? "/puzzle/boite-fr.webp" : item.story?.coverUrl;
               return (
                 <div key={item.id} className="p-5">
                   <div className="flex gap-4">
-                    {cover && <Pic url={cover} sizes="80px" alt="" className={cn("shrink-0 rounded-lg object-cover", isPuzzle ? "size-20" : "h-20 w-[60px]")} />}
+                    {cover && <Pic url={cover} sizes="80px" alt="" className={cn("shrink-0 rounded-lg object-cover", isPuzzle || isStickers ? "size-20" : "h-20 w-[60px]")} />}
                     <div className="min-w-0 flex-1">
                       <div className="flex items-start justify-between gap-2">
                         <p className="font-extrabold">
@@ -188,9 +191,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                           <p className="whitespace-pre-line">{p.idea}</p>
                         </div>
                       )}
-                      {item.audience === "kids" && p.dedication && (
+                      {(item.audience === "kids" || isStickers) && p.dedication && (
                         <div className="mt-2 rounded-xl bg-gold/15 px-3 py-2.5 text-sm">
-                          <p className="mb-0.5 text-xs font-extrabold tracking-wide text-amber-800 uppercase">{PARENTS_WORDS}</p>
+                          <p className="mb-0.5 text-xs font-extrabold tracking-wide text-amber-800 uppercase">{isStickers ? STICKER_WORDS : PARENTS_WORDS}</p>
                           <p dir="auto" className="text-[15px] leading-relaxed font-semibold whitespace-pre-line">{p.dedication}</p>
                         </div>
                       )}

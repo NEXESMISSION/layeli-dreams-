@@ -105,6 +105,20 @@ export const PUZZLE_ID = "puzzle";
 /** Son nom dans le panier : « Puzzle » toujours en lettres latines, même en arabe */
 export const PUZZLE_TITLES = { fr: "Puzzle photo", ar: "Puzzle بصورتكم" };
 
+/** Le pack de stickers : comme le puzzle, seulement un prix dans les Paramètres, pas une histoire de la base */
+export const STICKERS_ID = "stickers";
+export const STICKERS_TITLES = { fr: "Pack de stickers", ar: "Stickers بصوركم" };
+/** Combien de stickers dans un pack (les textes du site le disent aussi : « st. » dans src/i18n/dict.ts) */
+export const STICKERS_COUNT = 12;
+/** Pour qui : l'image, l'exemple et la commande suivent ce choix */
+export const STICKER_PACKS = ["love", "friends", "moments"] as const;
+export type StickerPack = (typeof STICKER_PACKS)[number];
+/** Les mots à écrire sur les stickers : des prénoms, une date, une phrase à eux */
+export const MAX_STICKER_WORDS = 120;
+
+/** Ce qui est vendu sans être un livre : ni prénom obligatoire, ni langue à demander */
+export const isBook = (audience: string) => audience !== PUZZLE_ID && audience !== STICKERS_ID;
+
 /** Une photo suffit ; avec une de côté et une en entier, le dessin ressemble encore plus */
 export const MAX_PHOTOS_PER_ITEM = 5;
 /** Le mot des parents sur la dernière page : au-delà, il ne tient plus dans la page */

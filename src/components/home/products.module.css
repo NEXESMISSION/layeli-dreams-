@@ -1,4 +1,4 @@
-/* Les deux autres produits (accueil, et sous la liste des histoires).
+/* Les autres produits (accueil, et sous la liste des histoires).
    Une carte claire : la photo en grand, le nom et le prix sur la même ligne, une phrase, un bouton. Tout s'aligne d'une carte à l'autre. */
 .pair { grid-column: 1 / -1; display: grid; gap: 10px; }
 .deux { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -48,6 +48,13 @@
 
 @media (min-width: 600px) { .deux .card { border-radius: 28px; } }
 @media (min-width: 700px) { .pair:not(.alone) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* trois produits : le dernier prend toute la ligne quand il n'y a que deux places */
+.trio.deux > :last-child { grid-column: 1 / -1; }
+@media (min-width: 700px) { .trio > :last-child { grid-column: 1 / -1; } }
+@media (min-width: 1000px) {
+  .pair.trio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .trio > :last-child, .trio.deux > :last-child { grid-column: auto; }
+}
 @media (min-width: 900px) {
   .pair { gap: 14px; }
   .card, .deux .card { border-radius: 34px; }

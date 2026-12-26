@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GOVERNORATES, MAX_PHOTOS_PER_ITEM, MAX_WORDS, PUZZLE_ID } from "./constants";
+import { GOVERNORATES, isBook, MAX_PHOTOS_PER_ITEM, MAX_WORDS, STICKER_PACKS, STICKERS_ID } from "./constants";
 import { normalizeTnPhone } from "./format";
 
 /**
@@ -62,7 +62,7 @@ const optionalEmail = z
   .pipe(z.email("err.email").optional());
 
 export const personalizationSchema = z.object({
-  /** obligatoire pour un livre (vérifié dans cartItemSchema), facultatif pour un puzzle */
+  /** obligatoire pour un livre (vérifié dans cartItemSchema), facultatif pour un puzzle et des stickers */
   heroName: z.string().trim().max(40),
   partnerName: opt(40),
   age: opt(10),
@@ -72,6 +72,8 @@ export const personalizationSchema = z.object({
   dedication: words,
   /* puzzle photo : le sens et le cadrage choisis par le client (en %, comme object-position) */
   format: z.enum(["landscape", "portrait"]).optional(),
+  /** stickers : pour des amoureux, des amis, ou des moments ; leurs mots sont dans `dedication` */
+  pack: z.enum(STICKER_PACKS).optional(),
   crop: z.string().regex(/^\d{1,3},\d{1,3}$/).optional(),
 });
 
@@ -84,7 +86,8 @@ export const cartItemSchema = z
     personalization: personalizationSchema,
     photoIds: z.array(z.uuid()).max(MAX_PHOTOS_PER_ITEM),
   })
-  .refine((i) => i.storyId === PUZZLE_ID || i.personalization.heroName.length > 0, { path: ["personalization", "heroName"], error: "err.name_kid" });
+  .refine((i) => !isBook(i.storyId) || i.personalization.heroName.length > 0, { path: ["personalization", "heroName"], error: "err.name_kid" })
+  .refine((i) => i.storyId !== STICKERS_ID || i.personalization.pack, { path: ["personalization", "pack"], error: "err.item_invalid" });
 
 /** Champs du formulaire de commande (sans le panier) — utilisé aussi dans le navigateur */
 export const customerSchema = z.object({

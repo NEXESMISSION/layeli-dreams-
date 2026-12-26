@@ -1,5 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
+import type { StickerPack } from "./constants";
 import { db } from "./db";
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -25,6 +26,10 @@ export function parsePersonalization(json: string): Record<string, string> {
 
 export const GENDER_LABELS: Record<string, string> = { boy: "Garçon", girl: "Fille" };
 
+/** Le pack choisi, pour l'équipe */
+export const PACK_LABELS: Record<StickerPack, string> = { love: "Amoureux", friends: "Amis", moments: "Moments" };
+export const STICKER_WORDS = "Mots à écrire sur les stickers";
+
 export const PARENTS_WORDS = "Mot des parents (dernière page)";
 
 export function personalizationLines(p: Record<string, string>, audience: string): { label: string; value: string }[] {
@@ -32,6 +37,12 @@ export function personalizationLines(p: Record<string, string>, audience: string
   if (audience === "puzzle") {
     lines.push({ label: "Format", value: p.format === "portrait" ? "debout, 20 × 29 cm" : p.format === "landscape" ? "couché, 29 × 20 cm" : "à décider : la cliente n'a pas pu voir sa photo" });
     lines.push({ label: "Prénom sur la boîte", value: p.heroName || "aucun" });
+    return lines;
+  }
+  if (audience === "stickers") {
+    lines.push({ label: "Pack", value: PACK_LABELS[p.pack as StickerPack] ?? "à demander" });
+    // écrits par le client, ils ont leur propre cadre dans la fiche
+    if (!p.dedication) lines.push({ label: STICKER_WORDS, value: "aucun, seulement les photos" });
     return lines;
   }
   if (audience === "couples") {

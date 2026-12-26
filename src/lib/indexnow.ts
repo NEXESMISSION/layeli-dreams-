@@ -12,15 +12,16 @@ export const INDEXNOW_KEY = "25bf1b26bb1acf64ecfeaa1e50aa56cc";
 
 /**
  * Les pages publiques fixes (sans ?lang). On ne propose jamais une page qui n'a rien à montrer :
- * une liste vide, le puzzle ou le sur mesure cachés dans l'admin.
+ * une liste vide, le puzzle, les stickers ou le sur mesure cachés dans l'admin.
  */
-export function publicPaths(active: { slug: string; audience: string; custom: boolean }[], puzzlePrice: number): string[] {
+export function publicPaths(active: { slug: string; audience: string; custom: boolean }[], { puzzlePrice, stickersPrice }: { puzzlePrice: number; stickersPrice: number }): string[] {
   const books = active.filter((s) => !s.custom);
   return [
     "/",
     "/histoires",
     ...openLists(books).map((k) => `/histoires?pour=${k}`),
     ...(puzzlePrice > 0 ? ["/puzzle"] : []),
+    ...(stickersPrice > 0 ? ["/stickers"] : []),
     ...(books.length < active.length ? ["/sur-mesure"] : []),
     "/questions",
     "/livraison",
@@ -35,8 +36,8 @@ export function storyUrls(slug: string) {
 }
 
 export async function allPublicUrls() {
-  const [active, { puzzlePrice }] = await Promise.all([db.story.findMany({ where: { active: true }, select: { slug: true, audience: true, custom: true } }), getSettings()]);
-  return [...publicPaths(active, puzzlePrice).flatMap((p) => [absUrl(p), absUrl(withLang(p, "ar"))]), ...active.filter((s) => !s.custom).flatMap((s) => storyUrls(s.slug))];
+  const [active, settings] = await Promise.all([db.story.findMany({ where: { active: true }, select: { slug: true, audience: true, custom: true } }), getSettings()]);
+  return [...publicPaths(active, settings).flatMap((p) => [absUrl(p), absUrl(withLang(p, "ar"))]), ...active.filter((s) => !s.custom).flatMap((s) => storyUrls(s.slug))];
 }
 
 /** Envoie les adresses à IndexNow. Ne lève jamais d'erreur (le site ne doit pas en souffrir). */

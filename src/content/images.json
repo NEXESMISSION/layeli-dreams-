@@ -68,6 +68,9 @@
   "/accueil/sur-mesure.webp": ["337da3", 640, 800, 1000],
   "/puzzle/boite-ar.webp": ["643b88", 160],
   "/puzzle/boite-fr.webp": ["d8964f", 160],
+  "/stickers/friends.webp": ["4fefb2", 160, 640, 800, 1000],
+  "/stickers/love.webp": ["3c3040", 160, 640, 800, 1000],
+  "/stickers/moments.webp": ["1c8748", 160, 640, 800, 1000],
   "/accueil/photo.webp": ["e6205b", 640, 800],
   "/accueil/dessin.webp": ["3a28e4", 640, 800],
   "/demo/adam-photo.webp": ["2e77e3", 120],
@@ -184,6 +187,9 @@
   "/puzzle/photo-ar.webp": "UklGRqIAAABXRUJQVlA4IJYAAAAQBQCdASoUABQAPwl8tlSrp6SjKAgBcCEJYgC7M2ROAAbxwSRo+r20Nn4PORRFYEAAAP7VqRZ6abmP3lT2x7YUyVydSqOJbMhbOfiHIR0kjtGsEungH5jDmYATIblcZLezz8YoRGp3TKQFxTjgim0sir9x5tWxgR/Yvr3BZT/B8zPyfNY0sWYqMIaoHQIagjCCVi4AAAA=",
   "/puzzle/photo-fr.webp": "UklGRqQAAABXRUJQVlA4IJgAAACwBACdASoUABQAPwl8tlSrp6SjKAgBcCEJYgC7M2QAmKBqNhfFZ7zzIqk7kzv4AP7VqRZ6abmP3lT2yBQiSm6zMs4DZs5jshFzXsTXMxuefDqQQ92tSO5xFy+MoKZ/6UyPQaXi3ZgyMNts4c616iLLmGPG/GhrxjLzQ8XO5sJ0IVhhXJc/azDltgpU2Qv5HSREhc8KGQAAAA==",
   "/accueil/sur-mesure.webp": "UklGRooAAABXRUJQVlA4IH4AAADwAwCdASoUABQAPwl0r1GrpqQiqA1RcCEJagC7AA3AML8suS07xfYAAP62m7xwRWRTWERE0JUorgwaINcHslEAAVYc3g2Po43hKVIadpeqvzS+zBwK+MmcAV9pQI8BDK5odSSpw9Nf0EE/3yBe2cJmRWXsl7jzWD7veuF+AAA=",
+  "/stickers/friends.webp": "UklGRsYAAABXRUJQVlA4ILoAAADwBACdASoUABQAPwl8tlUrp6SjKAgBcCEJYgCdAdwAaX7DN1byxIkZJnegqVUYsgAAyQyMQ+HaBeBqElAqdgeDJgjGupSI/aOKD34YdfmT1c99gwr2/nyvnb+olzdFVBPl7oueajg6m3/j2IIkoe+ekybWrC0uojfrSNC7RS+41kzJx/1zCGnBbttGG/WTxzkKIt5i6cAKNC6oGarDv4KJXzkTY8Wz1tpvKiRt2o8PNP2IL6bENgdAAAA=",
+  "/stickers/love.webp": "UklGRsgAAABXRUJQVlA4ILwAAABQBQCdASoUABQAPwl6tFSrpySjKAgBcCEJQBYd5ddzYKVok8FOHTZ8uzALe7m8fu8qwLAA8/6vEWbeuDCAE3yCtVzBaZsreEfKbSYKnGf4IupAbByxV9EVN73EJ0WC618FhQHRLlWPqJupbdyBiTUhdgc0Uc9AKK8X6k4ItEirgGRRuk2r6KNKa802hC+jZrVgfzPyjOI+65rJHhvZOQ2XpVOBBzmnjM+Vay9notnQnThS2OU1YTPrQAAAAA==",
+  "/stickers/moments.webp": "UklGRroAAABXRUJQVlA4IK4AAADwBACdASoUABQAPwl6tFUrpySjKAgBcCEJYgCdAYy8TVAr4nuvB5uHwaaNvhlwm+wAzB4jfW/MQrQHEqIfLt3nz8xrlVyrrczv+LuhFTHNe+YdGKdF78Jc/1O7f6V5Tt7jJ2wpsRR/pUb7q6W4byIWNVkfVEDTnu+xamV1xx2dOIuviQ2AEGZp7Y7/wmJCBAIR5bhXz0gWYBLli5O7nvYR1O5S5M7Ji1qqfGAAAAA=",
   "/accueil/photo.webp": "UklGRrgAAABXRUJQVlA4IKwAAACQBQCdASoUABkAPwl4slMrpyQiqAqpcCEJaAC/OywAxbM6g1fBtLuPgCd15OT1p6ca9+nPAAD+50HC03vZr7LM0FU7UpUnw9vNgy3vMkscT6Z+mPAAA1Q+wYeXtr1V7/oEoal3GNzilER7v2PVGi5jKm4Qad8IUXpeatGopFgG4CKwXElm2aofjefE0/G4qbHJlmFKUo3csw7WxttQrw9bDbawV1uuNJThewAA",
   "/accueil/dessin.webp": "UklGRrQAAABXRUJQVlA4IKgAAADQBACdASoUABkAPwl8tVSrp6SjKAgBcCEJaSzAAACsIm2AI57D27c72BtUqbXQAAD+64u8d0kFfWKUWZaIbFTDQ4sawtGtGlpuBK5H9hKyN1r64nWZGvbM7cmfyxJcXyCTg2PDAmoKiJxKccZyoLu6lMykz6hwn+42E3WjCBA7yS6N+FOp0rmlAB5z/iM+RKLonr0BpTORThE+5+EvVW1sut/t3e4WAAA="
  }

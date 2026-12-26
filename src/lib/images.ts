@@ -1,4 +1,5 @@
 import sets from "@/content/images.json";
+import type { StickerPack } from "./constants";
 
 /** L'empreinte de l'image (elle change avec elle), puis les largeurs qui existent */
 type Sizes = [version: string, ...widths: number[]];
@@ -41,6 +42,8 @@ export const CARD_SIZES = phone(133, "(min-width: 640px) 230px, 46vw");
 /** Les deux autres produits : la même photo sur l'accueil, sous les histoires et sur leur page (design/accueil/images.py) */
 export const PRODUCT_SIZES = phone(213, "(min-width: 1024px) 711px, (min-width: 700px) 48vw, 94vw");
 export const PUZZLE_PICTURE = (lang: string) => `/puzzle/photo-${lang}.webp`;
+/** Une photo par pack : la première est aussi celle des cartes et du panier */
+export const STICKERS_PICTURE = (pack: StickerPack = "love") => `/stickers/${pack}.webp`;
 export const CUSTOM_PICTURE = "/accueil/sur-mesure.webp";
 /** Sa photo et son dessin, en haut de l'accueil */
 export const HERO_SIZES = phone(213, "(min-width: 1560px) 610px, (min-width: 1100px) 39vw, (min-width: 900px) 46vw, 94vw");

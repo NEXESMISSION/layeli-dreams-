@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Pencil, Trash2 } from "lucide-react";
 import { useShop, itemTitle, itemHeroes, itemEditHref, type CartItem } from "./ShopProvider";
+import { isBook } from "@/lib/constants";
 import { cn } from "@/lib/format";
 import { BrandIcon } from "@/components/icons";
 import { Pic } from "@/components/Pic";
@@ -11,13 +12,13 @@ import { Pic } from "@/components/Pic";
 export function CartLine({ item, index, highlight = false }: { item: CartItem; index: number; highlight?: boolean }) {
   const { removeItem, t, lang, price } = useShop();
   const heroes = itemHeroes(item);
-  const puzzle = item.audience === "puzzle";
-  // un livre : « Pour Adam » puis l'histoire ; un puzzle : « Puzzle photo » puis le prénom sur la boîte
-  const heading = puzzle ? itemTitle(item, lang) : t("cart.for", { name: heroes });
-  const detail = puzzle ? [t("pz.pieces"), heroes].filter(Boolean).join(" · ") : itemTitle(item, lang);
+  const book = isBook(item.audience), stickers = item.audience === "stickers";
+  // un livre : « Pour Adam » puis l'histoire ; un puzzle : « Puzzle photo » puis le prénom sur la boîte ; des stickers : le pack choisi
+  const heading = book ? t("cart.for", { name: heroes }) : itemTitle(item, lang);
+  const detail = book ? itemTitle(item, lang) : [t(stickers ? "st.pieces" : "pz.pieces"), stickers ? item.personalization.pack && t(`st.${item.personalization.pack}`) : heroes].filter(Boolean).join(" · ");
   const photo = item.photos[0]?.thumb;
   const remove = () => {
-    if (window.confirm(puzzle ? t("cart.remove_puzzle") : t("cart.remove_confirm", { name: heroes }))) removeItem(item.lineId);
+    if (window.confirm(book ? t("cart.remove_confirm", { name: heroes }) : t(stickers ? "cart.remove_stickers" : "cart.remove_puzzle"))) removeItem(item.lineId);
   };
 
   return (

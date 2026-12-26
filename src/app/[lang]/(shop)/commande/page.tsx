@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { CheckoutForm } from "@/components/shop/CheckoutForm";
 import { i18nFor, type LangProps } from "@/i18n/server";
-import { PUZZLE_ID } from "@/lib/constants";
+import { PUZZLE_ID, STICKERS_ID } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { getSettings } from "@/lib/settings";
 
@@ -16,6 +16,6 @@ export default async function CheckoutPage() {
     getSettings(),
   ]);
   // les prix du jour : un panier gardé depuis longtemps ne montre jamais un ancien total
-  const prices = { ...Object.fromEntries(stories.map((s) => [s.id, s.price])), [PUZZLE_ID]: settings.puzzlePrice };
+  const prices = { ...Object.fromEntries(stories.map((s) => [s.id, s.price])), [PUZZLE_ID]: settings.puzzlePrice, [STICKERS_ID]: settings.stickersPrice };
   return <CheckoutForm prices={prices} />;
 }

@@ -4,7 +4,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { PublicSettings } from "@/lib/settings";
 import { makeT, type Lang, type Messages, type TFunction } from "@/i18n/dict";
 import { formatPrice as fp } from "@/lib/format";
-import { PUZZLE_TITLES } from "@/lib/constants";
+import { isBook, PUZZLE_TITLES, STICKERS_TITLES, type StickerPack } from "@/lib/constants";
 import { track } from "@/lib/track";
 
 export type CartPhoto = { id: string; thumb: string };
@@ -15,7 +15,7 @@ export type CartItem = {
   slug: string;
   titles: { fr: string; ar: string };
   coverUrl: string;
-  audience: "kids" | "couples" | "puzzle";
+  audience: "kids" | "couples" | "puzzle" | "stickers";
   unitPrice: number;
   quantity: number;
   personalization: {
@@ -28,6 +28,8 @@ export type CartItem = {
     /** puzzle : le sens et le cadrage de la photo */
     format?: "landscape" | "portrait";
     crop?: string;
+    /** stickers : pour qui */
+    pack?: StickerPack;
   };
   photos: CartPhoto[];
 };
@@ -111,7 +113,7 @@ export function ShopProvider({
     // elle refait le même livre, avec la même photo : on le remplace, on n'en ajoute pas un deuxième.
     // le même prénom ne suffit pas : deux cousins peuvent s'appeler pareil, et le premier livre disparaîtrait sans rien dire
     const hero = (i: Omit<CartItem, "lineId">) => (i.personalization.heroName ?? "").trim().toLowerCase();
-    const same = item.audience === "puzzle" ? undefined : items.find((i) => i.storyId === item.storyId && hero(i) === hero(item) && i.photos.some((p) => item.photos.some((q) => q.id === p.id)));
+    const same = !isBook(item.audience) ? undefined : items.find((i) => i.storyId === item.storyId && hero(i) === hero(item) && i.photos.some((p) => item.photos.some((q) => q.id === p.id)));
     // site ouvert en http (essai depuis un téléphone sur le Wi-Fi) : randomUUID n'existe pas, le bouton ne ferait rien
     const lineId = same?.lineId ?? crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
     // le mot des parents déjà écrit reste, si elle n'en écrit pas un autre
@@ -178,12 +180,13 @@ export function useShop() {
 
 export function itemTitle(item: Pick<CartItem, "titles" | "audience">, lang: Lang) {
   if (item.audience === "puzzle") return PUZZLE_TITLES[lang];
+  if (item.audience === "stickers") return STICKERS_TITLES[lang];
   return lang === "ar" ? item.titles.ar || item.titles.fr : item.titles.fr;
 }
 
-/** Où modifier cet article (livre ou puzzle) */
+/** Où modifier cet article (livre, puzzle ou stickers) */
 export function itemEditHref(item: Pick<CartItem, "audience" | "slug" | "lineId">) {
-  return `${item.audience === "puzzle" ? "/puzzle" : `/histoires/${item.slug}`}?modifier=${item.lineId}`;
+  return `${item.audience === "puzzle" ? "/puzzle" : item.audience === "stickers" ? "/stickers" : `/histoires/${item.slug}`}?modifier=${item.lineId}`;
 }
 
 /** "Adam" ou "Yasmine & Karim" (vide pour un puzzle sans prénom) */
