@@ -45,7 +45,7 @@ export function Products({ custom, deux = false }: { custom: number | null; /** 
     <div className={cn(css.pair, n === 1 && css.alone, n === 3 && css.trio, n > 1 && deux && css.deux)}>
       {puzzle && <Product href="/puzzle" img={PUZZLE_PICTURE(lang)} y="4%" alt={t("pz.shot_1")} title={t("pz.nav")} price={price(settings.puzzlePrice)} text={t("pz.card_say")} cta={t("pz.choose")} court={t("card.choose")} />}
       {stickers && <Product href="/stickers" img={STICKERS_PICTURE()} y="50%" alt={t("st.shot_love")} title={t("st.nav")} price={price(settings.stickersPrice)} text={t("st.card_say")} cta={t("st.cta")} court={t("card.choose")} />}
-      {custom !== null && <Product href="/sur-mesure" img={CUSTOM_PICTURE} y="72%" alt={t("cu.alt")} title={t("cu.card")} price={t("cu.from", { price: price(custom) })} text={t("cu.say")} cta={t("cu.cta")} court={t("card.choose")} />}
+      {custom !== null && <Product href="/sur-mesure" img={CUSTOM_PICTURE} y="72%" alt={t("cu.alt")} title={t("cu.card")} price={price(custom)} text={t("cu.say")} cta={t("cu.cta")} court={t("card.choose")} />}
     </div>
   );
 }

@@ -1,17 +1,24 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/session-token";
 import { OLD_HOST, SITE_URL } from "@/lib/site";
+import { botName } from "@/lib/sources";
 
 /** Même nom que LANG_COOKIE (src/i18n/server.ts), recopié ici pour ne pas charger le serveur */
 const LANG_COOKIE = "ld_lang";
 
-export async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
   if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/admin/")) return adminGuard(request);
   if (/^\/(api|media)\//.test(pathname)) return NextResponse.next();
   // une seule adresse pour Google et pour les liens partagés (l'admin et les envois restent où ils sont)
   if (request.headers.get("host") === OLD_HOST && !SITE_URL.endsWith(OLD_HOST)) return NextResponse.redirect(`${SITE_URL}${pathname}${request.nextUrl.search}`, 308);
-  if (pathname.startsWith("/og/")) return NextResponse.next();
+  if (/^\/(og|go)\//.test(pathname)) return NextResponse.next();
+  // Google, Bing, ChatGPT… lisent une page : on le compte (Admin → Visiteurs), sans les faire attendre
+  const ua = request.headers.get("user-agent") ?? "";
+  if (botName(ua) && request.method === "GET") {
+    event.waitUntil(fetch(new URL(`/api/passage?p=${encodeURIComponent(pathname)}`, request.nextUrl.origin), { method: "POST", headers: { "user-agent": ua }, signal: AbortSignal.timeout(4000) }).catch(() => {}));
+  }
+  if (/\.(txt|xml)$/.test(pathname)) return NextResponse.next();
   return readyPage(request);
 }
 
@@ -71,5 +78,5 @@ async function adminGuard(request: NextRequest) {
 
 export const config = {
   // toutes les pages, sauf les fichiers (images, robots.txt, sitemap.xml…) et les ressources Next
-  matcher: ["/((?!_next/|.*\\.[a-zA-Z0-9]+$).*)"],
+  matcher: ["/((?!_next/|.*\\.[a-zA-Z0-9]+$).*)", "/llms.txt", "/llms-full.txt", "/sitemap.xml", "/catalogue.xml"],
 };

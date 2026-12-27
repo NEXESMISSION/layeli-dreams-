@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   BookOpen,
+  ChartNoAxesColumn,
+  Link2,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -34,6 +36,8 @@ export function AdminNav({ name, role, newOrders, unread, newCustom }: Props) {
     { href: "/admin/messages", label: "Messages", short: "Messages", icon: MessageSquare, badge: unread },
   ];
   const more: Item[] = [
+    { href: "/admin/visiteurs", label: "Visiteurs", icon: ChartNoAxesColumn },
+    { href: "/admin/liens", label: "Liens", icon: Link2 },
     { href: "/admin/histoires", label: "Histoires", icon: BookOpen },
     ...(role === "admin"
       ? [

@@ -15,6 +15,7 @@ import { safe, useTyped } from "@/lib/safe-action";
 import { customerSchema, firstErrors, CUSTOMER_FIELDS } from "@/lib/validation";
 import { cn } from "@/lib/format";
 import type { PackStory } from "@/lib/pack-stories";
+import { note } from "@/lib/measure";
 import { track } from "@/lib/track";
 import { usePath } from "@/lib/use-path";
 import { BrandIcon, Lili } from "@/components/icons";
@@ -123,6 +124,7 @@ export function CheckoutForm({ prices, stories }: { prices: Record<string, numbe
 
   function showErrors(e: Record<string, string>) {
     setErrors(e);
+    for (const f of CUSTOMER_FIELDS) if (e[f]) note("refused", { name: f });
     const first = CUSTOMER_FIELDS.find((f) => e[f]);
     if (!first) return;
     requestAnimationFrame(() => {

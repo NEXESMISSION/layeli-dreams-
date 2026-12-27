@@ -13,6 +13,7 @@ import { sendMetaEvent } from "@/lib/meta-capi";
 import { alertTeam } from "@/lib/alerts";
 import { formatPrice } from "@/lib/format";
 import { packDiscount, type PackRates } from "@/lib/pack";
+import { linkOrder } from "@/lib/visits";
 
 /**
  * Les messages renvoyés sont des clés de traduction (src/i18n/dict.ts).
@@ -195,6 +196,8 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
     select: { id: true },
   });
 
+  await linkOrder(code);
+
   // « Sarra · Sakiet Ezzit, Sfax / 2 × Mon petit dragon (à colorier), Puzzle photo 120 pièces »
   const books = new Map<string, number>();
   for (const i of order.items.create) {
@@ -282,7 +285,7 @@ export async function requestCustomStory(_prev: CustomRequestState, formData: Fo
     icon: "✨",
     phone: parsed.data.phone,
     what: "Demande sur mesure",
-    body: `${parsed.data.name} · ${parsed.data.channel === "whatsapp" ? "à suivre sur WhatsApp" : "à appeler"}`,
+    body: `${parsed.data.name} · ${parsed.data.channel === "whatsapp" ? "à suivre sur WhatsApp" : "à appeler"}${parsed.data.note ? `\n« ${parsed.data.note.slice(0, 500)}${parsed.data.note.length > 500 ? "…" : ""} »` : ""}`,
     url: "/admin/sur-mesure",
     tag: code,
   });

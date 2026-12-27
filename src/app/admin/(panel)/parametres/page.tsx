@@ -6,7 +6,7 @@ import { telegramChat } from "@/lib/telegram";
 import { millimesToDt } from "@/lib/format";
 import { PageHeader } from "@/components/admin/ui";
 import { FieldError, StatefulForm, SubmitButton } from "@/components/admin/forms";
-import { notifySearchEngines, saveShopSettings, saveTelegram } from "@/app/admin/actions";
+import { notifySearchEngines, saveShopSettings, saveTelegram, testMeta } from "@/app/admin/actions";
 
 export const metadata = { title: "Paramètres" };
 
@@ -55,6 +55,8 @@ export default async function SettingsPage() {
           <Field label="Email" name="email" defaultValue={s.email} placeholder="contact@…" type="email" />
           <Field label="Lien Instagram" name="instagram" defaultValue={s.instagram} placeholder="https://instagram.com/…" />
           <Field label="Lien Facebook" name="facebook" defaultValue={s.facebook} placeholder="https://facebook.com/…" />
+          <Field label="Lien TikTok" name="tiktok" defaultValue={s.tiktok} placeholder="https://www.tiktok.com/@…" />
+          <Field label="Fiche Google Maps" name="googleMaps" defaultValue={s.googleMaps} placeholder="https://maps.app.goo.gl/…" hint="Google et les IA comprennent alors que c'est bien vous." />
         </section>
 
         <section className="a-card grid gap-4 p-5 sm:grid-cols-2" id="puzzle">
@@ -139,6 +141,22 @@ export default async function SettingsPage() {
         <div className="sticky bottom-20 z-10 lg:bottom-4">
           <SubmitButton className="a-btn-primary min-h-12 w-full shadow-lift">Enregistrer les paramètres</SubmitButton>
         </div>
+      </StatefulForm>
+
+      <StatefulForm action={testMeta} className="a-card mt-4 p-5">
+        <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold"><Megaphone className="size-4 text-night-400" /> Pixel Facebook : où en est-on ?</h2>
+        <ol className="mt-3 space-y-2 text-sm">
+          {[
+            [Boolean(s.metaPixelId), "ID du pixel", "Gestionnaire d'événements → votre pixel → Paramètres. Collez-le plus haut."],
+            [Boolean(capi), "Jeton de l'API Conversions", "Même page, plus bas : « Générer un token d'accès ». Le site envoie alors les ventes même si le téléphone bloque le pixel."],
+          ].map(([ok, name, how]) => (
+            <li key={String(name)} className="flex gap-2.5">
+              <span className={ok ? "font-extrabold text-emerald-700" : "font-extrabold text-coral-600"}>{ok ? "✓" : "✕"}</span>
+              <span><b>{name}</b>{!ok && <span className="block text-muted">{how}</span>}</span>
+            </li>
+          ))}
+        </ol>
+        {s.metaPixelId && capi && <SubmitButton className="a-btn-primary mt-4">Envoyer un essai à Facebook</SubmitButton>}
       </StatefulForm>
 
       <StatefulForm action={notifySearchEngines} className="a-card mt-4 p-5">

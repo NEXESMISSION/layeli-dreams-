@@ -123,7 +123,8 @@ export const customRequestSchema = z.object({
   forWhom: z.enum(CUSTOM_FOR_WHOM, { error: "err.sm_who" }),
   name: z.string({ error: "err.name1" }).trim().min(2, "err.name1").max(60),
   phone: tnPhone,
-  note: opt(300),
+  // l'histoire racontée, aussi longue qu'elle veut
+  note: opt(4000),
   channel: z.enum(["whatsapp", "call"]),
 });
 

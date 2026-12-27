@@ -3,6 +3,7 @@ import { openLists } from "./catalog";
 import { db } from "./db";
 import { hasPack, type PackRates } from "./pack";
 import { getSettings } from "./settings";
+import { IDEES } from "@/content/idees";
 import { SITE_URL, absUrl, withLang } from "./site";
 
 /**
@@ -25,6 +26,8 @@ export function publicPaths(active: { slug: string; audience: string; custom: bo
     ...(puzzlePrice > 0 ? ["/puzzle"] : []),
     ...(stickersPrice > 0 ? ["/stickers"] : []),
     ...(books.length < active.length ? ["/sur-mesure"] : []),
+    "/idees",
+    ...IDEES.map((i) => `/idees/${i.slug}`),
     "/questions",
     "/livraison",
     "/contact",

@@ -4,16 +4,19 @@ import { startTransition, useActionState, useEffect, useRef, useState } from "re
 import { Loader2, PhoneCall } from "lucide-react";
 import { requestCustomStory, type CustomRequestState } from "@/app/actions";
 import { useShop } from "./ShopProvider";
-import { trackContactClick } from "./ContactFab";
 import { ErrorText } from "./ErrorText";
 import { Lili, WhatsAppIcon } from "@/components/icons";
 import { cn, normalizeTnPhone, prettyPhone, whatsappLink } from "@/lib/format";
+import { note } from "@/lib/measure";
 import { safe, useTyped } from "@/lib/safe-action";
 import { track } from "@/lib/track";
 
 const send = safe(requestCustomStory);
 
-/** Demande d'histoire sur mesure : un prénom, un numéro, « Appelez-moi ». L'histoire se raconte au téléphone. */
+/**
+ * Histoire sur mesure : elle l'écrit en quelques mots (si elle veut), son prénom, son numéro, et la suite se passe sur WhatsApp.
+ * La demande est gardée dans l'admin d'abord : si WhatsApp ne s'ouvre pas, rien n'est perdu, on lui écrit.
+ */
 export function CustomRequestForm() {
   const { t, settings } = useShop();
   const [state, action, pending] = useActionState<CustomRequestState, FormData>(send, {});
@@ -22,19 +25,30 @@ export function CustomRequestForm() {
   const message = useTyped(form, state, "sur-mesure");
 
   useEffect(() => {
-    if (state.ok && state.code) track({ type: "lead", id: state.code });
+    if (state.ok && state.code) {
+      track({ type: "lead", id: state.code });
+      // sur téléphone, l'application s'ouvre toute seule ; sinon le bouton est là
+      if (state.channel === "whatsapp" && settings.whatsapp && matchMedia("(pointer: coarse)").matches) window.location.href = chat(state.code);
+    }
     if (state.errors) show(state.errors);
   }, [state]);
 
+  /** Son histoire, déjà écrite dans la conversation */
+  const told = useRef({ name: "", note: "" });
+  const chat = (code: string) => whatsappLink(settings.whatsapp, [t("sm.wa_msg", { name: told.current.name, code }), told.current.note.slice(0, 1500), t("sm.wa_photos")].filter(Boolean).join("\n\n"));
+
   function show(e: Record<string, string>) {
     setErrors(e);
+    for (const f of Object.keys(e)) note("refused", { name: f });
     const first = ["name", "phone"].find((k) => e[k]);
     if (first) document.getElementById(`sm-${first}`)?.focus();
   }
 
   function onSubmit(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
-    const data = new FormData(ev.currentTarget);
+    // le bouton touché dit comment elle veut continuer
+    const data = new FormData(ev.currentTarget, (ev.nativeEvent as SubmitEvent).submitter);
+    told.current = { name: String(data.get("name") ?? "").trim(), note: String(data.get("note") ?? "").trim() };
     // ce qui manque se voit tout de suite, sans attendre le serveur
     const e: Record<string, string> = {};
     if (String(data.get("name") ?? "").trim().length < 2) e.name = "err.name1";
@@ -45,7 +59,19 @@ export function CustomRequestForm() {
   }
 
   if (state.ok && state.code) {
-    const [before, after = ""] = t("sm.done_call", { phone: "\u0000" }).split("\u0000");
+    const wa = state.channel === "whatsapp";
+    if (wa && settings.whatsapp)
+      return (
+        <div className="animate-step rounded-3xl bg-white p-5 text-center shadow-soft" role="status">
+          <Lili pose="joy" className="mx-auto size-24" />
+          <p className="mt-2 font-display text-2xl font-semibold">{t("sm.done_title")}</p>
+          <p className="mt-1 text-[15.5px] text-balance text-ink/80">{t("sm.done_open")}</p>
+          <a href={chat(state.code)} target="_blank" rel="noopener noreferrer" className="btn mt-4 min-h-14 w-full bg-[#0f7a3d] text-[17px] text-white">
+            <WhatsAppIcon className="size-6" /> {t("sm.wa_open")}
+          </a>
+        </div>
+      );
+    const [before, after = ""] = t(wa ? "sm.done_wa" : "sm.done_call", { phone: "\u0000" }).split("\u0000");
     return (
       <div className="flex animate-step items-center gap-4 rounded-3xl bg-white p-5 shadow-soft" role="status">
         <Lili pose="joy" className="size-24" />
@@ -65,11 +91,14 @@ export function CustomRequestForm() {
 
   return (
     // `action` : un appui avant que la page réponde n'est pas perdu, React l'envoie dès qu'il est prêt
-    <form ref={form} action={action} onSubmit={onSubmit} noValidate className="space-y-4">
+    <form ref={form} action={action} onSubmit={onSubmit} noValidate className="space-y-4 bas:space-y-3">
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-      {/* le reste (pour qui, les souvenirs, les photos) se dit au téléphone */}
       <input type="hidden" name="forWhom" value="other" />
-      <input type="hidden" name="channel" value="call" />
+
+      <div>
+        <label htmlFor="sm-note" className="label text-[15px]">{t("sm.story")}</label>
+        <textarea id="sm-note" name="note" rows={4} maxLength={4000} placeholder={t("sm.story_ph")} className="field min-h-32 resize-y text-[16.5px] leading-relaxed bas:min-h-24" />
+      </div>
 
       <div>
         <label htmlFor="sm-name" className="label text-[15px]">{t("sm.name")}</label>
@@ -98,20 +127,12 @@ export function CustomRequestForm() {
 
       {message && <p role="alert" className="rounded-2xl bg-coral-50 px-4 py-3 text-center text-sm font-bold text-coral-700">{t(message)}</p>}
 
-      <button type="submit" disabled={pending} className="btn-primary min-h-14 w-full text-[17px]">
-        {pending ? <Loader2 className="size-5 animate-spin" /> : <PhoneCall className="size-5" />} {t("sm.btn_call")}
+      <button type="submit" name="channel" value="whatsapp" disabled={pending} className="btn min-h-14 w-full bg-[#0f7a3d] text-[17px] text-white shadow-[0_8px_20px_-8px_rgb(15_122_61/0.6)]">
+        {pending ? <Loader2 className="size-5 animate-spin" /> : <WhatsAppIcon className="size-6" />} {t("sm.btn_wa")}
       </button>
-      {settings.whatsapp && (
-        <a
-          href={whatsappLink(settings.whatsapp, t("contact.wa_text"))}
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => trackContactClick("wa")}
-          className="flex items-center justify-center gap-2 text-[15px] font-bold text-ink/70"
-        >
-          <WhatsAppIcon className="size-5 text-[#25D366]" /> {t("cu.wa")}
-        </a>
-      )}
+      <button type="submit" name="channel" value="call" disabled={pending} className="mx-auto flex min-h-11 items-center justify-center gap-2 px-4 text-[15px] font-bold text-ink/70">
+        <PhoneCall className="size-4" /> {t("sm.or_call")}
+      </button>
     </form>
   );
 }

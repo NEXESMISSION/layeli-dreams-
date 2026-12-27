@@ -16,7 +16,7 @@ export async function generateMetadata({ params }: LangProps): Promise<Metadata>
   return pageMeta({ title: t("seo.custom_title"), description: t("seo.custom_desc"), path: "/sur-mesure", lang, image: shareImage("sur-mesure", lang) });
 }
 
-/** Histoire sur mesure. Un seul but : un prénom et un numéro. Tout le reste se dit au téléphone. */
+/** Histoire sur mesure, au même prix que les autres. Elle la raconte ici en quelques mots, ou sur WhatsApp : on écrit et on dessine le reste. */
 export default async function CustomStoryPage({ params }: LangProps) {
   const [story, { t, lang }] = await Promise.all([db.story.findFirst({ where: { custom: true, active: true } }), i18nFor(params)]);
   if (!story) redirect("/histoires");
@@ -42,7 +42,7 @@ export default async function CustomStoryPage({ params }: LangProps) {
         }
         title={t("cu.title")}
         text={t("cu.text")}
-        price={t("custom.from", { price: formatPrice(story.price, lang) })}
+        price={formatPrice(story.price, lang)}
       >
         <CustomRequestForm />
       </ProductLayout>

@@ -11,6 +11,7 @@ import { formatDate, formatPrice, millimesToDt, prettyPhone, telLink, whatsappLi
 import { PARENTS_WORDS, parsePersonalization, personalizationLines, STICKER_WORDS } from "@/lib/orders";
 import { PageHeader, StatusBadge } from "@/components/admin/ui";
 import { FieldError, StatefulForm, SubmitButton } from "@/components/admin/forms";
+import { Journey, spell } from "@/components/admin/Journey";
 import { WhatsAppIcon } from "@/components/icons";
 import { Pic } from "@/components/Pic";
 import { STICKERS_PICTURE } from "@/lib/images";
@@ -52,6 +53,10 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
     getSettings(),
   ]);
   if (!order) notFound();
+  // toutes les visites de la personne avant sa commande (un numéro au hasard, rangé avec la commande)
+  const own = await db.visit.findFirst({ where: { orderCode: order.code }, select: { visitor: true } });
+  const [visits, names] = own ? await Promise.all([db.visit.findMany({ where: { visitor: own.visitor, startedAt: { lte: new Date(+order.createdAt + 60_000) } }, orderBy: { startedAt: "desc" }, take: 6, include: { hits: { orderBy: { at: "asc" }, take: 120 } } }), db.story.findMany({ where: {}, select: { slug: true, title: true } })]) : [[], []];
+  const titles = new Map([...names.map((x) => [x.slug, x.title] as const), ["puzzle-photo", "Puzzle photo"], ["pack-stickers", "Pack de stickers"]]);
 
   const status = order.status as OrderStatus;
   const idx = FLOW.indexOf(status);
@@ -265,6 +270,24 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           </section>
 
           {/* Historique & notes */}
+          {visits.length > 0 && (
+            <section className="a-card p-5">
+              <h2 className="font-sans text-[15px] font-extrabold tracking-normal">Comment cette commande est arrivée</h2>
+              <p className="mt-0.5 text-sm text-muted">
+                {visits.length > 1 ? `${visits.length} visites avant de commander. ` : "Commandé dès la première visite. "}
+                D&apos;abord par <b className="text-ink">{visits.at(-1)!.source}{visits.at(-1)!.campaign ? ` · ${visits.at(-1)!.campaign}` : ""}</b>
+              </p>
+              <div className="mt-3 space-y-2">
+                {visits.map((v, i) => (
+                  <details key={v.id} open={i === 0}>
+                    <summary className="cursor-pointer py-1 text-sm font-bold">{formatDate(v.startedAt)} · {v.source} · {spell(v.seconds)}</summary>
+                    <div className="pt-1.5 pb-2"><Journey visit={v} titles={titles} /></div>
+                  </details>
+                ))}
+              </div>
+            </section>
+          )}
+
           <section className="a-card p-5">
             <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold"><StickyNote className="size-4 text-night-400" /> Notes & historique</h2>
             <form action={addOrderNote} className="mt-3 flex gap-2">

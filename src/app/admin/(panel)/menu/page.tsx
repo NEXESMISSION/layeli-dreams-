@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, ChevronRight, ExternalLink, LogOut, Settings, UserCircle, Users } from "lucide-react";
+import { BookOpen, ChartNoAxesColumn, Link2, ChevronRight, ExternalLink, LogOut, Settings, UserCircle, Users } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/ui";
 import { logout } from "@/app/admin/actions";
@@ -9,6 +9,8 @@ export const metadata = { title: "Menu" };
 export default async function MenuPage() {
   const me = await requireUser();
   const items = [
+    { href: "/admin/visiteurs", label: "Visiteurs", text: "Qui vient, d'où, ce qui vend, où ça bloque", icon: ChartNoAxesColumn },
+    { href: "/admin/liens", label: "Liens", text: "Un lien par réseau, pour vos pubs et le catalogue", icon: Link2 },
     { href: "/admin/histoires", label: "Histoires", text: "Catalogue, prix, couvertures, version arabe", icon: BookOpen },
     ...(me.role === "admin"
       ? [

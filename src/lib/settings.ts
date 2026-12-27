@@ -11,6 +11,9 @@ export type ShopSettings = PackRates & {
   email: string;
   instagram: string;
   facebook: string;
+  tiktok: string;
+  /** la fiche Google Maps, quand elle existe */
+  googleMaps: string;
   address: string;
   /** millimes */
   deliveryFee: number;
@@ -49,6 +52,8 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   email: "",
   instagram: "https://www.instagram.com/layeli.dreams/",
   facebook: "https://www.facebook.com/profile.php?id=61587092615241",
+  tiktok: "",
+  googleMaps: "",
   address: "Sfax, Tunisie",
   deliveryFee: 8000,
   freeDeliveryFrom: 150000,

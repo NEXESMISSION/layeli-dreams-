@@ -72,7 +72,7 @@ export default async function ShopLayout({ children, params }: LangProps & { chi
         ...(phone
           ? { contactPoint: [{ "@type": "ContactPoint", contactType: "customer service", telephone: phone, areaServed: "TN", availableLanguage: ["French", "Arabic"] }] }
           : {}),
-        sameAs: [settings.instagram, settings.facebook].filter(Boolean),
+        sameAs: [settings.instagram, settings.facebook, settings.tiktok, settings.googleMaps].filter(Boolean),
       },
       {
         "@type": "WebSite",

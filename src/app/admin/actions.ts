@@ -16,6 +16,7 @@ import { COURIER_TOKEN_KEY, META_CAPI_TOKEN_KEY, saveSettings } from "@/lib/sett
 import { allPublicUrls, pingIndexNow, storyUrls } from "@/lib/indexnow";
 import { createCourierShipment, fetchCourierStatus } from "@/lib/courier";
 import { DEVICE_COOKIE, removeDevice } from "@/lib/alerts";
+import { tryMeta } from "@/lib/meta-capi";
 import { connectTelegram, disconnectTelegram, tell } from "@/lib/telegram";
 
 export type ActionState = { ok?: boolean; message?: string; errors?: Record<string, string> };
@@ -458,6 +459,12 @@ export async function notifySearchEngines(_prev: ActionState): Promise<ActionSta
     : { ok: false, message: "Envoi impossible pour le moment (réessayez plus tard)." };
 }
 
+/** Le pixel Facebook : un essai de bout en bout */
+export async function testMeta(_prev: ActionState): Promise<ActionState> {
+  await requireUser({ admin: true });
+  return tryMeta();
+}
+
 /** Le bot Telegram : le brancher avec sa clé, l'essayer ou le débrancher */
 export async function saveTelegram(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireUser({ admin: true });
@@ -491,6 +498,8 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
       email: z.union([z.literal(""), z.email("Email invalide")]),
       instagram: urlOrEmpty,
       facebook: urlOrEmpty,
+      tiktok: urlOrEmpty,
+      googleMaps: urlOrEmpty,
       address: z.string().trim().max(160),
       deliveryFee: money,
       freeDeliveryFrom: money,
@@ -522,6 +531,8 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
       email: str(fd, "email"),
       instagram: str(fd, "instagram"),
       facebook: str(fd, "facebook"),
+      tiktok: str(fd, "tiktok"),
+      googleMaps: str(fd, "googleMaps"),
       address: str(fd, "address"),
       deliveryFee: str(fd, "deliveryFee"),
       freeDeliveryFrom: str(fd, "freeDeliveryFrom"),

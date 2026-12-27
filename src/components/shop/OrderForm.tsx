@@ -13,6 +13,7 @@ import { INSIDE_PICTURE } from "@/lib/images";
 import { childName, setChildName } from "@/lib/child-name";
 import { keepDraft, readDraft } from "@/lib/draft";
 import { cn } from "@/lib/format";
+import { note } from "@/lib/measure";
 import { useQuery } from "@/lib/use-path";
 
 export type OrderStory = {
@@ -146,6 +147,7 @@ export function useOrder(story: OrderStory, editable = false) {
     if (photos.length < min) e.photo = couples ? t("err.photo_two") : min > 1 ? t("err.photo_min", { n: min }) : n ? t("err.photo_of", { name: n }) : t("err.photo");
     setErrors(e);
     const first = Object.keys(e)[0];
+    for (const f of Object.keys(e)) note("refused", { name: f });
     if (first) {
       const el = document.getElementById(`o-${first}`);
       el?.scrollIntoView({ behavior: "smooth", block: "center" });

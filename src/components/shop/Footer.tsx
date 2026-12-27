@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Logo, WhatsAppIcon, InstagramIcon, FacebookIcon } from "@/components/icons";
+import { Logo, WhatsAppIcon, InstagramIcon, FacebookIcon, TikTokIcon } from "@/components/icons";
 import type { PublicSettings } from "@/lib/settings";
 import { whatsappLink } from "@/lib/format";
 import { hasPack } from "@/lib/pack";
@@ -14,6 +14,7 @@ export async function Footer({ settings, custom }: { settings: PublicSettings; /
     ...(settings.puzzlePrice > 0 ? [["/puzzle", t("nav.puzzle")]] : []),
     ...(settings.stickersPrice > 0 ? [["/stickers", t("nav.stickers")]] : []),
     ...(custom ? [["/sur-mesure", t("custom.nav")]] : []),
+    ["/idees", t("id.title")],
     ["/livraison", t("nav.ship")],
     ["/contact", t("nav.contact")],
   ];
@@ -21,6 +22,7 @@ export async function Footer({ settings, custom }: { settings: PublicSettings; /
     { href: settings.whatsapp && whatsappLink(settings.whatsapp), label: "WhatsApp", icon: <WhatsAppIcon />, cls: "bg-[#25D366] text-white" },
     { href: settings.instagram, label: "Instagram", icon: <InstagramIcon />, cls: "bg-sand text-ink" },
     { href: settings.facebook, label: "Facebook", icon: <FacebookIcon />, cls: "bg-sand text-ink" },
+    { href: settings.tiktok, label: "TikTok", icon: <TikTokIcon />, cls: "bg-sand text-ink" },
   ].filter((s) => s.href);
 
   return (

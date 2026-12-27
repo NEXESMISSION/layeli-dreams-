@@ -50,6 +50,14 @@ export function FacebookIcon({ className = "size-5" }: P) {
   );
 }
 
+export function TikTokIcon({ className = "size-5" }: P) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M16.6 3h-3.1v12.3a2.6 2.6 0 1 1-2.6-2.6c.27 0 .53.04.78.12V9.65a5.8 5.8 0 0 0-.78-.05 5.7 5.7 0 1 0 5.7 5.7V9.05A7.3 7.3 0 0 0 20.8 10.4V7.3a4.3 4.3 0 0 1-4.2-4.3z" />
+    </svg>
+  );
+}
+
 export function Stars({ className = "" }: P) {
   return (
     <svg viewBox="0 0 120 40" className={className} aria-hidden fill="currentColor">

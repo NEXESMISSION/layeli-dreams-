@@ -17,7 +17,7 @@ const FOR_WHOM: Record<string, string> = {
   family: "👨‍👩‍👧 Sa famille",
   child: "🧒 Son enfant",
   friend: "🎁 Un(e) ami(e)",
-  other: "✨ À voir ensemble au téléphone",
+  other: "",
 };
 
 const STATUS: Record<string, { label: string; cls: string }> = {
@@ -43,7 +43,7 @@ export default async function CustomRequestsPage({ searchParams }: { searchParam
     <>
       <PageHeader
         title="Demandes sur mesure"
-        subtitle="Un prénom et un numéro : rappelez la personne pour construire l'histoire ensemble et récupérer les photos."
+        subtitle="Leur histoire en quelques mots, puis la suite sur WhatsApp ou au téléphone : les détails et les photos."
       />
 
       <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
@@ -69,9 +69,10 @@ export default async function CustomRequestsPage({ searchParams }: { searchParam
           {requests.map((r) => {
             const arabic = r.lang === "ar";
             const first = r.name.split(" ")[0];
+            // elle a déjà raconté son histoire ? On ne la lui redemande pas
             const wa = arabic
-              ? `مرحبًا ${first} 👋 معكم ${settings.shopName} بخصوص قصتكم حسب الطلب (${r.code}). احكوا لنا: لمن هذه القصة؟ وما هي أجمل ذكرياتكم؟ ويمكنكم إرسال الصور هنا 📸`
-              : `Bonjour ${first} 👋 C'est ${settings.shopName}, pour votre histoire sur mesure (${r.code}). Racontez-nous : pour qui est l'histoire, et quels sont vos plus beaux souvenirs ? Vous pouvez aussi envoyer vos photos ici 📸`;
+              ? `مرحبًا ${first} 👋 معكم ${settings.shopName} بخصوص قصتكم حسب الطلب (${r.code}). ${r.note ? "قرأنا ما كتبتم وأعجبنا كثيرًا. أرسلوا لنا هنا صوركم 📸 وأجمل ذكرى تريدونها في القصة." : "احكوا لنا: لمن هذه القصة؟ وما هي أجمل ذكرياتكم؟ ويمكنكم إرسال صوركم هنا 📸"}`
+              : `Bonjour ${first} 👋 C'est ${settings.shopName}, pour votre histoire sur mesure (${r.code}). ${r.note ? "On a bien lu votre histoire. Envoyez-nous vos photos ici 📸 et le souvenir à ne surtout pas oublier." : "Racontez-nous : pour qui est l'histoire, et quels sont vos plus beaux souvenirs ? Vous pouvez aussi envoyer vos photos ici 📸"}`;
             const st = STATUS[r.status] ?? STATUS.new;
             return (
               <li key={r.id} className={cn("a-card p-4", r.status === "new" && "ring-2 ring-coral-200")}>
@@ -88,14 +89,16 @@ export default async function CustomRequestsPage({ searchParams }: { searchParam
                   <span className={cn("shrink-0 rounded-full px-2.5 py-0.5 text-xs font-extrabold ring-1 ring-inset", st.cls)}>{st.label}</span>
                 </div>
 
-                <p className="mt-3 text-[15px] font-extrabold">{FOR_WHOM[r.forWhom] ?? r.forWhom}</p>
-                {r.note && (
-                  <p className="mt-1 rounded-xl bg-gold/15 px-3 py-2 text-sm" dir="auto">
+                {(FOR_WHOM[r.forWhom] ?? r.forWhom) && <p className="mt-3 text-[15px] font-extrabold">{FOR_WHOM[r.forWhom] ?? r.forWhom}</p>}
+                {r.note ? (
+                  <p className="mt-3 rounded-xl bg-gold/15 px-3 py-2 text-[15px] leading-relaxed whitespace-pre-line" dir="auto">
                     « {r.note} »
                   </p>
+                ) : (
+                  <p className="mt-3 text-sm text-muted">Rien d'écrit : demandez-lui de vous la raconter.</p>
                 )}
                 <p className="mt-2 text-xs font-bold text-muted">
-                  Préfère : {r.channel === "whatsapp" ? "WhatsApp (le client a dû vous écrire)" : "être rappelé(e)"} · {formatDate(r.createdAt)}
+                  Préfère : {r.channel === "whatsapp" ? "WhatsApp" : "être rappelé(e)"} · {formatDate(r.createdAt)}
                 </p>
 
                 <div className="mt-3 flex flex-wrap gap-2">

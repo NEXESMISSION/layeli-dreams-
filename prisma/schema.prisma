@@ -176,3 +176,72 @@ model Setting {
   key   String @id
   value String
 }
+
+/// Une visite du site (src/app/api/mesure). Jamais de nom, de téléphone ni d'adresse IP.
+model Visit {
+  id        String   @id
+  /// numéro au hasard gardé par le navigateur : le même à chaque retour
+  visitor   String
+  returning Boolean  @default(false)
+  startedAt DateTime @default(now())
+  lastAt    DateTime @default(now())
+  lang      String   @default("fr")
+  /// mobile | tablet | desktop
+  device    String
+  os        String
+  browser   String
+  country   String?
+  city      String?
+  /// Instagram, Google, ChatGPT, Lien direct…
+  source    String
+  /// pub | social | recherche | ia | lien | direct
+  channel   String
+  campaign  String?
+  content   String?
+  landing   String
+  exit      String
+  pages     Int      @default(0)
+  seconds   Int      @default(0)
+  /// 0 visite, 1 produit vu, 2 panier, 3 commande commencée, 4 commande
+  step      Int      @default(0)
+  orderCode String?
+  /// a demandé une histoire sur mesure, ou touché WhatsApp / Appeler
+  contacted Boolean  @default(false)
+  /// dernier champ de formulaire touché
+  field     String?
+  hits      Hit[]
+
+  @@index([startedAt])
+  @@index([lastAt])
+  @@index([visitor])
+  @@index([orderCode])
+}
+
+model Hit {
+  id      BigInt   @id @default(autoincrement())
+  visitId String
+  visit   Visit    @relation(fields: [visitId], references: [id], onDelete: Cascade)
+  at      DateTime @default(now())
+  /// page | leave | product | cart | checkout | order | lead | contact | field | refused | error | rage | out | speed
+  type    String
+  path    String
+  name    String?
+  /// secondes (leave), millisecondes (speed), millimes (cart, checkout, order)
+  value   Int?
+  /// jusqu'où la page a été descendue, en %
+  scroll  Int?
+
+  @@index([visitId])
+  @@index([type, at])
+}
+
+/// Passages des robots de Google, Bing, ChatGPT… : un compte par jour
+model BotDay {
+  day      String
+  bot      String
+  hits     Int      @default(0)
+  lastAt   DateTime @default(now())
+  lastPath String
+
+  @@id([day, bot])
+}

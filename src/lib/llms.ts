@@ -8,6 +8,7 @@ import { storyGender } from "./catalog";
 import { openCategories } from "./categories";
 import { getFaq } from "./faq";
 import { livreALire } from "@/content/books-v2/lire";
+import { IDEES } from "@/content/idees";
 import { ALSO_KNOWN_AS, SITE_NAME, SITE_URL, absUrl, withLang } from "./site";
 
 /**
@@ -37,6 +38,7 @@ export async function buildLlmsTxt(full: boolean) {
     settings.email && `email ${settings.email}`,
     settings.instagram && `Instagram ${settings.instagram}`,
     settings.facebook && `Facebook ${settings.facebook}`,
+    settings.tiktok && `TikTok ${settings.tiktok}`,
     `formulaire ${absUrl("/contact")}`,
   ].filter(Boolean);
 
@@ -57,7 +59,7 @@ export async function buildLlmsTxt(full: boolean) {
   const out = [
     `# ${SITE_NAME}`,
     "",
-    `> ${SITE_NAME} is a Tunisian online shop (based in ${settings.address || "Tunisia"}) that makes personalized books. Each book comes in two versions at the same price, a coloring book or a full-color story: the child is the hero, drawn with their real face from a photo sent by the parents, and named in the text. ${custom ? `${SITE_NAME} also makes fully custom stories (a couple, a family, a child, a friend): the customer leaves a first name and a phone number, and the story is written together by phone. ` : ""}Delivery everywhere in Tunisia, cash on delivery. Website in French and Arabic.`,
+    `> ${SITE_NAME} is a Tunisian online shop (based in ${settings.address || "Tunisia"}) that makes personalized books. Each book comes in two versions at the same price, a coloring book or a full-color story: the child is the hero, drawn with their real face from a photo sent by the parents, and named in the text. ${custom ? `${SITE_NAME} also makes fully custom stories (a couple, a family, a child, a friend): the customer writes a few words about their story on the website or on WhatsApp, sends photos, and the team writes and draws the book, at the same price as the other books. ` : ""}Delivery everywhere in Tunisia, cash on delivery. Website in French and Arabic.`,
     "",
     "## L'essentiel (français)",
     `- Aussi appelé : ${ALSO_KNOWN_AS.join(", ")}. Site officiel : ${SITE_URL}`,
@@ -71,7 +73,7 @@ export async function buildLlmsTxt(full: boolean) {
     `- Livraison : partout en Tunisie (24 gouvernorats)${settings.courierName ? `, avec ${settings.courierName}` : ""}. Suivi de commande sur ${absUrl("/livraison")}.`,
     `- Commander : 1) ${fr("how.1.t")} ; 2) ${fr("how.2.t")} ; 3) ${fr("how.3.t")}. ${fr("how.3.d")}`,
     `- Plusieurs enfants : ${fr("faq.5.a")}`,
-    ...(custom ? [`- Histoire sur mesure : histoire d'amour, couple, famille, enfant, ami… On laisse son prénom et son numéro sur ${absUrl("/sur-mesure")}, on rappelle, et l'histoire se raconte au téléphone.`] : []),
+    ...(custom ? [`- Histoire sur mesure : histoire d'amour, couple, famille, enfant, ami… ${p(custom.price)}, comme les autres livres. On écrit son histoire en quelques mots sur ${absUrl("/sur-mesure")} (ou sur WhatsApp, ou au téléphone), on envoie ses photos, et Layeli Dreams l'écrit et la dessine.`] : []),
     ...(settings.puzzlePrice > 0 ? [`- Puzzle photo : la photo du client en puzzle de 120 pièces (20 × 29 cm), dans sa boîte, ${p(settings.puzzlePrice)}. Aperçu en direct sur ${absUrl("/puzzle")}.`] : []),
     ...(settings.stickersPrice > 0 ? [`- Pack de stickers personnalisés : 12 stickers découpés, faits avec les photos et les mots du client, pour des amoureux, des amis ou un moment à garder, ${p(settings.stickersPrice)} : ${absUrl("/stickers")}.`] : []),
     ...(hasPack(settings) ? [`- Pack : la remise dépend du nombre d'histoires dans la commande, sans code. 2 histoires : -${packRate(2, settings)} %, 3 : -${packRate(3, settings)} %, 4 et plus : -${packRate(4, settings)} %. ${absUrl("/pack")}`] : []),
@@ -97,11 +99,14 @@ export async function buildLlmsTxt(full: boolean) {
     "",
     ...(books.some((s) => s.audience === "couples") ? ["## Histoires pour couples", ...books.filter((s) => s.audience === "couples").map(line), ""] : []),
     ...(custom
-      ? ["## Sur mesure", `- [${custom.title}](${absUrl("/sur-mesure")}) : ${custom.tagline} — à partir de ${p(custom.price)}`, ""]
+      ? ["## Sur mesure", `- [${custom.title}](${absUrl("/sur-mesure")}) : ${custom.tagline} — ${p(custom.price)}`, ""]
       : []),
   ];
 
+  // de quoi répondre à « quel cadeau pour… ? »
+  out.push("## Idées cadeaux", ...IDEES.map((i) => `- [${i.fr.titre}](${absUrl(`/idees/${i.slug}`)}) : ${i.fr.desc}`), "", "## أفكار هدايا", ...IDEES.map((i) => `- [${i.ar.titre}](${absUrl(withLang(`/idees/${i.slug}`, "ar"))}): ${i.ar.desc}`), "");
   if (full) {
+    for (const i of IDEES) for (const l of ["fr", "ar"] as const) out.push(`### ${i[l].titre}`, i[l].intro, "", ...i[l].qa.map(([q, a]) => `- ${q} ${a}`), "");
     out.push("## Détail de chaque histoire", "", ...books.map((s) => detail(s) + "\n"));
     out.push("## Questions fréquentes", "");
     for (const { q, a } of faqFr) out.push(`### ${q}`, a, "");

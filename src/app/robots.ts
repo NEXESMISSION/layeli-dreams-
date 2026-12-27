@@ -23,6 +23,17 @@ const AI_BOTS = [
   "meta-externalagent",
   "DuckAssistBot",
   "MistralAI-User",
+  "Google-CloudVertexBot",
+  "GoogleOther",
+  "Applebot",
+  "Amazonbot",
+  "meta-webindexer",
+  "meta-externalfetcher",
+  "facebookexternalhit",
+  "YouBot",
+  "PetalBot",
+  "Bytespider",
+  "cohere-ai",
   "CCBot",
 ];
 

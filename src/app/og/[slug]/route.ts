@@ -1,5 +1,6 @@
 import sharp from "sharp";
 import { db } from "@/lib/db";
+import { CUSTOM_PICTURE, PUZZLE_PICTURE, STICKERS_PICTURE } from "@/lib/images";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -37,6 +38,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ slug: st
   const origin = new URL(req.url).origin;
   // l'ancienne image de l'accueil, encore dans des liens partagés
   if (slug === "layeli") return Response.redirect(new URL("/partage/accueil-fr.jpg", origin), 308);
+
+  // ?carre=1 : l'image d'un produit dans le catalogue Facebook et Instagram, carrée, en JPEG (ils ne lisent pas le WebP partout)
+  if (new URL(req.url).searchParams.has("carre")) {
+    const own = { "puzzle-photo": PUZZLE_PICTURE("fr"), "pack-stickers": STICKERS_PICTURE(), "histoire-sur-mesure": CUSTOM_PICTURE }[slug];
+    const url = own ?? (await db.story.findUnique({ where: { slug }, select: { coverUrl: true } }))?.coverUrl;
+    const picture = url && (await load(url, origin).catch(() => null));
+    if (!picture) return new Response("Not found", { status: 404 });
+    const square = await sharp(picture).resize(1080, 1080, { fit: "cover" }).flatten({ background: "#ffffff" }).jpeg({ quality: 86, mozjpeg: true }).toBuffer();
+    return new Response(new Uint8Array(square), { headers: { "Content-Type": "image/jpeg", "Cache-Control": "public, max-age=3600, s-maxage=86400" } });
+  }
 
   const story = await db.story.findUnique({ where: { slug }, select: { coverUrl: true, active: true } });
   if (!story?.active) return new Response("Not found", { status: 404 });
