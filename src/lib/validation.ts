@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { GOVERNORATES, isBook, MAX_PHOTOS_PER_ITEM, MAX_WORDS, STICKER_PACKS, STICKERS_ID } from "./constants";
+import { GOVERNORATES, INSIDES, isBook, MAX_PHOTOS_PER_ITEM, MAX_WORDS, STICKER_PACKS, STICKERS_ID } from "./constants";
 import { normalizeTnPhone } from "./format";
 
 /**
@@ -70,6 +70,8 @@ export const personalizationSchema = z.object({
   specialDate: opt(40),
   /** le mot des parents, imprimé sur la dernière page */
   dedication: words,
+  /** livre : à colorier, ou juste l'histoire en couleur ; absent d'un panier d'avant ce choix */
+  inside: z.enum(INSIDES).optional(),
   /* puzzle photo : le sens et le cadrage choisis par le client (en %, comme object-position) */
   format: z.enum(["landscape", "portrait"]).optional(),
   /** stickers : pour des amoureux, des amis, ou des moments ; leurs mots sont dans `dedication` */

@@ -1,4 +1,5 @@
 import "server-only";
+import { hasPack, packRate } from "./pack";
 import { db } from "./db";
 import { getSettings } from "./settings";
 import { formatPrice, prettyPhone, priceRange } from "./format";
@@ -56,12 +57,12 @@ export async function buildLlmsTxt(full: boolean) {
   const out = [
     `# ${SITE_NAME}`,
     "",
-    `> ${SITE_NAME} is a Tunisian online shop (based in ${settings.address || "Tunisia"}) that makes personalized books. Each children's book is both a story and a coloring book: the child is the hero, drawn with their real face from a photo sent by the parents, and named in the text. ${custom ? `${SITE_NAME} also makes fully custom stories (a couple, a family, a child, a friend): the customer leaves a first name and a phone number, and the story is written together by phone. ` : ""}Delivery everywhere in Tunisia, cash on delivery. Website in French and Arabic.`,
+    `> ${SITE_NAME} is a Tunisian online shop (based in ${settings.address || "Tunisia"}) that makes personalized books. Each book comes in two versions at the same price, a coloring book or a full-color story: the child is the hero, drawn with their real face from a photo sent by the parents, and named in the text. ${custom ? `${SITE_NAME} also makes fully custom stories (a couple, a family, a child, a friend): the customer leaves a first name and a phone number, and the story is written together by phone. ` : ""}Delivery everywhere in Tunisia, cash on delivery. Website in French and Arabic.`,
     "",
     "## L'essentiel (français)",
     `- Aussi appelé : ${ALSO_KNOWN_AS.join(", ")}. Site officiel : ${SITE_URL}`,
     `- Produit : ${fr("faq.7.a")}`,
-    "- Ce qui le distingue : l'histoire ET le coloriage sont dans le même livre, et l'enfant est dessiné d'après sa photo (visage, cheveux, lunettes), pas un personnage standard avec son prénom.",
+    "- Ce qui le distingue : le client choisit l'intérieur au même prix (dessins à colorier, ou histoire en couleur), et l'enfant est dessiné d'après sa photo (visage, cheveux, lunettes), pas un personnage standard avec son prénom.",
     `- Prix : ${prices.length ? `${priceRange(prices)} par livre. ` : ""}Livraison : ${delivery}.`,
     "- Format : livre carré de 20 × 20 cm, 20 pages, couverture en couleur, papier épais.",
     "- Avant l'impression : le livre, avec le visage de l'enfant, est montré sur WhatsApp ; rien n'est imprimé sans l'accord du client.",
@@ -73,6 +74,7 @@ export async function buildLlmsTxt(full: boolean) {
     ...(custom ? [`- Histoire sur mesure : histoire d'amour, couple, famille, enfant, ami… On laisse son prénom et son numéro sur ${absUrl("/sur-mesure")}, on rappelle, et l'histoire se raconte au téléphone.`] : []),
     ...(settings.puzzlePrice > 0 ? [`- Puzzle photo : la photo du client en puzzle de 120 pièces (20 × 29 cm), dans sa boîte, ${p(settings.puzzlePrice)}. Aperçu en direct sur ${absUrl("/puzzle")}.`] : []),
     ...(settings.stickersPrice > 0 ? [`- Pack de stickers personnalisés : 12 stickers découpés, faits avec les photos et les mots du client, pour des amoureux, des amis ou un moment à garder, ${p(settings.stickersPrice)} : ${absUrl("/stickers")}.`] : []),
+    ...(hasPack(settings) ? [`- Pack : la remise dépend du nombre d'histoires dans la commande, sans code. 2 histoires : -${packRate(2, settings)} %, 3 : -${packRate(3, settings)} %, 4 et plus : -${packRate(4, settings)} %. ${absUrl("/pack")}`] : []),
     "- Langues du site et du service : français et arabe (dialecte tunisien compris).",
     `- Contact : ${contact.join(", ")}.`,
     "",
@@ -87,9 +89,10 @@ export async function buildLlmsTxt(full: boolean) {
     ...(custom ? [`- قصة حسب الطلب: ${absUrl(withLang("/sur-mesure", "ar"))}`] : []),
     ...(settings.puzzlePrice > 0 ? [`- Puzzle بصورتكم: 120 قطعة (20 × 29 سم) في علبته، ${formatPrice(settings.puzzlePrice, "ar")}: ${absUrl(withLang("/puzzle", "ar"))}`] : []),
     ...(settings.stickersPrice > 0 ? [`- Stickers بصوركم: 12 Stickers مقصوصة، بصوركم وكلماتكم، للعشّاق والأصحاب وأجمل اللحظات، ${formatPrice(settings.stickersPrice, "ar")}: ${absUrl(withLang("/stickers", "ar"))}`] : []),
+    ...(hasPack(settings) ? [`- Pack قصص: قصتان -${packRate(2, settings)} %، 3 قصص -${packRate(3, settings)} %، 4 أو أكثر -${packRate(4, settings)} %: ${absUrl(withLang("/pack", "ar"))}`] : []),
     `- الموقع بالعربي: ${absUrl(withLang("/", "ar"))}`,
     "",
-    "## Histoires pour enfants (histoire + coloriage)",
+    "## Histoires pour enfants (à colorier ou en couleur)",
     ...books.filter((s) => s.audience !== "couples").map(line),
     "",
     ...(books.some((s) => s.audience === "couples") ? ["## Histoires pour couples", ...books.filter((s) => s.audience === "couples").map(line), ""] : []),
@@ -113,6 +116,7 @@ export async function buildLlmsTxt(full: boolean) {
     `- [Accueil](${SITE_URL}/)`,
     `- [Toutes les histoires](${absUrl("/histoires")})`,
     ...openCategories(books.map((b) => b.slug)).map((c) => `- [Histoires : ${c.fr} (${c.ar})](${absUrl(`/histoires?theme=${c.id}`)})`),
+    ...(hasPack(settings) ? [`- [Packs](${absUrl("/pack")})`] : []),
     ...(settings.puzzlePrice > 0 ? [`- [Puzzle photo](${absUrl("/puzzle")})`] : []),
     ...(settings.stickersPrice > 0 ? [`- [Pack de stickers personnalisés](${absUrl("/stickers")})`] : []),
     ...(custom ? [`- [Histoire sur mesure](${absUrl("/sur-mesure")})`] : []),

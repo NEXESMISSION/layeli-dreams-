@@ -3,16 +3,18 @@
 import Link from "next/link";
 import { useActionState, useEffect, useRef, useState, startTransition } from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Loader2, BookPlus } from "lucide-react";
-import { useShop, itemHeroes, itemTitle } from "./ShopProvider";
+import { ChevronDown, Loader2, Plus, Undo2 } from "lucide-react";
+import { useShop, itemHeroes, itemTitle, type CartItem } from "./ShopProvider";
 import { CartLine, CartTotals } from "./CartLines";
 import { ErrorText } from "./ErrorText";
+import { PackOffer } from "./PackOffer";
 import { Thanks } from "./Thanks";
 import { placeOrder, type OrderState } from "@/app/actions";
 import { GOVERNORATES, GOVERNORATES_AR, isBook } from "@/lib/constants";
 import { safe, useTyped } from "@/lib/safe-action";
 import { customerSchema, firstErrors, CUSTOMER_FIELDS } from "@/lib/validation";
 import { cn } from "@/lib/format";
+import type { PackStory } from "@/lib/pack-stories";
 import { track } from "@/lib/track";
 import { usePath } from "@/lib/use-path";
 import { BrandIcon, Lili } from "@/components/icons";
@@ -26,8 +28,8 @@ function flash(el: HTMLElement | null) {
 
 const send = safe(placeOrder);
 
-export function CheckoutForm({ prices }: { prices: Record<string, number> }) {
-  const { items, ready, total, deliveryFee, clear, syncPrices, t, lang, price } = useShop();
+export function CheckoutForm({ prices, stories }: { prices: Record<string, number>; /** celles qu'on peut ajouter d'un appui */ stories: PackStory[] }) {
+  const { items, ready, total, deliveryFee, clear, removeItem, restoreItem, syncPrices, t, lang, price } = useShop();
   const router = useRouter();
   const path = usePath();
   const formRef = useRef<HTMLFormElement>(null);
@@ -55,7 +57,7 @@ export function CheckoutForm({ prices }: { prices: Record<string, number> }) {
   const today = useRef(state.today);
   useEffect(() => {
     today.current = state.today ?? today.current;
-    if (ready) syncPrices({ ...prices, ...today.current?.prices }, today.current);
+    if (ready) syncPrices({ ...prices, ...today.current?.prices }, today.current?.fees);
   }, [ready, prices, state.today, syncPrices]);
   useEffect(() => {
     if (state.today) router.refresh();
@@ -109,7 +111,7 @@ export function CheckoutForm({ prices }: { prices: Record<string, number> }) {
       customerName: fd.get("customerName") ?? "",
       phone: fd.get("phone") ?? "",
       governorate: fd.get("governorate") ?? "",
-      city: fd.get("city") ?? "",
+      city: fd.get("governorate") || "--",
       address: fd.get("address") ?? "",
     });
     if (r.success) return {};
@@ -178,6 +180,19 @@ export function CheckoutForm({ prices }: { prices: Record<string, number> }) {
     startTransition(() => action(fd));
   }
 
+  /* Retirer un article, sans question : « Annuler » le remet à sa place */
+  const [gone, setGone] = useState<{ item: CartItem; index: number } | null>(null);
+  const remove = (item: CartItem, index: number) => {
+    removeItem(item.lineId);
+    setGone({ item, index });
+  };
+  const undo = gone && !items.some((i) => i.lineId === gone.item.lineId) && (
+    <div role="status" className="mt-2.5 flex items-center justify-between gap-3 rounded-2xl bg-night-50 py-1 ps-4 pe-1 text-[14px] font-bold">
+      <span className="min-w-0 truncate text-muted">{t("cart.removed", { title: itemTitle(gone.item, lang) })}</span>
+      <button type="button" onClick={() => { restoreItem(gone.item, gone.index); setGone(null); }} className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-3 font-extrabold text-night-700"><Undo2 className="size-4" /> {t("cart.undo")}</button>
+    </div>
+  );
+
   const errorCount = Object.keys(errors).length;
   // le livre refusé, retrouvé par son nom de ligne : une fois retiré, le message part avec lui
   const bad = state.item === undefined ? undefined : items.find((i) => i.lineId === sent[state.item!]);
@@ -212,6 +227,7 @@ export function CheckoutForm({ prices }: { prices: Record<string, number> }) {
         <p className="mt-3 font-display text-xl font-semibold">{t("cart.empty_title")}</p>
         <p className="mt-1 text-balance text-muted">{t("cart.empty_text")}</p>
         <Link href="/histoires" className="btn-primary mt-6">{t("cart.see_stories")}</Link>
+        {undo}
       </div>,
       true,
     );
@@ -220,56 +236,56 @@ export function CheckoutForm({ prices }: { prices: Record<string, number> }) {
   const fieldErr = (k: string) => (errors[k] ? t(errors[k]) : undefined);
 
   return page(
-    <form ref={formRef} onSubmit={onSubmit} onChange={onChange} noValidate className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_380px] lg:grid-rows-[auto_auto_1fr] lg:items-start lg:gap-x-6">
+    <form ref={formRef} onSubmit={onSubmit} onChange={onChange} noValidate className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_430px] lg:items-start lg:gap-x-6">
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
 
-      {/* Les livres. Sur ordinateur, à droite : les livres, le total et le bouton, visibles sans descendre */}
-      <aside className="card p-4 lg:col-start-2">
-        <ul className="divide-y divide-ink/5">
-          {items.map((item, i) => (
-            <CartLine key={item.lineId} item={item} index={i} highlight={bad?.lineId === item.lineId && !pending} />
-          ))}
-        </ul>
-        <Link href="/histoires" className="mt-1 inline-flex items-center gap-1.5 text-[14px] font-extrabold text-night-700">
-          <BookPlus className="size-4" /> {t(items.some((i) => isBook(i.audience)) ? "cart.add_another" : items.some((i) => i.audience === "stickers") ? "cart.see_stories" : "cart.add_first")}
+      {/* À gauche sur ordinateur : ce qu'elle commande, et une histoire de plus d'un seul appui */}
+      <div className="grid gap-3 lg:row-span-2">
+        <section className="card p-4">
+          <ul className="divide-y divide-ink/5">
+            {items.map((item, i) => (
+              <CartLine key={item.lineId} item={item} index={i} highlight={bad?.lineId === item.lineId && !pending} onRemove={() => remove(item, i)} />
+            ))}
+          </ul>
+          {undo}
+        </section>
+        <PackOffer stories={stories} />
+        <Link href="/histoires" className="mx-auto flex min-h-11 items-center gap-1.5 text-center text-[15px] font-extrabold text-night-700">
+          <Plus className="size-[18px] shrink-0" strokeWidth={3} /> {t(items.some((i) => isBook(i.audience)) ? "cart.add_another" : items.some((i) => i.audience === "stickers") ? "cart.see_stories" : "cart.add_first")}
         </Link>
-      </aside>
+      </div>
 
-      {/* Les coordonnées : une seule carte */}
-      <div className="lg:contents">
-        <section className="card space-y-4 p-4 sm:p-5 lg:col-start-1 lg:row-span-3 lg:row-start-1">
+      {/* Les coordonnées, le total et le bouton : une seule carte, visible sans descendre sur ordinateur */}
+      <div className="lg:sticky lg:top-24">
+        <section className="card space-y-3.5 p-4 sm:p-5 bas:space-y-2 bas:py-4 bas:[&_.field]:py-2.5">
+          <h2 className="text-[1.25rem] leading-snug font-semibold">{t("co.where")}</h2>
           <Field id="customerName" label={t("co.name")} error={fieldErr("customerName")}>
             <input id="customerName-input" name="customerName" maxLength={80} autoComplete="name" placeholder={t("co.name_ph")} aria-invalid={!!errors.customerName} className={cn("field", errors.customerName && "field-error")} />
           </Field>
           <Field id="phone" label={t("co.phone")} error={fieldErr("phone")}>
             <PhoneInput name="phone" invalid={!!errors.phone} autoComplete="tel" />
           </Field>
-          <div className="grid grid-cols-2 gap-3">
-            <Field id="governorate" label={t("co.gov")} error={fieldErr("governorate")}>
-              <div className="relative">
-                <select id="governorate-input" name="governorate" defaultValue="" aria-invalid={!!errors.governorate} className={cn("field appearance-none pe-9", errors.governorate && "field-error")}>
-                  <option value="" disabled>{t("co.gov_choose_short")}</option>
-                  {GOVERNORATES.map((g) => (
-                    <option key={g} value={g}>{lang === "ar" ? GOVERNORATES_AR[g] : g}</option>
-                  ))}
-                </select>
-                <ChevronDown className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
-              </div>
-            </Field>
-            <Field id="city" label={t("co.city_short")} error={fieldErr("city")}>
-              <input id="city-input" name="city" maxLength={80} autoComplete="address-level2" placeholder={t("co.city_ph_short")} aria-invalid={!!errors.city} className={cn("field", errors.city && "field-error")} />
-            </Field>
-          </div>
+          <Field id="governorate" label={t("co.gov")} error={fieldErr("governorate")}>
+            <div className="relative">
+              <select id="governorate-input" name="governorate" defaultValue="" aria-invalid={!!errors.governorate} className={cn("field appearance-none pe-9", errors.governorate && "field-error")}>
+                <option value="" disabled>{t("co.gov_choose_short")}</option>
+                {GOVERNORATES.map((g) => (
+                  <option key={g} value={g}>{lang === "ar" ? GOVERNORATES_AR[g] : g}</option>
+                ))}
+              </select>
+              <ChevronDown className="pointer-events-none absolute end-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+            </div>
+          </Field>
           <Field id="address" label={t("co.address")} error={fieldErr("address")}>
             <input id="address-input" name="address" maxLength={250} autoComplete="street-address" placeholder={t("co.address_ph")} aria-invalid={!!errors.address} className={cn("field", errors.address && "field-error")} />
           </Field>
         </section>
 
         {/* Le total, juste au-dessus du bouton */}
-        <CartTotals className="card mt-4 p-4 sm:px-5 lg:col-start-2 lg:mt-0 lg:px-4" />
+        <CartTotals className="card mt-3 p-4 sm:px-5 bas:py-3" />
 
         {/* Bouton final, toujours visible en bas sur téléphone, d'un bord à l'autre (-mx-3 : la marge de .container-wide) */}
-        <div className="sticky bottom-0 z-20 -mx-3 mt-4 [@media(max-height:560px)]:static border-t border-ink/5 bg-cream/95 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 lg:col-start-2 lg:mt-0">
+        <div className="sticky bottom-0 z-20 -mx-3 mt-4 [@media(max-height:560px)]:static border-t border-ink/5 bg-cream/95 px-3 pt-3 pb-[max(12px,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:mx-0 sm:border-0 sm:bg-transparent sm:p-0 lg:mt-3">
           {errorCount > 0 && (
             <button type="button" onClick={() => showErrors(errors)} className="mb-2 flex w-full items-center justify-center gap-1.5 text-sm font-extrabold text-coral-600">
               <BrandIcon name="point" className="size-6" /> {t("co.missing", { n: errorCount })}

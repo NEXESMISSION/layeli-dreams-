@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, MoveHorizontal } from "lucide-react";
 import { Lili } from "@/components/icons";
 import { NameField } from "@/components/shop/NameField";
+import { PackBand } from "@/components/shop/PackBand";
 import { useShop } from "@/components/shop/ShopProvider";
 import { cn } from "@/lib/format";
 import { openCategories } from "@/lib/categories";
@@ -167,6 +168,9 @@ export function Home({ stories, inside, lang, customPrice }: HomeData) {
 
       {/* Ce qu'il aime : une enseigne au néon par thème, ses histoires juste dessous */}
       {categories.length > 1 && <Worlds stories={stories} categories={categories} className={css.block} />}
+
+      {/* Plusieurs histoires, moins cher */}
+      <div className={cn(css.block, "empty:hidden")}><PackBand stories={stories} /></div>
 
       {/* Les autres produits, en grand */}
       <div ref={others} className={cn(css.block, "empty:hidden")}>

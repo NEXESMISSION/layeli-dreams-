@@ -1,4 +1,4 @@
-import { Store, Truck, Phone, PlugZap, Puzzle, Search, Sticker, Megaphone, Send, BellRing } from "lucide-react";
+import { Gift, Store, Truck, Phone, PlugZap, Puzzle, Search, Sticker, Megaphone, Send, BellRing } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { getCourierToken, getMetaCapiToken, getSettings } from "@/lib/settings";
 import { SITE_URL } from "@/lib/site";
@@ -65,6 +65,15 @@ export default async function SettingsPage() {
         <section className="a-card grid gap-4 p-5 sm:grid-cols-2" id="stickers">
           <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold sm:col-span-2"><Sticker className="size-4 text-night-400" /> Pack de stickers</h2>
           <Field label="Prix du pack (DT)" name="stickersPrice" defaultValue={millimesToDt(s.stickersPrice)} inputMode="decimal" hint="12 stickers découpés. Mettez 0 pour cacher les stickers du site." />
+        </section>
+
+        <section className="a-card grid gap-4 p-5 sm:grid-cols-3" id="packs">
+          <h2 className="flex items-center gap-2 font-sans text-[15px] font-extrabold sm:col-span-3"><Gift className="size-4 text-night-400" /> Packs : plus d&apos;histoires, moins cher</h2>
+          <Field label="2 histoires : remise (%)" name="pack2" defaultValue={s.pack2} inputMode="numeric" />
+          <Field label="3 histoires : remise (%)" name="pack3" defaultValue={s.pack3} inputMode="numeric" />
+          <Field label="4 et plus : remise (%)" name="pack4" defaultValue={s.pack4} inputMode="numeric" hint="Les trois à 0 = la page Packs est cachée." />
+          <Field label="Puzzle avec une histoire : en moins (DT)" name="packPuzzle" defaultValue={millimesToDt(s.packPuzzle)} inputMode="decimal" />
+          <Field label="Stickers avec une histoire : en moins (DT)" name="packStickers" defaultValue={millimesToDt(s.packStickers)} inputMode="decimal" />
         </section>
 
         <section className="a-card grid gap-4 p-5 sm:grid-cols-2" id="livraison">

@@ -1,6 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import { formatPrice, priceRange } from "./format";
+import { packRate } from "./pack";
 import { getSettings } from "./settings";
 import { makeT, messagesFor, type Lang } from "@/i18n/dict";
 
@@ -14,10 +15,12 @@ export async function getFaq(lang: Lang) {
   const prices = stories.filter((s) => !s.custom).map((s) => s.price);
   const custom = stories.find((s) => s.custom)?.price;
   const p = (m: number) => formatPrice(m, lang);
+  const packs = [2, 3, 4].map((n) => [n, packRate(n, settings)]).filter(([, rate]) => rate > 0);
   const cost = () =>
     [
       t("faq.9.a", { price: priceRange(prices, lang), fee: p(settings.deliveryFee) }),
       settings.freeDeliveryFrom > 0 && t("faq.9.free", { free: p(settings.freeDeliveryFrom) }),
+      packs.length > 0 && t("faq.9.pack", { list: packs.map(([n, rate]) => `${t(n === 4 ? "pk.four" : "pk.stories", { n })} -${rate} %`).join(lang === "ar" ? "، " : ", ") }),
       custom && t("faq.9.custom", { custom: p(custom) }),
     ]
       .filter(Boolean)

@@ -106,6 +106,10 @@ export const PUZZLE_ID = "puzzle";
 export const PUZZLE_TITLES = { fr: "Puzzle photo", ar: "Puzzle بصورتكم" };
 
 /** Le pack de stickers : comme le puzzle, seulement un prix dans les Paramètres, pas une histoire de la base */
+/** L'intérieur d'un livre, au même prix : des dessins à colorier, ou juste l'histoire, déjà en couleur */
+export const INSIDES = ["coloring", "story"] as const;
+export type Inside = (typeof INSIDES)[number];
+
 export const STICKERS_ID = "stickers";
 export const STICKERS_TITLES = { fr: "Pack de stickers", ar: "Stickers بصوركم" };
 /** Combien de stickers dans un pack (les textes du site le disent aussi : « st. » dans src/i18n/dict.ts) */

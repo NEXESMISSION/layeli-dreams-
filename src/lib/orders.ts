@@ -1,6 +1,6 @@
 import "server-only";
 import { randomInt } from "node:crypto";
-import type { StickerPack } from "./constants";
+import type { Inside, StickerPack } from "./constants";
 import { db } from "./db";
 
 const ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -26,6 +26,9 @@ export function parsePersonalization(json: string): Record<string, string> {
 
 export const GENDER_LABELS: Record<string, string> = { boy: "Garçon", girl: "Fille" };
 
+/** L'intérieur choisi, pour l'équipe */
+export const INSIDE_LABELS: Record<Inside, string> = { coloring: "à colorier", story: "histoire en couleur" };
+
 /** Le pack choisi, pour l'équipe */
 export const PACK_LABELS: Record<StickerPack, string> = { love: "Amoureux", friends: "Amis", moments: "Moments" };
 export const STICKER_WORDS = "Mots à écrire sur les stickers";
@@ -45,6 +48,8 @@ export function personalizationLines(p: Record<string, string>, audience: string
     if (!p.dedication) lines.push({ label: STICKER_WORDS, value: "aucun, seulement les photos" });
     return lines;
   }
+  // les commandes d'avant ce choix étaient toutes à colorier ; une histoire sur mesure se décide au téléphone
+  if (!p.idea) lines.push({ label: "Intérieur", value: INSIDE_LABELS[p.inside as Inside] ?? INSIDE_LABELS.coloring });
   if (audience === "couples") {
     if (p.heroName) lines.push({ label: "Prénom 1", value: p.heroName });
     if (p.partnerName) lines.push({ label: "Prénom 2", value: p.partnerName });

@@ -9,6 +9,7 @@ import { trackContactClick, useContactLinks } from "./ContactFab";
 import { setLangCookie, useShop } from "./ShopProvider";
 import type { ListKey } from "@/lib/catalog";
 import { cn } from "@/lib/format";
+import { hasPack } from "@/lib/pack";
 import { usePath } from "@/lib/use-path";
 import { useOverlay } from "@/lib/use-overlay";
 
@@ -69,6 +70,7 @@ export function Header({ lists, custom }: Online) {
   const nav = [
     { href: "/histoires", label: t("nav.stories") },
     ...(lists.includes("couples") ? [{ href: "/histoires?pour=couples", label: t("nav.couples") }] : []),
+    ...(hasPack(settings) ? [{ href: "/pack", label: t("nav.pack") }] : []),
     ...(settings.puzzlePrice > 0 ? [{ href: "/puzzle", label: t("nav.puzzle") }] : []),
     ...(settings.stickersPrice > 0 ? [{ href: "/stickers", label: t("nav.stickers") }] : []),
     ...(custom ? [{ href: "/sur-mesure", label: t("custom.nav") }] : []),
@@ -95,7 +97,7 @@ export function Header({ lists, custom }: Online) {
                 key={n.href}
                 href={n.href}
                 aria-current={on ? "page" : undefined}
-                className={cn("group relative px-4 py-3 text-[16px] font-bold whitespace-nowrap transition-colors xl:px-5", on ? "text-ink" : "text-ink/65 hover:text-ink")}
+                className={cn("group relative px-3 py-3 text-[16px] font-bold whitespace-nowrap transition-colors xl:px-5", on ? "text-ink" : "text-ink/65 hover:text-ink")}
               >
                 {n.label}
                 {/* le sourire de la lune : la page où l'on est (et au survol) */}
@@ -240,6 +242,7 @@ function MobileMenu({ lists, custom, onClose }: Online & { onClose: () => void }
               </div>
             )}
             {lists.includes("couples") && <Row href="/histoires?pour=couples" icon="couple" label={t("nav.couples")} />}
+            {hasPack(settings) && <Row href="/pack" icon="gift" label={t("pk.title")} />}
             {settings.puzzlePrice > 0 && <Row href="/puzzle" icon="puzzle" label={t("pz.nav")} />}
             {settings.stickersPrice > 0 && <Row href="/stickers" icon="heart" label={t("st.nav")} />}
             {custom && <Row href="/sur-mesure" icon="wand" label={t("custom.nav")} />}

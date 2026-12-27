@@ -7,7 +7,9 @@ import { useShop, type CartItem, type CartPhoto } from "./ShopProvider";
 import { ErrorText } from "./ErrorText";
 import { Photos } from "./Photos";
 import { personalize } from "@/content/stories/types";
-import { MAX_WORDS } from "@/lib/constants";
+import { Pic } from "@/components/Pic";
+import { INSIDES, MAX_WORDS, type Inside } from "@/lib/constants";
+import { INSIDE_PICTURE } from "@/lib/images";
 import { childName, setChildName } from "@/lib/child-name";
 import { keepDraft, readDraft } from "@/lib/draft";
 import { cn } from "@/lib/format";
@@ -26,7 +28,7 @@ export type OrderStory = {
 };
 
 /** Gardé dans l'onglet tant qu'elle n'a pas commandé, une place par histoire */
-type Draft = { name: string; partner: string; words: string; photos: CartPhoto[] };
+type Draft = { name: string; partner: string; words: string; photos: CartPhoto[]; inside: Inside };
 
 /** Tout ce qu'il faut pour commander un livre : le prénom, les photos, les erreurs, et l'envoi vers /commande */
 /** `editable` : la page où mène « Modifier » (?modifier=…) */
@@ -44,6 +46,8 @@ export function useOrder(story: OrderStory, editable = false) {
   const [photos, setPhotos] = useState<CartPhoto[]>([]);
   /** le mot des parents pour la dernière page ; null : la case est fermée */
   const [words, setWords] = useState<string | null>(null);
+  /** à colorier, ou juste l'histoire en couleur : le même prix */
+  const [inside, setInside] = useState<Inside>("coloring");
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [edited, setEdited] = useState<CartItem | null>(null);
@@ -64,6 +68,7 @@ export function useOrder(story: OrderStory, editable = false) {
     setPartner(d.partner ?? "");
     setWords(d.words || null);
     setPhotos(d.photos ?? []);
+    setInside(d.inside ?? "coloring");
   }
 
   /** Ce qu'elle a tapé avant que la page réponde, sinon ce qu'elle avait déjà mis ici */
@@ -89,7 +94,7 @@ export function useOrder(story: OrderStory, editable = false) {
     if (!item) return start();
     setEdited(item);
     const p = item.personalization;
-    fill({ name: p.heroName, partner: p.partnerName, words: p.dedication, photos: item.photos });
+    fill({ name: p.heroName, partner: p.partnerName, words: p.dedication, photos: item.photos, inside: p.inside });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, editLineId, items, story.id]);
 
@@ -100,7 +105,7 @@ export function useOrder(story: OrderStory, editable = false) {
 
   useEffect(() => {
     if (!keep) return;
-    const empty = !name && !partner && !words && photos.length === 0;
+    const empty = !name && !partner && !words && photos.length === 0 && inside === "coloring";
     const before = slot.current;
     if (before !== story.slug) {
       // fenêtre de l'accueil : elle choisit une autre histoire, ce qu'elle a mis la suit
@@ -108,8 +113,8 @@ export function useOrder(story: OrderStory, editable = false) {
       if (empty) return fill(readDraft<Draft>(story.slug));
       keepDraft(before, null);
     }
-    keepDraft(story.slug, empty ? null : { name, partner, words: words ?? "", photos });
-  }, [keep, story.slug, name, partner, words, photos]);
+    keepDraft(story.slug, empty ? null : { name, partner, words: words ?? "", photos, inside });
+  }, [keep, story.slug, name, partner, words, photos, inside]);
 
   // « Commander » dans la fenêtre « Voir l'histoire » : on revient ici, prêt à écrire
   useEffect(() => {
@@ -155,7 +160,7 @@ export function useOrder(story: OrderStory, editable = false) {
       audience: couples ? "couples" : "kids",
       unitPrice: story.price,
       quantity: edited?.quantity ?? 1,
-      personalization: { ...old, heroName: n, ...(couples ? { partnerName: m } : { gender: story.gender ?? old?.gender, dedication: words?.trim() || undefined }) },
+      personalization: { ...old, heroName: n, inside, ...(couples ? { partnerName: m } : { gender: story.gender ?? old?.gender, dedication: words?.trim() || undefined }) },
       photos,
     };
     if (edited) replaceItem(edited.lineId, item);
@@ -170,12 +175,13 @@ export function useOrder(story: OrderStory, editable = false) {
     router[window.history.state?.ldSheet ? "replace" : "push"]("/commande");
   }
 
-  return { t, P, couples, gender, name, setName, partner, setPartner, words, setWords, photos, addPhoto, removePhoto, setBusy, photoLabel, errors, clear, busy, leaving, edited, submit };
+  return { t, P, couples, gender, name, setName, partner, setPartner, words, setWords, inside, setInside, photos, addPhoto, removePhoto, setBusy, photoLabel, errors, clear, busy, leaving, edited, submit };
 }
 
 /** La commande directement dans la page : un prénom, ses photos, un bouton, et on arrive à la dernière page (/commande). */
-export function OrderForm({ story, editable }: { story: OrderStory; editable?: boolean }) {
-  const { t, P, couples, gender, name, setName, partner, setPartner, words, setWords, photos, addPhoto, removePhoto, setBusy, photoLabel, errors, clear, busy, leaving, edited, submit } = useOrder(story, editable);
+/** `readable` : on peut feuilleter ce livre (« Voir l'histoire »), dans sa version à colorier */
+export function OrderForm({ story, editable, readable }: { story: OrderStory; editable?: boolean; readable?: boolean }) {
+  const { t, P, couples, gender, name, setName, partner, setPartner, words, setWords, inside, setInside, photos, addPhoto, removePhoto, setBusy, photoLabel, errors, clear, busy, leaving, edited, submit } = useOrder(story, editable);
   const sample = t(gender === "girl" ? "reader.default_girl" : "reader.default_boy");
   const wordsLabel = (
     <>
@@ -214,6 +220,36 @@ export function OrderForm({ story, editable }: { story: OrderStory; editable?: b
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4 bas:space-y-2">
+      <fieldset>
+        <legend className="label text-[15px]">
+          {t("in.title")} <span className="font-semibold text-muted">({t("in.same")})</span>
+        </legend>
+        <div className="grid grid-cols-2 gap-2.5">
+          {INSIDES.map((v) => (
+            <label
+              key={v}
+              className={cn(
+                "relative cursor-pointer overflow-hidden rounded-2xl border-2 bg-white text-center transition bas:flex bas:items-center bas:text-start has-focus-visible:ring-4 has-focus-visible:ring-night-200",
+                v === inside ? "border-night-700" : "border-night-200 hover:border-night-300",
+              )}
+            >
+              <input type="radio" name="inside" value={v} checked={v === inside} onChange={() => setInside(v)} className="sr-only" />
+              <Pic url={INSIDE_PICTURE(couples ? "couple" : gender, v)} sizes="(max-width: 640px) 133px, 200px" alt="" width={600} height={400} className="aspect-[3/2] w-full object-cover bas:w-[98px] bas:shrink-0" />
+              {v === inside && (
+                <span className="absolute end-1.5 top-1.5 flex bas:size-5 size-6 items-center justify-center rounded-full bg-night-700 text-white">
+                  <Check className="size-4" strokeWidth={3} />
+                </span>
+              )}
+              <span className="block px-1.5 pt-1.5 pb-2 leading-tight bas:px-2.5 rtl:leading-normal">
+                <span className="block text-[15.5px] font-extrabold text-night-800">{t(`in.${v}`)}</span>
+                <span className="block text-[13px] font-semibold text-muted">{t(`in.${v}_say`)}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {readable && inside === "story" && <p className="mt-1.5 text-[13.5px] leading-snug text-muted">{t("in.preview")}</p>}
+      </fieldset>
+
       {couples ? (
         <>
           {text("name", name, setName, t("wz.name1_label"), t("wz.name1_ph"))}

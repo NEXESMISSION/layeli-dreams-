@@ -5,6 +5,7 @@ import { listsOf, storyGender, type ListKey } from "@/lib/catalog";
 import { db } from "@/lib/db";
 import { jsonLd } from "@/lib/seo";
 import { absUrl, withLang } from "@/lib/site";
+import { PackBand } from "./PackBand";
 import { StoryBrowser } from "./StoryBrowser";
 
 /** Toutes les histoires. On choisit par catégorie, pour un garçon ou une fille ; le puzzle et le sur mesure sont juste dessous. */
@@ -46,7 +47,7 @@ export async function StoriesPage({ lang, pour = null }: { lang: Lang; pour?: Li
       {/* la même page que l'accueil : sa couleur, sa largeur */}
       <style>{":root{--page:#f3eefb;--wide:89.75rem;--side:2rem}"}</style>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(listLd)} />
-      <StoryBrowser pour={pour} items={items} custom={Boolean(custom)} more={<Products custom={custom?.price ?? null} deux />} />
+      <StoryBrowser pour={pour} items={items} custom={Boolean(custom)} more={<div className="grid gap-2.5 min-[640px]:gap-3.5"><PackBand stories={items} /><Products custom={custom?.price ?? null} deux /></div>} />
     </div>
   );
 }

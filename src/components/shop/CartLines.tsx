@@ -1,77 +1,71 @@
 "use client";
 
 import Link from "next/link";
-import { Pencil, Trash2 } from "lucide-react";
+import { Pencil, X } from "lucide-react";
 import { useShop, itemTitle, itemHeroes, itemEditHref, type CartItem } from "./ShopProvider";
+import { BookCover } from "./BookCover";
 import { isBook } from "@/lib/constants";
 import { cn } from "@/lib/format";
-import { BrandIcon } from "@/components/icons";
 import { Pic } from "@/components/Pic";
 
-/** Un article de la commande, sur une ligne : sa photo, pour qui, Modifier / Retirer, le prix */
-export function CartLine({ item, index, highlight = false }: { item: CartItem; index: number; highlight?: boolean }) {
-  const { removeItem, t, lang, price } = useShop();
+/** Un article de la commande : sa couverture (elle porte déjà le prénom), pour qui, le prix. On touche la ligne pour la modifier, la croix la retire. */
+export function CartLine({ item, index, highlight = false, onRemove }: { item: CartItem; index: number; highlight?: boolean; onRemove: () => void }) {
+  const { t, lang, price } = useShop();
   const heroes = itemHeroes(item);
   const book = isBook(item.audience), stickers = item.audience === "stickers";
-  // un livre : « Pour Adam » puis l'histoire ; un puzzle : « Puzzle photo » puis le prénom sur la boîte ; des stickers : le pack choisi
-  const heading = book ? t("cart.for", { name: heroes }) : itemTitle(item, lang);
-  const detail = book ? itemTitle(item, lang) : [t(stickers ? "st.pieces" : "pz.pieces"), stickers ? item.personalization.pack && t(`st.${item.personalization.pack}`) : heroes].filter(Boolean).join(" · ");
-  const photo = item.photos[0]?.thumb;
-  const remove = () => {
-    if (window.confirm(book ? t("cart.remove_confirm", { name: heroes }) : t(stickers ? "cart.remove_stickers" : "cart.remove_puzzle"))) removeItem(item.lineId);
-  };
-
+  const title = itemTitle(item, lang);
+  // une histoire : « Pour Adam · à colorier » ; un puzzle : le prénom sur la boîte ; des stickers : le pack choisi
+  const detail = book ? `${t("cart.for", { name: heroes })} · ${t(`in.${item.personalization.inside ?? "coloring"}_line`)}` : [t(stickers ? "st.pieces" : "pz.pieces"), stickers ? item.personalization.pack && t(`st.${item.personalization.pack}`) : heroes].filter(Boolean).join(" · ");
   return (
-    <li id={`cart-item-${index}`} className={cn("flex items-center gap-3 py-3 first:pt-0", highlight && "attention rounded-2xl ring-2 ring-coral-400")}>
-      <div className="relative shrink-0">
-        <Pic url={photo || item.coverUrl} sizes="53px" alt="" className="size-14 rounded-xl object-cover" />
-        {photo && (
-          <Pic url={item.coverUrl} sizes="24px" alt="" className={cn("absolute -end-1.5 -bottom-1.5 rounded object-cover shadow-soft ring-2 ring-white", "size-6")} />
-        )}
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[16px] leading-tight font-extrabold [overflow-wrap:anywhere] rtl:leading-normal">{heading}</p>
-        <p className="text-[13.5px] leading-snug text-muted">{detail}</p>
-        <div className="mt-1 flex items-center gap-3.5 text-[13px] font-bold">
-          <Link href={itemEditHref(item)} className="relative inline-flex items-center gap-1 text-night-700 after:absolute after:-inset-x-1.5 after:-inset-y-3 after:content-['']">
-            <Pencil className="size-3" /> {t("common.edit")}
-          </Link>
-          <button type="button" onClick={remove} className="relative inline-flex items-center gap-1 text-muted after:absolute after:-inset-x-1.5 after:-inset-y-3 after:content-[''] hover:text-coral-600">
-            <Trash2 className="size-3" /> {t("cart.remove")}
-          </button>
-        </div>
-      </div>
-      <p className="shrink-0 self-start pt-0.5 text-[15px] font-extrabold">
-        {item.quantity > 1 && <span dir="ltr" className="me-1.5 text-muted">{item.quantity} ×</span>}
-        {price(item.unitPrice)}
-      </p>
+    <li id={`cart-item-${index}`} className={cn("flex items-center gap-2 py-2.5 first:pt-0 last:pb-0", highlight && "attention rounded-2xl ring-2 ring-coral-400")}>
+      <Link href={itemEditHref(item)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl">
+        <span className="size-[68px] shrink-0 overflow-hidden rounded-2xl bg-night-50">
+          {book ? (
+            <BookCover slug={item.slug} lang={lang} title={title} name={heroes} forLabel="" gender={item.personalization.gender} coverUrl={item.coverUrl} sizes="133px" bare />
+          ) : (
+            <Pic url={item.photos[0]?.thumb || item.coverUrl} sizes="133px" alt="" className="size-full object-cover" />
+          )}
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[16px] leading-snug font-extrabold text-balance">{title}</span>
+          <span className="block text-[13.5px] leading-snug text-muted [overflow-wrap:anywhere]">{detail}</span>
+          <span className="mt-0.5 flex items-center gap-3 text-[15px] font-extrabold whitespace-nowrap">
+            <span>
+              {item.quantity > 1 && <span dir="ltr" className="me-1 text-muted">{item.quantity} ×</span>}
+              {price(item.unitPrice * item.quantity)}
+            </span>
+            <span className="flex items-center gap-1 text-[13px] font-bold text-night-700"><Pencil className="size-3" /> {t("common.edit")}</span>
+          </span>
+        </span>
+      </Link>
+      <button type="button" onClick={onRemove} aria-label={`${t("cart.remove")} : ${title}`} className="-me-2 flex size-11 shrink-0 items-center justify-center rounded-full text-ink/45 transition hover:bg-coral-50 hover:text-coral-600">
+        <X className="size-5" />
+      </button>
     </li>
   );
 }
 
-/** La livraison et le total, juste au-dessus du bouton */
+/** Ce qu'elle gagne, la livraison et le total, juste au-dessus du bouton */
 export function CartTotals({ className = "" }: { className?: string }) {
-  const { subtotal, deliveryFee, total, settings, t, price } = useShop();
-  const missing = settings.freeDeliveryFrom > 0 ? settings.freeDeliveryFrom - subtotal : 0;
-  // on n'en parle que si un seul livre de plus suffit
-  const near = missing > 0 && missing <= 60_000;
+  const { discount, stories, deliveryFee, total, t, price } = useShop();
+  const [amount, unit] = price(discount).split(/\u00a0(?=\D)/);
   return (
-    <div className={className}>
-      <dl className="space-y-1.5">
-        <div className="flex justify-between text-[15px] text-muted">
-          <dt>{t("cart.delivery")}</dt>
-          <dd className="font-semibold text-ink">{deliveryFee === 0 ? t("cart.free") : price(deliveryFee)}</dd>
+    <dl className={cn("space-y-1.5", className)}>
+      {discount > 0 && (
+        <div className="flex justify-between text-[15px] font-extrabold text-emerald-700">
+          <dt>{stories > 1 ? t("cart.pack_n", { n: stories }) : t("cart.pack")}</dt>
+          {/* « -12 » reste collé dans le bon sens, même en arabe */}
+          <dd><bdi dir="ltr">-{amount}</bdi>&nbsp;{unit}</dd>
         </div>
-        <div className="flex justify-between text-[18px] font-extrabold">
-          <dt>{t("cart.total")}</dt>
-          <dd>{price(total)}</dd>
-        </div>
-      </dl>
-      {near && (
-        <p className="mt-2 flex items-center gap-1.5 text-[13px] font-semibold text-night-700">
-          <BrandIcon name="van" className="size-6" /> {t("cart.free_left", { price: price(missing) })}
-        </p>
       )}
-    </div>
+      <div className="flex justify-between text-[15px] text-muted">
+        <dt>{t("cart.delivery")}</dt>
+        <dd className={cn("font-semibold", deliveryFee ? "text-ink" : "font-extrabold text-emerald-700")}>{deliveryFee === 0 ? t("cart.free") : price(deliveryFee)}</dd>
+      </div>
+      <div className="flex items-baseline justify-between text-[20px] font-extrabold">
+        <dt>{t("cart.total")}</dt>
+        <dd>{price(total)}</dd>
+      </div>
+    </dl>
   );
 }

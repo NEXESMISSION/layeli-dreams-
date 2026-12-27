@@ -100,6 +100,8 @@ export async function assignOrder(fd: FormData) {
 /** Un montant en dinars : un nombre seul. « 8 DT » ou « 39 900 » serait enregistré à 0 sans rien dire. */
 const money = z.string().trim().regex(/^\d{1,4}([.,]\d{1,3})?$/, "Un nombre seul, par exemple 39,900");
 
+const percent = z.string().trim().regex(/^([0-5]?\d|60)$/, "Un nombre de 0 à 60");
+
 const orderDetailsSchema = z.object({
   customerName: z.string().trim().min(2).max(80),
   phone: tnPhone,
@@ -494,6 +496,11 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
       freeDeliveryFrom: money,
       puzzlePrice: money,
       stickersPrice: money,
+      pack2: percent,
+      pack3: percent,
+      pack4: percent,
+      packPuzzle: money,
+      packStickers: money,
       deliveryDelay: z.string().trim().max(120),
       deliveryDelayAr: z.string().trim().max(120),
       courierName: z.string().trim().max(60),
@@ -520,6 +527,11 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
       freeDeliveryFrom: str(fd, "freeDeliveryFrom"),
       puzzlePrice: str(fd, "puzzlePrice"),
       stickersPrice: str(fd, "stickersPrice"),
+      pack2: str(fd, "pack2"),
+      pack3: str(fd, "pack3"),
+      pack4: str(fd, "pack4"),
+      packPuzzle: str(fd, "packPuzzle"),
+      packStickers: str(fd, "packStickers"),
       deliveryDelay: str(fd, "deliveryDelay"),
       deliveryDelayAr: str(fd, "deliveryDelayAr"),
       courierName: str(fd, "courierName"),
@@ -551,6 +563,11 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
     freeDeliveryFrom: dtToMillimes(d.freeDeliveryFrom),
     puzzlePrice: dtToMillimes(d.puzzlePrice),
     stickersPrice: dtToMillimes(d.stickersPrice),
+    pack2: Number(d.pack2),
+    pack3: Number(d.pack3),
+    pack4: Number(d.pack4),
+    packPuzzle: dtToMillimes(d.packPuzzle),
+    packStickers: dtToMillimes(d.packStickers),
     // champ laissé vide = on garde le jeton actuel ; "-" pour l'effacer
     ...(token ? { [COURIER_TOKEN_KEY]: token === "-" ? "" : token } : {}),
   });

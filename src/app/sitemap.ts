@@ -32,7 +32,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ]);
   const stories = active.filter((s) => !s.custom);
   const latest = stories.reduce<Date | undefined>((d, s) => (!d || s.updatedAt > d ? s.updatedAt : d), undefined);
-  const priority = (p: string) => (p === "/" ? 1 : p.startsWith("/histoires") || p === "/puzzle" || p === "/stickers" ? 0.9 : p === "/sur-mesure" ? 0.8 : 0.5);
+  const priority = (p: string) => (p === "/" ? 1 : p.startsWith("/histoires") || p === "/pack" || p === "/puzzle" || p === "/stickers" ? 0.9 : p === "/sur-mesure" ? 0.8 : 0.5);
 
   return [
     // seulement les pages qui ont quelque chose à montrer (voir publicPaths)

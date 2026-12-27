@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { PublicSettings } from "@/lib/settings";
 import { makeT, type Lang, type Messages, type TFunction } from "@/i18n/dict";
 import { formatPrice as fp } from "@/lib/format";
-import { isBook, PUZZLE_TITLES, STICKERS_TITLES, type StickerPack } from "@/lib/constants";
+import { isBook, PUZZLE_TITLES, STICKERS_TITLES, type Inside, type StickerPack } from "@/lib/constants";
+import { packDiscount, type PackRates } from "@/lib/pack";
 import { track } from "@/lib/track";
 
 export type CartPhoto = { id: string; thumb: string };
@@ -25,6 +26,8 @@ export type CartItem = {
     gender?: "boy" | "girl";
     specialDate?: string;
     dedication?: string;
+    /** livre : à colorier (aussi quand rien n'est écrit), ou juste l'histoire en couleur */
+    inside?: Inside;
     /** puzzle : le sens et le cadrage de la photo */
     format?: "landscape" | "portrait";
     crop?: string;
@@ -34,7 +37,7 @@ export type CartItem = {
   photos: CartPhoto[];
 };
 
-type Fees = Pick<PublicSettings, "deliveryFee" | "freeDeliveryFrom">;
+type Fees = PackRates & Pick<PublicSettings, "deliveryFee" | "freeDeliveryFrom">;
 
 type ShopCtx = {
   settings: PublicSettings;
@@ -44,12 +47,17 @@ type ShopCtx = {
   items: CartItem[];
   ready: boolean;
   count: number;
+  /** les histoires du panier, et ce que le pack fait gagner */
+  stories: number;
+  discount: number;
+  /** remise du pack déjà enlevée */
   subtotal: number;
   deliveryFee: number;
   total: number;
   addItem: (item: Omit<CartItem, "lineId">) => string;
   replaceItem: (lineId: string, item: Omit<CartItem, "lineId">) => void;
-  updateQty: (lineId: string, qty: number) => void;
+  /** « Annuler » : un article retiré revient à sa place */
+  restoreItem: (item: CartItem, index: number) => void;
   removeItem: (lineId: string) => void;
   clear: () => void;
   /** remet dans le panier les prix du jour (ceux que le serveur comptera), et la livraison quand il la donne aussi */
@@ -131,14 +139,14 @@ export function ShopProvider({
     setItems((prev) => prev.map((i) => (i.lineId === lineId ? { ...item, lineId } : i)));
   }, []);
 
-  const updateQty = useCallback((lineId: string, qty: number) => {
-    setItems((prev) => prev.map((i) => (i.lineId === lineId ? { ...i, quantity: Math.max(1, Math.min(20, qty)) } : i)));
+  const restoreItem = useCallback((item: CartItem, index: number) => {
+    setItems((prev) => (prev.some((i) => i.lineId === item.lineId) ? prev : [...prev.slice(0, index), item, ...prev.slice(index)]));
   }, []);
 
   const removeItem = useCallback((lineId: string) => setItems((prev) => prev.filter((i) => i.lineId !== lineId)), []);
   const clear = useCallback(() => setItems([]), []);
   const syncPrices = useCallback((prices: Record<string, number>, fees?: Fees) => {
-    if (fees) setFees({ deliveryFee: fees.deliveryFee, freeDeliveryFrom: fees.freeDeliveryFrom });
+    if (fees) setFees(fees);
     const today = (i: CartItem) => prices[i.storyId] || i.unitPrice;
     setItems((prev) => (prev.some((i) => today(i) !== i.unitPrice) ? prev.map((i) => ({ ...i, unitPrice: today(i) })) : prev));
   }, []);
@@ -146,7 +154,8 @@ export function ShopProvider({
 
   const value = useMemo<ShopCtx>(() => {
     const count = items.reduce((n, i) => n + i.quantity, 0);
-    const subtotal = items.reduce((n, i) => n + i.unitPrice * i.quantity, 0);
+    const { stories, discount } = packDiscount(items, settings);
+    const subtotal = items.reduce((n, i) => n + i.unitPrice * i.quantity, 0) - discount;
     const deliveryFee =
       count === 0 ? 0 : settings.freeDeliveryFrom > 0 && subtotal >= settings.freeDeliveryFrom ? 0 : settings.deliveryFee;
     return {
@@ -157,17 +166,19 @@ export function ShopProvider({
       items,
       ready,
       count,
+      stories,
+      discount,
       subtotal,
       deliveryFee,
       total: subtotal + deliveryFee,
       addItem,
       replaceItem,
-      updateQty,
+      restoreItem,
       removeItem,
       clear,
       syncPrices,
     };
-  }, [items, ready, settings, lang, t, addItem, replaceItem, updateQty, removeItem, clear, syncPrices]);
+  }, [items, ready, settings, lang, t, addItem, replaceItem, restoreItem, removeItem, clear, syncPrices]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

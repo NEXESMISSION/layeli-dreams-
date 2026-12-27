@@ -121,7 +121,7 @@ export default async function OrdersPage({
                     <StatusBadge status={o.status} />
                   </div>
                   <p className="mt-1 text-sm text-muted">
-                    {o.code} · {o.governorate}, {o.city}
+                    {o.code} · {[...new Set([o.governorate, o.city])].join(", ")}
                   </p>
                   <p className="mt-1 flex justify-between text-sm">
                     <span className="text-muted">
@@ -164,7 +164,7 @@ export default async function OrdersPage({
                       </p>
                       <p className="text-xs text-muted">{prettyPhone(o.phone)}</p>
                     </td>
-                    <td className="px-4 py-3 text-muted">{o.city}, {o.governorate}</td>
+                    <td className="px-4 py-3 text-muted">{[...new Set([o.city, o.governorate])].join(", ")}</td>
                     <td className="px-4 py-3 text-right font-extrabold tabular-nums">{formatPrice(o.total)}</td>
                     <td className="px-4 py-3"><StatusBadge status={o.status} /></td>
                     <td className="px-4 py-3 text-muted">{o.assignedTo?.name ?? "—"}</td>

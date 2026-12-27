@@ -1,6 +1,7 @@
 import "server-only";
 import { openLists } from "./catalog";
 import { db } from "./db";
+import { hasPack, type PackRates } from "./pack";
 import { getSettings } from "./settings";
 import { SITE_URL, absUrl, withLang } from "./site";
 
@@ -14,12 +15,13 @@ export const INDEXNOW_KEY = "25bf1b26bb1acf64ecfeaa1e50aa56cc";
  * Les pages publiques fixes (sans ?lang). On ne propose jamais une page qui n'a rien à montrer :
  * une liste vide, le puzzle, les stickers ou le sur mesure cachés dans l'admin.
  */
-export function publicPaths(active: { slug: string; audience: string; custom: boolean }[], { puzzlePrice, stickersPrice }: { puzzlePrice: number; stickersPrice: number }): string[] {
+export function publicPaths(active: { slug: string; audience: string; custom: boolean }[], { puzzlePrice, stickersPrice, ...rates }: PackRates & { puzzlePrice: number; stickersPrice: number }): string[] {
   const books = active.filter((s) => !s.custom);
   return [
     "/",
     "/histoires",
     ...openLists(books).map((k) => `/histoires?pour=${k}`),
+    ...(hasPack(rates) ? ["/pack"] : []),
     ...(puzzlePrice > 0 ? ["/puzzle"] : []),
     ...(stickersPrice > 0 ? ["/stickers"] : []),
     ...(books.length < active.length ? ["/sur-mesure"] : []),

@@ -5,13 +5,14 @@ import { randomInt } from "node:crypto";
 import { checkoutSchema, contactSchema, customRequestSchema, firstErrors, trackSchema } from "@/lib/validation";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { deliveryFeeFor, getSettings } from "@/lib/settings";
-import { generateOrderCode } from "@/lib/orders";
+import { generateOrderCode, INSIDE_LABELS } from "@/lib/orders";
 import { publicTrackingUrl } from "@/lib/courier";
-import { isBook, ORDER_STATUSES, PUZZLE_ID, STICKERS_COUNT, STICKERS_ID, type OrderStatus } from "@/lib/constants";
+import { isBook, ORDER_STATUSES, PUZZLE_ID, STICKERS_COUNT, STICKERS_ID, type Inside, type OrderStatus } from "@/lib/constants";
 import { getLang } from "@/i18n/server";
 import { sendMetaEvent } from "@/lib/meta-capi";
 import { alertTeam } from "@/lib/alerts";
 import { formatPrice } from "@/lib/format";
+import { packDiscount, type PackRates } from "@/lib/pack";
 
 /**
  * Les messages renvoyés sont des clés de traduction (src/i18n/dict.ts).
@@ -34,7 +35,7 @@ export type FormState = {
 export type OrderState = FormState & {
   code?: string;
   total?: number;
-  today?: { prices: Record<string, number>; deliveryFee: number; freeDeliveryFrom: number };
+  today?: { prices: Record<string, number>; fees: PackRates & { deliveryFee: number; freeDeliveryFrom: number } };
 };
 
 export async function placeOrder(_prev: OrderState, formData: FormData): Promise<OrderState> {
@@ -57,7 +58,8 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
     phone2: formData.get("phone2") || undefined,
     email: formData.get("email") || undefined,
     governorate: formData.get("governorate") ?? "",
-    city: formData.get("city") ?? "",
+    // le formulaire ne la demande plus à part : elle est dans l'adresse
+    city: formData.get("city") || formData.get("governorate") || "",
     address: formData.get("address") ?? "",
     notes: formData.get("notes") || undefined,
     items,
@@ -75,8 +77,8 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
 
   // Prix et disponibilité toujours recalculés côté serveur
   const storyIds = [...new Set(data.items.map((i) => i.storyId))].filter(isBook);
-  const allPhotoIds = data.items.flatMap((i) => i.photoIds);
-  if (new Set(allPhotoIds).size !== allPhotoIds.length) return { ok: false, message: "err.photo_dup" };
+  // les mêmes photos servent à plusieurs histoires du même enfant
+  const allPhotoIds = [...new Set(data.items.flatMap((i) => i.photoIds))];
 
   const [stories, uploads, settings] = await Promise.all([
     // une histoire vient de la base ; le puzzle photo et les stickers, eux, n'ont qu'un prix (Paramètres)
@@ -123,17 +125,21 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
     }
   }
 
-  const subtotal = data.items.reduce((n, i) => n + byId.get(i.storyId)!.price * i.quantity, 0);
+  const { stories: storyCount, discount } = packDiscount(data.items.map((i) => ({ audience: byId.get(i.storyId)!.audience, unitPrice: byId.get(i.storyId)!.price, quantity: i.quantity })), settings);
+  // le sous-total de la commande : remise du pack déjà enlevée
+  const subtotal = data.items.reduce((n, i) => n + byId.get(i.storyId)!.price * i.quantity, 0) - discount;
   const deliveryFee = deliveryFeeFor(subtotal, settings);
 
   // elle confirme le total qu'elle a vu : s'il a changé entre-temps, on le lui montre d'abord
   const seen = Number(formData.get("seen"));
   if (seen && seen !== subtotal + deliveryFee) {
     const prices = Object.fromEntries(data.items.map((i) => [i.storyId, byId.get(i.storyId)!.price]));
-    return { ok: false, message: "err.price_changed", today: { prices, deliveryFee: settings.deliveryFee, freeDeliveryFrom: settings.freeDeliveryFrom } };
+    return { ok: false, message: "err.price_changed", today: { prices, fees: { deliveryFee: settings.deliveryFee, freeDeliveryFrom: settings.freeDeliveryFrom, pack2: settings.pack2, pack3: settings.pack3, pack4: settings.pack4, packPuzzle: settings.packPuzzle, packStickers: settings.packStickers } } };
   }
 
   const code = before?.code ?? (await generateOrderCode());
+  // une photo n'est rangée que dans un article (le premier) ; les autres retiennent son numéro
+  const placed = new Set<string>();
   const order = {
     lang,
     customerName: data.customerName,
@@ -150,15 +156,19 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
     items: {
       create: data.items.map((item) => {
         const story = byId.get(item.storyId)!;
+        const own = [...new Set(item.photoIds)].filter((id) => !placed.has(id));
+        const shared = [...new Set(item.photoIds)].filter((id) => placed.has(id));
+        own.forEach((id) => placed.add(id));
+        const details = isBook(item.storyId) ? { ...item.personalization, inside: item.personalization.inside ?? "coloring" } : item.personalization;
         return {
           storyId: story.id,
           storyTitle: story.title,
           audience: story.audience,
           unitPrice: story.price,
           quantity: item.quantity,
-          personalization: JSON.stringify(item.personalization),
+          personalization: JSON.stringify(shared.length ? { ...details, sharedPhotos: shared.join(",") } : details),
           // seulement une photo encore libre : deux envois au même moment ne font jamais deux commandes
-          photos: { connect: item.photoIds.map((id) => ({ id, orderItemId: null })) },
+          photos: { connect: own.map((id) => ({ id, orderItemId: null })) },
         };
       }),
     },
@@ -185,16 +195,20 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
     select: { id: true },
   });
 
-  // « Sarra · Sakiet Ezzit, Sfax / 2 × Mon petit dragon, Puzzle photo 120 pièces »
+  // « Sarra · Sakiet Ezzit, Sfax / 2 × Mon petit dragon (à colorier), Puzzle photo 120 pièces »
   const books = new Map<string, number>();
-  for (const i of order.items.create) books.set(i.storyTitle, (books.get(i.storyTitle) ?? 0) + i.quantity);
+  for (const i of order.items.create) {
+    const inside = isBook(i.audience) ? INSIDE_LABELS[(JSON.parse(i.personalization) as { inside: Inside }).inside] : "";
+    const title = inside ? `${i.storyTitle} (${inside})` : i.storyTitle;
+    books.set(title, (books.get(title) ?? 0) + i.quantity);
+  }
   await alertTeam({
     icon: "🎉",
     phone: data.phone,
     from,
     what: "Nouvelle commande",
     detail: formatPrice(order.total),
-    body: `${data.customerName} · ${[...new Set([data.city, data.governorate])].join(", ")}\n${[...books].map(([title, n]) => (n > 1 ? `${n} × ${title}` : title)).join(", ")}`,
+    body: `${data.customerName} · ${[...new Set([data.city, data.governorate])].join(", ")}\n${[...books].map(([title, n]) => (n > 1 ? `${n} × ${title}` : title)).join(", ")}${discount ? `\nRemise pack${storyCount > 1 ? ` (${storyCount} histoires)` : ""} : -${formatPrice(discount)}` : ""}`,
     url: `/admin/commandes/${id}`,
     tag: code,
   });
@@ -206,7 +220,7 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
     value: subtotal + deliveryFee,
     contentIds: [...new Set(data.items.map((i) => byId.get(i.storyId)!.slug))],
     numItems: data.items.reduce((n, i) => n + i.quantity, 0),
-    user: { phone: data.phone, name: data.customerName, city: data.city, governorate: data.governorate },
+    user: { phone: data.phone, name: data.customerName, city: data.city === data.governorate ? undefined : data.city, governorate: data.governorate },
   });
 
   return { ok: true, code, total: subtotal + deliveryFee };

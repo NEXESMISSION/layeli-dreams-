@@ -1,8 +1,10 @@
 import "server-only";
 import { cache } from "react";
 import { db } from "./db";
+import { PACK_KEYS, type PackRates } from "./pack";
 
-export type ShopSettings = {
+/** pack2… : la remise du pack (src/lib/pack.ts) */
+export type ShopSettings = PackRates & {
   shopName: string;
   phone: string;
   whatsapp: string;
@@ -52,6 +54,11 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   freeDeliveryFrom: 150000,
   puzzlePrice: 39900,
   stickersPrice: 19900,
+  pack2: 10,
+  pack3: 15,
+  pack4: 20,
+  packPuzzle: 10000,
+  packStickers: 5000,
   deliveryDelay: "Chez vous en 2 à 3 jours",
   deliveryDelayAr: "تصلكم خلال 2 إلى 3 أيام",
   courierName: "Best Delivery",
@@ -67,7 +74,7 @@ export const DEFAULT_SETTINGS: ShopSettings = {
   tiktokPixelId: "",
 };
 
-const NUMERIC_KEYS = new Set<keyof ShopSettings>(["deliveryFee", "freeDeliveryFrom", "puzzlePrice", "stickersPrice"]);
+const NUMERIC_KEYS = new Set<keyof ShopSettings>(["deliveryFee", "freeDeliveryFrom", "puzzlePrice", "stickersPrice", ...PACK_KEYS]);
 
 export const getSettings = cache(async (): Promise<ShopSettings> => {
   const rows = await db.setting.findMany();

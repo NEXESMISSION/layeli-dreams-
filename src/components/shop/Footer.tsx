@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo, WhatsAppIcon, InstagramIcon, FacebookIcon } from "@/components/icons";
 import type { PublicSettings } from "@/lib/settings";
 import { whatsappLink } from "@/lib/format";
+import { hasPack } from "@/lib/pack";
 import { getI18n } from "@/i18n/server";
 
 /** Le bas de page, court : le logo, les pages, les réseaux, une phrase */
@@ -9,6 +10,7 @@ export async function Footer({ settings, custom }: { settings: PublicSettings; /
   const { t } = await getI18n();
   const links = [
     ["/histoires", t("nav.stories")],
+    ...(hasPack(settings) ? [["/pack", t("nav.pack")]] : []),
     ...(settings.puzzlePrice > 0 ? [["/puzzle", t("nav.puzzle")]] : []),
     ...(settings.stickersPrice > 0 ? [["/stickers", t("nav.stickers")]] : []),
     ...(custom ? [["/sur-mesure", t("custom.nav")]] : []),

@@ -83,7 +83,7 @@ export default async function StoryPage({ params }: Props) {
           : { "@type": "PeopleAudience", ...(ages[0] ? { suggestedMinAge: ages[0] } : {}), ...(ages[1] ? { suggestedMaxAge: ages[1] } : {}) },
         additionalProperty: [
           { "@type": "PropertyValue", name: lang === "ar" ? "عدد الصفحات" : "Pages", value: story.pages },
-          { "@type": "PropertyValue", name: lang === "ar" ? "النوع" : "Format", value: lang === "ar" ? "قصة للقراءة والتلوين، مربّعة 20 × 20 سم" : "Histoire + coloriage, carré 20 × 20 cm" },
+          { "@type": "PropertyValue", name: lang === "ar" ? "النوع" : "Format", value: lang === "ar" ? "قصة للتلوين أو بالألوان، مربّعة 20 × 20 سم" : "À colorier ou en couleur, carré 20 × 20 cm" },
         ],
         offers: {
           "@type": "Offer",
@@ -167,6 +167,7 @@ export default async function StoryPage({ params }: Props) {
             gender,
           }}
           editable
+          readable={!!book}
         />
       </ProductLayout>
     </>

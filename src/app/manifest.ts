@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Layeli Dreams",
     short_name: "Layeli",
-    description: "Livres personnalisés à lire et à colorier, avec le vrai visage de votre enfant. قصص مخصصة للقراءة والتلوين بوجه طفلكم.",
+    description: "Livres personnalisés à colorier ou en couleur, avec le vrai visage de votre enfant. قصص مخصصة للتلوين أو بالألوان بوجه طفلكم.",
     start_url: "/",
     display: "standalone",
     background_color: "#fff8ee",

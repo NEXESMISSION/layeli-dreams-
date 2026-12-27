@@ -56,6 +56,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const status = order.status as OrderStatus;
   const idx = FLOW.indexOf(status);
   const next = idx >= 0 && idx < FLOW.length - 1 ? FLOW[idx + 1] : null;
+  const place = [...new Set([order.city, order.governorate])].join(", ");
   const firstName = order.customerName.split(" ")[0];
   const arabic = order.lang === "ar";
   const hasPuzzle = order.items.some((i) => i.audience === "puzzle");
@@ -63,8 +64,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const hasBook = order.items.some((i) => isBook(i.audience));
   // le livre existe dans les deux langues : on le demande avec l'adresse, sans ajouter de case au formulaire
   const waConfirm = arabic
-    ? `مرحبًا ${firstName} 👋 معكم ${settings.shopName}. استلمنا طلبكم ${order.code} (${formatPrice(order.total, "ar")}، الدفع عند الاستلام). هل يمكنكم تأكيد العنوان: ${order.address}، ${order.city}، ${GOVERNORATES_AR[order.governorate as keyof typeof GOVERNORATES_AR] ?? order.governorate}؟${hasBook ? " والقصة، تريدونها بالعربية أم بالفرنسية؟" : ""}`
-    : `Bonjour ${firstName} 👋 C'est ${settings.shopName}. Nous avons bien reçu votre commande ${order.code} (${formatPrice(order.total)}, paiement à la livraison). Pouvez-vous nous confirmer l'adresse : ${order.address}, ${order.city}, ${order.governorate} ?${hasBook ? " Et le livre, vous le voulez en français ou en arabe ?" : ""}`;
+    ? `مرحبًا ${firstName} 👋 معكم ${settings.shopName}. استلمنا طلبكم ${order.code} (${formatPrice(order.total, "ar")}، الدفع عند الاستلام). هل يمكنكم تأكيد العنوان: ${order.address}، ${order.city === order.governorate ? "" : `${order.city}، `}${GOVERNORATES_AR[order.governorate as keyof typeof GOVERNORATES_AR] ?? order.governorate}؟${hasBook ? " والقصة، تريدونها بالعربية أم بالفرنسية؟" : ""}`
+    : `Bonjour ${firstName} 👋 C'est ${settings.shopName}. Nous avons bien reçu votre commande ${order.code} (${formatPrice(order.total)}, paiement à la livraison). Pouvez-vous nous confirmer l'adresse : ${order.address}, ${place} ?${hasBook ? " Et le livre, vous le voulez en français ou en arabe ?" : ""}`;
   // Règle Layeli : on montre le livre sur WhatsApp et on n'imprime qu'après le « OK » du client
   const heroNames = [
     ...new Set(
@@ -87,6 +88,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const showPreview = status === "confirmed" || status === "preview";
   const trackingLink = publicTrackingUrl(settings.courierTrackingUrl, order.trackingNumber);
   const itemsCount = order.items.reduce((n, i) => n + i.quantity, 0);
+  // le sous-total enregistré est celui qu'elle paie : la différence avec les prix, c'est la remise du pack
+  const discount = order.items.reduce((n, i) => n + i.unitPrice * i.quantity, 0) - order.subtotal;
+  const allPhotos = new Map(order.items.flatMap((i) => i.photos).map((p) => [p.id, p]));
 
   return (
     <>
@@ -163,6 +167,8 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             {order.items.map((item) => {
               const p = parsePersonalization(item.personalization);
               const lines = personalizationLines(p, item.audience);
+              // les mêmes photos pour plusieurs articles du même enfant : elles sont rangées dans le premier
+              const photos = [...item.photos, ...(p.sharedPhotos ?? "").split(",").flatMap((id) => allPhotos.get(id) ?? [])];
               const isCustom = item.story?.custom || Boolean(p.idea);
               const isPuzzle = item.audience === "puzzle";
               const isStickers = item.audience === "stickers";
@@ -208,9 +214,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                     </div>
                   </div>
                   <div className="mt-4">
-                    <p className="mb-2 text-xs font-extrabold tracking-wide text-muted uppercase">Photos du client ({item.photos.length})</p>
+                    <p className="mb-2 text-xs font-extrabold tracking-wide text-muted uppercase">Photos du client ({photos.length})</p>
                     <div className="flex flex-wrap gap-2">
-                      {item.photos.map((p, i) => (
+                      {photos.map((p, i) => (
                         <div key={p.id} className="group relative">
                           <a href={`/admin/photos/${p.id}`} target="_blank" rel="noopener noreferrer">
                             {/hei[cf]/.test(p.mimeType) ? (
@@ -231,12 +237,12 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                           </a>
                         </div>
                       ))}
-                      {item.photos.length === 0 && <p className="text-sm text-muted">Aucune photo.</p>}
-                      {isPuzzle && item.photos[0] && parsePersonalization(item.personalization).format && (
+                      {photos.length === 0 && <p className="text-sm text-muted">Aucune photo.</p>}
+                      {isPuzzle && photos[0] && parsePersonalization(item.personalization).format && (
                         <figure className="ms-2">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
-                            src={`/admin/photos/${item.photos[0].id}?petite=1`}
+                            src={`/admin/photos/${photos[0].id}?petite=1`}
                             alt="Cadrage choisi par le client"
                             loading="lazy"
                             className="h-28 rounded-xl object-cover ring-2 ring-coral-400"
@@ -251,6 +257,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               );
             })}
             <dl className="space-y-1 px-5 py-4 text-sm">
+              {discount > 0 && <div className="flex justify-between font-bold text-emerald-700"><dt>Remise pack</dt><dd className="tabular-nums">{formatPrice(-discount)}</dd></div>}
               <div className="flex justify-between text-muted"><dt>Sous-total</dt><dd className="tabular-nums">{formatPrice(order.subtotal)}</dd></div>
               <div className="flex justify-between text-muted"><dt>Livraison</dt><dd className="tabular-nums">{order.deliveryFee ? formatPrice(order.deliveryFee) : "Gratuite"}</dd></div>
               <div className="flex justify-between text-base font-extrabold"><dt>À encaisser</dt><dd className="tabular-nums">{formatPrice(order.total)}</dd></div>
@@ -292,7 +299,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
             {order.email && <p className="mt-1 text-sm text-muted">{order.email}</p>}
             <p className="mt-3 flex gap-2 text-sm">
               <MapPin className="mt-0.5 size-4 shrink-0 text-muted" />
-              <span>{order.address}<br />{order.city}, {order.governorate}</span>
+              <span>{order.address}<br />{place}</span>
             </p>
             {order.notes && <p className="mt-3 rounded-xl bg-gold/15 px-3 py-2 text-sm">💬 {order.notes}</p>}
 
