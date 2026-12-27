@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check, Loader2, PenLine } from "lucide-react";
-import { useShop, type CartItem, type CartPhoto } from "./ShopProvider";
+import { sameKid, useShop, type CartItem, type CartPhoto } from "./ShopProvider";
 import { ErrorText } from "./ErrorText";
+import { AgeField } from "./PackFinish";
 import { Photos } from "./Photos";
+import { Segment } from "./Segment";
 import { personalize } from "@/content/stories/types";
 import { Pic } from "@/components/Pic";
 import { INSIDES, MAX_WORDS, type Inside } from "@/lib/constants";
@@ -13,6 +15,7 @@ import { INSIDE_PICTURE } from "@/lib/images";
 import { childName, setChildName } from "@/lib/child-name";
 import { keepDraft, readDraft } from "@/lib/draft";
 import { cn } from "@/lib/format";
+import type { Lang } from "@/i18n/dict";
 import { note } from "@/lib/measure";
 import { useQuery } from "@/lib/use-path";
 
@@ -29,14 +32,14 @@ export type OrderStory = {
 };
 
 /** Gardé dans l'onglet tant qu'elle n'a pas commandé, une place par histoire */
-type Draft = { name: string; partner: string; words: string; photos: CartPhoto[]; inside: Inside };
+type Draft = { name: string; partner: string; words: string; photos: CartPhoto[]; inside: Inside; age: string; bookLang: Lang };
 
 /** Tout ce qu'il faut pour commander un livre : le prénom, les photos, les erreurs, et l'envoi vers /commande */
 /** `editable` : la page où mène « Modifier » (?modifier=…) */
 export function useOrder(story: OrderStory, editable = false) {
   const asked = useQuery("modifier");
   const editLineId = editable ? asked : null;
-  const { t, items, ready, addItem, replaceItem } = useShop();
+  const { t, lang, items, ready, addItem, replaceItem } = useShop();
   const router = useRouter();
   const couples = story.audience === "couples";
   /** le nombre de photos qu'il faut au moins */
@@ -49,6 +52,9 @@ export function useOrder(story: OrderStory, editable = false) {
   const [words, setWords] = useState<string | null>(null);
   /** à colorier, ou juste l'histoire en couleur : le même prix */
   const [inside, setInside] = useState<Inside>("coloring");
+  const [age, setAge] = useState("");
+  /** la langue du livre : celle du site, si elle ne dit rien */
+  const [bookLang, setBookLang] = useState<Lang>(lang);
   const [busy, setBusy] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [edited, setEdited] = useState<CartItem | null>(null);
@@ -70,6 +76,8 @@ export function useOrder(story: OrderStory, editable = false) {
     setWords(d.words || null);
     setPhotos(d.photos ?? []);
     setInside(d.inside ?? "coloring");
+    setAge(d.age ?? "");
+    setBookLang(d.bookLang ?? lang);
   }
 
   /** Ce qu'elle a tapé avant que la page réponde, sinon ce qu'elle avait déjà mis ici */
@@ -95,7 +103,7 @@ export function useOrder(story: OrderStory, editable = false) {
     if (!item) return start();
     setEdited(item);
     const p = item.personalization;
-    fill({ name: p.heroName, partner: p.partnerName, words: p.dedication, photos: item.photos, inside: p.inside });
+    fill({ name: p.heroName, partner: p.partnerName, words: p.dedication, photos: item.photos, inside: p.inside, age: p.age, bookLang: p.lang });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, editLineId, items, story.id]);
 
@@ -106,7 +114,7 @@ export function useOrder(story: OrderStory, editable = false) {
 
   useEffect(() => {
     if (!keep) return;
-    const empty = !name && !partner && !words && photos.length === 0 && inside === "coloring";
+    const empty = !name && !partner && !words && !age && photos.length === 0 && inside === "coloring";
     const before = slot.current;
     if (before !== story.slug) {
       // fenêtre de l'accueil : elle choisit une autre histoire, ce qu'elle a mis la suit
@@ -114,8 +122,8 @@ export function useOrder(story: OrderStory, editable = false) {
       if (empty) return fill(readDraft<Draft>(story.slug));
       keepDraft(before, null);
     }
-    keepDraft(story.slug, empty ? null : { name, partner, words: words ?? "", photos, inside });
-  }, [keep, story.slug, name, partner, words, photos, inside]);
+    keepDraft(story.slug, empty ? null : { name, partner, words: words ?? "", photos, inside, age, bookLang });
+  }, [keep, story.slug, name, partner, words, photos, inside, age, bookLang]);
 
   // « Commander » dans la fenêtre « Voir l'histoire » : on revient ici, prêt à écrire
   useEffect(() => {
@@ -162,11 +170,17 @@ export function useOrder(story: OrderStory, editable = false) {
       audience: couples ? "couples" : "kids",
       unitPrice: story.price,
       quantity: edited?.quantity ?? 1,
-      personalization: { ...old, heroName: n, inside, ...(couples ? { partnerName: m } : { gender: story.gender ?? old?.gender, dedication: words?.trim() || undefined }) },
+      personalization: { ...old, heroName: n, inside, lang: bookLang, ...(couples ? { partnerName: m } : { age: age.trim() || undefined, gender: story.gender ?? old?.gender, dedication: words?.trim() || undefined }) },
       photos,
     };
-    if (edited) replaceItem(edited.lineId, item);
-    else {
+    if (edited) {
+      replaceItem(edited.lineId, item);
+      // un prénom corrigé, une photo ajoutée : les autres histoires du même enfant suivent. Toutes les photos changées ? C'est un autre enfant.
+      const samePhotos = photos.some((p) => edited.photos.some((q) => q.id === p.id));
+      if (!couples && samePhotos)
+        for (const i of items)
+          if (i.lineId !== edited.lineId && i.audience === "kids" && sameKid(i, edited)) replaceItem(i.lineId, { ...i, personalization: { ...i.personalization, heroName: n, age: item.personalization.age }, photos });
+    } else {
       const line = addItem(item);
       keepDraft(story.slug, null);
       // la touche Retour ramène à ce livre, prêt à corriger : une page vide lui en ferait commander un deuxième
@@ -177,13 +191,13 @@ export function useOrder(story: OrderStory, editable = false) {
     router[window.history.state?.ldSheet ? "replace" : "push"]("/commande");
   }
 
-  return { t, P, couples, gender, name, setName, partner, setPartner, words, setWords, inside, setInside, photos, addPhoto, removePhoto, setBusy, photoLabel, errors, clear, busy, leaving, edited, submit };
+  return { t, P, couples, gender, age, setAge, bookLang, setBookLang, name, setName, partner, setPartner, words, setWords, inside, setInside, photos, addPhoto, removePhoto, setBusy, photoLabel, errors, clear, busy, leaving, edited, submit };
 }
 
 /** La commande directement dans la page : un prénom, ses photos, un bouton, et on arrive à la dernière page (/commande). */
 /** `readable` : on peut feuilleter ce livre (« Voir l'histoire »), dans sa version à colorier */
 export function OrderForm({ story, editable, readable }: { story: OrderStory; editable?: boolean; readable?: boolean }) {
-  const { t, P, couples, gender, name, setName, partner, setPartner, words, setWords, inside, setInside, photos, addPhoto, removePhoto, setBusy, photoLabel, errors, clear, busy, leaving, edited, submit } = useOrder(story, editable);
+  const { t, P, couples, gender, age, setAge, bookLang, setBookLang, name, setName, partner, setPartner, words, setWords, inside, setInside, photos, addPhoto, removePhoto, setBusy, photoLabel, errors, clear, busy, leaving, edited, submit } = useOrder(story, editable);
   const sample = t(gender === "girl" ? "reader.default_girl" : "reader.default_boy");
   const wordsLabel = (
     <>
@@ -258,10 +272,15 @@ export function OrderForm({ story, editable, readable }: { story: OrderStory; ed
           {text("partner", partner, setPartner, t("wz.name2_label"), t("wz.name2_ph"))}
         </>
       ) : (
-        text("name", name, setName, P(t("wz.name_label_kid")), t("fm.name_ph", { name: sample }))
+        <div className="grid grid-cols-[minmax(0,1fr)_92px] gap-2.5">
+          {text("name", name, setName, P(t("wz.name_label_kid")), t("fm.name_ph", { name: sample }))}
+          <AgeField id="o-age" value={age} onChange={setAge} className="py-4 bas:py-2.5" />
+        </div>
       )}
 
       <Photos id="o-photo" label={photoLabel} photos={photos} onAdd={addPhoto} onRemove={removePhoto} onBusy={setBusy} error={errors.photo} />
+
+      <Segment name="o-lang" label={t("lg.title")} options={(["fr", "ar"] as const).map((v) => ({ value: v, label: t(`lg.${v}`) }))} value={bookLang} onChange={setBookLang} />
 
       {/* Le mot des parents : une ligne discrète, la case ne s'ouvre que si elle le veut */}
       {couples ? null : words === null ? (

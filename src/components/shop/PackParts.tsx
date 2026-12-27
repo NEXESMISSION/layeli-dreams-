@@ -29,15 +29,15 @@ export function Tiers({ on = 0, low }: { on?: number; low: number }) {
   );
 }
 
-/** Une couverture à toucher : elle porte déjà le prénom. `mark` : son numéro dans le pack */
-export function PickCard({ story, name, on, mark, onPick, small = false, fresh = false }: { story: PackStory; name: string; on: boolean; mark?: number; onPick: () => void; small?: boolean; fresh?: boolean }) {
+/** Une couverture à toucher : elle porte déjà le prénom. `mark` : « 2× » quand elle est pour deux enfants */
+export function PickCard({ story, name, on, mark, onPick, small = false, fresh = false }: { story: PackStory; name: string; on: boolean; mark?: string; onPick: () => void; small?: boolean; fresh?: boolean }) {
   const { t, lang } = useShop();
   return (
     <button type="button" aria-pressed={on} aria-label={story.titles[lang]} onClick={onPick} className={cn(css.pick, fresh && css.fresh)}>
       <span className={css.book}>
         <BookCover slug={story.slug} lang={lang} title={story.titles[lang]} name={name || t(story.gender === "girl" ? "reader.default_girl" : "reader.default_boy")} forLabel={t("book.cover_for")} gender={story.gender} coverUrl={story.coverUrl} sizes={small ? "133px" : CARD_SIZES} bare />
       </span>
-      <span aria-hidden className={css.mark}>{on ? (mark ? <b className="text-[17px] leading-none font-extrabold">{mark}</b> : <Check className="size-5" strokeWidth={3.5} />) : <Plus className="size-5" strokeWidth={3} />}</span>
+      <span aria-hidden className={css.mark}>{on ? (mark ? <b dir="ltr" className="text-[15px] leading-none font-extrabold">{mark}</b> : <Check className="size-5" strokeWidth={3.5} />) : <Plus className="size-5" strokeWidth={3} />}</span>
     </button>
   );
 }

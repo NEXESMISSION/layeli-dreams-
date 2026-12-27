@@ -8,7 +8,7 @@ import { publicTrackingUrl } from "@/lib/courier";
 import { ORDER_STATUSES, STATUS_LABELS, GOVERNORATES, GOVERNORATES_AR, isBook, type OrderStatus, type StickerPack } from "@/lib/constants";
 import { elide } from "@/i18n/dict";
 import { formatDate, formatPrice, millimesToDt, prettyPhone, telLink, whatsappLink, cn } from "@/lib/format";
-import { PARENTS_WORDS, parsePersonalization, personalizationLines, STICKER_WORDS } from "@/lib/orders";
+import { childLabel, PARENTS_WORDS, parsePersonalization, personalizationLines, STICKER_WORDS } from "@/lib/orders";
 import { PageHeader, StatusBadge } from "@/components/admin/ui";
 import { FieldError, StatefulForm, SubmitButton } from "@/components/admin/forms";
 import { Journey, spell } from "@/components/admin/Journey";
@@ -67,10 +67,18 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const hasPuzzle = order.items.some((i) => i.audience === "puzzle");
   const hasStickers = order.items.some((i) => i.audience === "stickers");
   const hasBook = order.items.some((i) => isBook(i.audience));
-  // le livre existe dans les deux langues : on le demande avec l'adresse, sans ajouter de case au formulaire
+  // la langue du livre est choisie sur le site ; une commande d'avant ce choix : on la demande avec l'adresse
+  const askLang = order.items.some((i) => isBook(i.audience) && !parsePersonalization(i.personalization).lang);
+  // un pack pour plusieurs enfants : qui a quoi, d'un coup d'œil
+  const children = new Map<string, string[]>();
+  for (const i of order.items) {
+    if (i.audience !== "kids") continue;
+    const who = childLabel(parsePersonalization(i.personalization)) || "Sans prénom";
+    children.set(who, [...(children.get(who) ?? []), i.storyTitle]);
+  }
   const waConfirm = arabic
-    ? `مرحبًا ${firstName} 👋 معكم ${settings.shopName}. استلمنا طلبكم ${order.code} (${formatPrice(order.total, "ar")}، الدفع عند الاستلام). هل يمكنكم تأكيد العنوان: ${order.address}، ${order.city === order.governorate ? "" : `${order.city}، `}${GOVERNORATES_AR[order.governorate as keyof typeof GOVERNORATES_AR] ?? order.governorate}؟${hasBook ? " والقصة، تريدونها بالعربية أم بالفرنسية؟" : ""}`
-    : `Bonjour ${firstName} 👋 C'est ${settings.shopName}. Nous avons bien reçu votre commande ${order.code} (${formatPrice(order.total)}, paiement à la livraison). Pouvez-vous nous confirmer l'adresse : ${order.address}, ${place} ?${hasBook ? " Et le livre, vous le voulez en français ou en arabe ?" : ""}`;
+    ? `مرحبًا ${firstName} 👋 معكم ${settings.shopName}. استلمنا طلبكم ${order.code} (${formatPrice(order.total, "ar")}، الدفع عند الاستلام). هل يمكنكم تأكيد العنوان: ${order.address}، ${order.city === order.governorate ? "" : `${order.city}، `}${GOVERNORATES_AR[order.governorate as keyof typeof GOVERNORATES_AR] ?? order.governorate}؟${askLang ? " والقصة، تريدونها بالعربية أم بالفرنسية؟" : ""}`
+    : `Bonjour ${firstName} 👋 C'est ${settings.shopName}. Nous avons bien reçu votre commande ${order.code} (${formatPrice(order.total)}, paiement à la livraison). Pouvez-vous nous confirmer l'adresse : ${order.address}, ${place} ?${askLang ? " Et le livre, vous le voulez en français ou en arabe ?" : ""}`;
   // Règle Layeli : on montre le livre sur WhatsApp et on n'imprime qu'après le « OK » du client
   const heroNames = [
     ...new Set(
@@ -169,6 +177,11 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           {/* Articles */}
           <section className="a-card divide-y divide-ink/[0.06]">
             <h2 className="px-5 pt-5 pb-3 font-sans text-[15px] font-extrabold">Articles commandés</h2>
+            {children.size > 1 && (
+              <ul className="space-y-1 bg-night-50 px-5 py-3 text-sm">
+                {[...children].map(([who, titles]) => <li key={who}><b>{who}</b> : {titles.join(", ")}</li>)}
+              </ul>
+            )}
             {order.items.map((item) => {
               const p = parsePersonalization(item.personalization);
               const lines = personalizationLines(p, item.audience);

@@ -40,7 +40,7 @@ function GuideRow({ good = false }: { good?: boolean }) {
 type Pending = { key: number; thumb: string | null };
 
 /**
- * Les photos de l'enfant : une suffit, cinq au plus. Avant : les exemples (oui / non) et un gros bouton.
+ * Les photos de l'enfant : une suffit, douze au plus (MAX_PHOTOS_PER_ITEM). Avant : les exemples (oui / non) et un gros bouton.
  * Après : les photos en petites cases, chacune se retire, et une case pour en ajouter.
  */
 export function Photos({
@@ -52,6 +52,7 @@ export function Photos({
   onBusy,
   error,
   guide = true,
+  examples = guide,
 }: {
   id: string;
   label: string;
@@ -62,6 +63,8 @@ export function Photos({
   error?: string;
   /** « quelle photo envoyer ? » : pour dessiner un visage ; inutile pour des stickers, faits avec la photo elle-même */
   guide?: boolean;
+  /** les 7 exemples (oui / non) : une fois suffit quand il y a plusieurs enfants */
+  examples?: boolean;
 }) {
   const { t } = useShop();
   const input = useRef<HTMLInputElement>(null);
@@ -135,7 +138,7 @@ export function Photos({
 
       {count === 0 ? (
         <>
-          {guide && <div className="@container mb-3 bas:mb-2">
+          {examples && <div className="@container mb-3 bas:mb-2">
             <div className="grid max-w-[400px] gap-2.5 @min-[460px]:max-w-none @min-[460px]:grid-cols-[3fr_4fr] @min-[460px]:gap-4">
               <GuideRow good />
               <GuideRow />

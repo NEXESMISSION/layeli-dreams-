@@ -28,6 +28,8 @@ export type CartItem = {
     dedication?: string;
     /** livre : à colorier (aussi quand rien n'est écrit), ou juste l'histoire en couleur */
     inside?: Inside;
+    /** livre : la langue du texte */
+    lang?: Lang;
     /** puzzle : le sens et le cadrage de la photo */
     format?: "landscape" | "portrait";
     crop?: string;
@@ -75,12 +77,26 @@ function load(): CartItem[] {
   try {
     const parsed = JSON.parse(localStorage.getItem(KEY) ?? "[]");
     if (Array.isArray(parsed)) items = parsed.filter((i) => i && i.titles && i.personalization);
+    // une vignette n'est écrite qu'une fois (voir save) : les autres livres du même enfant la retrouvent ici
+    const thumbs = new Map(items.flatMap((i) => i.photos ?? []).filter((p) => p.thumb).map((p) => [p.id, p.thumb]));
+    items = items.map((i) => ({ ...i, photos: (i.photos ?? []).map((p) => ({ ...p, thumb: p.thumb || thumbs.get(p.id) || "" })) }));
   } catch {
     /* illisible ou bloqué : panier vide */
   }
   stored.add(items);
   return items;
 }
+
+/** Douze photos pour quatre histoires du même enfant : chaque vignette une seule fois, sinon le stockage du téléphone déborde */
+function save(items: CartItem[]) {
+  const seen = new Set<string>();
+  const light = items.map((i) => ({ ...i, photos: i.photos.map((p) => { const again = seen.has(p.id); seen.add(p.id); return again ? { ...p, thumb: "" } : p; }) }));
+  localStorage.setItem(KEY, JSON.stringify(light));
+}
+
+/** Le même enfant : même prénom, et au moins une photo en commun (deux cousins peuvent s'appeler pareil) */
+export const sameKid = (a: Pick<CartItem, "personalization" | "photos">, b: Pick<CartItem, "personalization" | "photos">) =>
+  (a.personalization.heroName ?? "").trim().toLowerCase() === (b.personalization.heroName ?? "").trim().toLowerCase() && a.photos.some((p) => b.photos.some((q) => q.id === p.id));
 
 export function ShopProvider({
   settings: saved,
@@ -110,7 +126,7 @@ export function ShopProvider({
   useEffect(() => {
     if (!ready || stored.has(items)) return;
     try {
-      localStorage.setItem(KEY, JSON.stringify(items));
+      save(items);
     } catch {
       /* stockage plein ou bloqué : le panier reste en mémoire */
     }
@@ -120,8 +136,7 @@ export function ShopProvider({
   const addItem = useCallback((item: Omit<CartItem, "lineId">) => {
     // elle refait le même livre, avec la même photo : on le remplace, on n'en ajoute pas un deuxième.
     // le même prénom ne suffit pas : deux cousins peuvent s'appeler pareil, et le premier livre disparaîtrait sans rien dire
-    const hero = (i: Omit<CartItem, "lineId">) => (i.personalization.heroName ?? "").trim().toLowerCase();
-    const same = !isBook(item.audience) ? undefined : items.find((i) => i.storyId === item.storyId && hero(i) === hero(item) && i.photos.some((p) => item.photos.some((q) => q.id === p.id)));
+    const same = !isBook(item.audience) ? undefined : items.find((i) => i.storyId === item.storyId && sameKid(i, item));
     // site ouvert en http (essai depuis un téléphone sur le Wi-Fi) : randomUUID n'existe pas, le bouton ne ferait rien
     const lineId = same?.lineId ?? crypto.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
     // le mot des parents déjà écrit reste, si elle n'en écrit pas un autre

@@ -28,6 +28,7 @@
 .three { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .three :is(.pick, .book, .pick::after) { border-radius: 16px; }
 .three .mark { inset-block-end: 5px; inset-inline-end: 5px; width: 30px; height: 30px; }
+.sheet:not(.three) { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; }
 .fresh { animation: arrive 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 @keyframes arrive { from { opacity: 0; transform: translateY(12px) scale(0.92); } }
 

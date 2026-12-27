@@ -33,6 +33,12 @@ export const INSIDE_LABELS: Record<Inside, string> = { coloring: "à colorier", 
 export const PACK_LABELS: Record<StickerPack, string> = { love: "Amoureux", friends: "Amis", moments: "Moments" };
 export const STICKER_WORDS = "Mots à écrire sur les stickers";
 
+/** La langue du livre, pour l'équipe */
+export const LANG_LABELS: Record<string, string> = { fr: "en français", ar: "en arabe" };
+
+/** « Youssef, 5 ans » */
+export const childLabel = (p: { heroName?: string; age?: string }) => [p.heroName, p.age && `${p.age} an${p.age === "1" ? "" : "s"}`].filter(Boolean).join(", ");
+
 export const PARENTS_WORDS = "Mot des parents (dernière page)";
 
 export function personalizationLines(p: Record<string, string>, audience: string): { label: string; value: string }[] {
@@ -50,6 +56,7 @@ export function personalizationLines(p: Record<string, string>, audience: string
   }
   // les commandes d'avant ce choix étaient toutes à colorier ; une histoire sur mesure se décide au téléphone
   if (!p.idea) lines.push({ label: "Intérieur", value: INSIDE_LABELS[p.inside as Inside] ?? INSIDE_LABELS.coloring });
+  if (!p.idea) lines.push({ label: "Langue du livre", value: LANG_LABELS[p.lang] ?? "à demander" });
   if (audience === "couples") {
     if (p.heroName) lines.push({ label: "Prénom 1", value: p.heroName });
     if (p.partnerName) lines.push({ label: "Prénom 2", value: p.partnerName });

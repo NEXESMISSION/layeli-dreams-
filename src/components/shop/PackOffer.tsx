@@ -12,10 +12,8 @@ import type { PackStory } from "@/lib/pack-stories";
 import { useOverlay } from "@/lib/use-overlay";
 import { PickCard } from "./PackParts";
 import { cropAxis, isPortrait } from "./PuzzleBoard";
-import { useShop, type CartItem } from "./ShopProvider";
+import { sameKid, useShop, type CartItem } from "./ShopProvider";
 import css from "./pack.module.css";
-
-const low = (s = "") => s.trim().toLowerCase();
 
 /** Le sens et le cadrage de sa photo sur le puzzle, comme sur la page du puzzle (elle peut les changer là-bas) */
 const frame = (thumb: string) =>
@@ -37,15 +35,18 @@ const frame = (thumb: string) =>
 export function PackOffer({ stories }: { stories: PackStory[] }) {
   const { items, settings, subtotal, stories: count, discount, deliveryFee, addItem, removeItem, t, lang, price } = useShop();
   const [open, setOpen] = useState(false);
-  // le dernier enfant ajouté
-  const last = items.findLast((i) => i.audience === "kids" && i.personalization.gender && i.photos.length > 0);
+  /** l'enfant choisi quand il y en a plusieurs ; sinon le dernier ajouté */
+  const [asked, setAsked] = useState<string | null>(null);
+  const books = items.filter((i) => i.audience === "kids" && i.personalization.gender && i.photos.length > 0);
+  const children = books.filter((i, at) => !books.slice(0, at).some((j) => sameKid(i, j)));
+  const chosen = books.find((i) => i.lineId === asked), last = chosen ?? books.at(-1);
   if (!last) return null;
-  const { heroName: name, gender, inside } = last.personalization;
-  const lineOf = (s: PackStory) => items.find((i) => i.storyId === s.id && low(i.personalization.heroName) === low(name));
+  const { heroName: name, gender, inside, age, lang: bookLang } = last.personalization;
+  const lineOf = (s: PackStory) => items.find((i) => i.storyId === s.id && sameKid(i, last));
   const same = stories.filter((s) => s.gender === gender);
   const others = same.filter((s) => !lineOf(s));
 
-  const add = (s: PackStory) => addItem({ storyId: s.id, slug: s.slug, titles: s.titles, coverUrl: s.coverUrl, audience: "kids", unitPrice: s.price, quantity: 1, personalization: { heroName: name, gender, inside }, photos: last.photos });
+  const add = (s: PackStory) => addItem({ storyId: s.id, slug: s.slug, titles: s.titles, coverUrl: s.coverUrl, audience: "kids", unitPrice: s.price, quantity: 1, personalization: { heroName: name, age, gender, inside, lang: bookLang }, photos: last.photos });
   const toggle = (s: PackStory) => {
     const line = lineOf(s);
     if (line) removeItem(line.lineId);
@@ -69,6 +70,13 @@ export function PackOffer({ stories }: { stories: PackStory[] }) {
     <>
       {others.length > 0 && items.length < 18 && (
         <section className="rounded-[28px] bg-[#e6defa] p-3.5 sm:p-4">
+          {children.length > 1 && (
+            <div role="group" aria-label={t("pk.who")} className="mb-2.5 flex flex-wrap justify-center gap-1.5">
+              {children.map((c) => (
+                <button key={c.lineId} type="button" aria-pressed={sameKid(c, last)} onClick={() => setAsked(c.lineId)} className={cn("min-h-11 max-w-full truncate rounded-full px-4 text-[15px] font-extrabold transition", sameKid(c, last) ? "bg-night-800 text-white" : "bg-white text-night-800")}>{c.personalization.heroName}</button>
+              ))}
+            </div>
+          )}
           <h2 className="text-center text-[1.25rem] leading-snug font-semibold text-balance">{t(n <= 4 ? `of.title_${n}` : "of.title", { name })}</h2>
           {next > 0 && (
             <p className="mx-auto mt-1.5 mb-3 w-fit rounded-full bg-gold px-3.5 py-1 text-center text-[14.5px] leading-snug font-extrabold text-ink">

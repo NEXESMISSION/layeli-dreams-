@@ -123,8 +123,8 @@ export const MAX_STICKER_WORDS = 120;
 /** Ce qui est vendu sans être un livre : ni prénom obligatoire, ni langue à demander */
 export const isBook = (audience: string) => audience !== PUZZLE_ID && audience !== STICKERS_ID;
 
-/** Une photo suffit ; avec une de côté et une en entier, le dessin ressemble encore plus */
-export const MAX_PHOTOS_PER_ITEM = 5;
+/** Une photo suffit ; plus il y en a, plus le dessin ressemble */
+export const MAX_PHOTOS_PER_ITEM = 12;
 /** Le mot des parents sur la dernière page : au-delà, il ne tient plus dans la page */
 export const MAX_WORDS = 220;
 /** L'hébergeur refuse tout envoi de plus de 4,5 Mo : on reste juste en dessous */

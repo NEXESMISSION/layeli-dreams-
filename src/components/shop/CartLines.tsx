@@ -15,7 +15,7 @@ export function CartLine({ item, index, highlight = false, onRemove }: { item: C
   const book = isBook(item.audience), stickers = item.audience === "stickers";
   const title = itemTitle(item, lang);
   // une histoire : « Pour Adam · à colorier » ; un puzzle : le prénom sur la boîte ; des stickers : le pack choisi
-  const detail = book ? `${t("cart.for", { name: heroes })} · ${t(`in.${item.personalization.inside ?? "coloring"}_line`)}` : [t(stickers ? "st.pieces" : "pz.pieces"), stickers ? item.personalization.pack && t(`st.${item.personalization.pack}`) : heroes].filter(Boolean).join(" · ");
+  const detail = book ? `${t("cart.for", { name: heroes })} · ${t(`in.${item.personalization.inside ?? "coloring"}_line`)}${item.personalization.lang ? ` · ${t(`lg.${item.personalization.lang}_line`)}` : ""}` : [t(stickers ? "st.pieces" : "pz.pieces"), stickers ? item.personalization.pack && t(`st.${item.personalization.pack}`) : heroes].filter(Boolean).join(" · ");
   return (
     <li id={`cart-item-${index}`} className={cn("flex items-center gap-2 py-2.5 first:pt-0 last:pb-0", highlight && "attention rounded-2xl ring-2 ring-coral-400")}>
       <Link href={itemEditHref(item)} className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl">

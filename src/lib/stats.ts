@@ -172,7 +172,7 @@ export async function getStats(period: Period, source?: string) {
 export type Advice = { tone: "good" | "bad" | "info"; title: string; text: string };
 type Stats = Awaited<ReturnType<typeof compute>>;
 
-const FIELDS: Record<string, string> = { customerName: "Prénom et nom", phone: "Téléphone", governorate: "Gouvernorat", address: "Adresse", heroName: "Prénom de l'enfant", name: "Prénom", note: "Votre histoire", photo: "Photo", inside: "À colorier / en couleur", dedication: "Mot des parents" };
+const FIELDS: Record<string, string> = { stories: "Histoires de l'enfant", customerName: "Prénom et nom", phone: "Téléphone", governorate: "Gouvernorat", address: "Adresse", heroName: "Prénom de l'enfant", name: "Prénom", note: "Votre histoire", photo: "Photo", inside: "À colorier / en couleur", dedication: "Mot des parents" };
 export const fieldName = (f: string) => FIELDS[f] ?? FIELDS[f.replace(/^(o|sm|f)-/, "")] ?? f;
 
 /** Des phrases, seulement quand il y a assez de monde pour que ce soit vrai (pas de conclusion sur trois visites) */

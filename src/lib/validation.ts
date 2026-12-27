@@ -72,6 +72,8 @@ export const personalizationSchema = z.object({
   dedication: words,
   /** livre : à colorier, ou juste l'histoire en couleur ; absent d'un panier d'avant ce choix */
   inside: z.enum(INSIDES).optional(),
+  /** livre : la langue du texte ; absente d'un panier d'avant ce choix (on la demande alors sur WhatsApp) */
+  lang: z.enum(["fr", "ar"]).optional(),
   /* puzzle photo : le sens et le cadrage choisis par le client (en %, comme object-position) */
   format: z.enum(["landscape", "portrait"]).optional(),
   /** stickers : pour des amoureux, des amis, ou des moments ; leurs mots sont dans `dedication` */

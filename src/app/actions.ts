@@ -5,7 +5,7 @@ import { randomInt } from "node:crypto";
 import { checkoutSchema, contactSchema, customRequestSchema, firstErrors, trackSchema } from "@/lib/validation";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { deliveryFeeFor, getSettings } from "@/lib/settings";
-import { generateOrderCode, INSIDE_LABELS } from "@/lib/orders";
+import { childLabel, generateOrderCode, INSIDE_LABELS, LANG_LABELS } from "@/lib/orders";
 import { publicTrackingUrl } from "@/lib/courier";
 import { isBook, ORDER_STATUSES, PUZZLE_ID, STICKERS_COUNT, STICKERS_ID, type Inside, type OrderStatus } from "@/lib/constants";
 import { getLang } from "@/i18n/server";
@@ -199,11 +199,14 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
   await linkOrder(code);
 
   // « Sarra · Sakiet Ezzit, Sfax / 2 × Mon petit dragon (à colorier), Puzzle photo 120 pièces »
-  const books = new Map<string, number>();
+  // une ligne par enfant : « 👦 Youssef, 5 ans : Mon petit dragon (à colorier, en français) »
+  const books = new Map<string, string[]>();
   for (const i of order.items.create) {
-    const inside = isBook(i.audience) ? INSIDE_LABELS[(JSON.parse(i.personalization) as { inside: Inside }).inside] : "";
-    const title = inside ? `${i.storyTitle} (${inside})` : i.storyTitle;
-    books.set(title, (books.get(title) ?? 0) + i.quantity);
+    const p = JSON.parse(i.personalization) as { heroName: string; partnerName?: string; age?: string; gender?: string; inside: Inside; lang?: string };
+    const book = isBook(i.audience);
+    const who = !book ? "" : `${p.partnerName ? "💞" : p.gender === "girl" ? "👧" : "👦"} ${p.partnerName ? `${p.heroName} & ${p.partnerName}` : childLabel(p)}`;
+    const title = book ? `${i.storyTitle} (${[INSIDE_LABELS[p.inside], p.lang && LANG_LABELS[p.lang]].filter(Boolean).join(", ")})` : i.storyTitle;
+    books.set(who, [...(books.get(who) ?? []), i.quantity > 1 ? `${i.quantity} × ${title}` : title]);
   }
   await alertTeam({
     icon: "🎉",
@@ -211,7 +214,7 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
     from,
     what: "Nouvelle commande",
     detail: formatPrice(order.total),
-    body: `${data.customerName} · ${[...new Set([data.city, data.governorate])].join(", ")}\n${[...books].map(([title, n]) => (n > 1 ? `${n} × ${title}` : title)).join(", ")}${discount ? `\nRemise pack${storyCount > 1 ? ` (${storyCount} histoires)` : ""} : -${formatPrice(discount)}` : ""}`,
+    body: `${data.customerName} · ${[...new Set([data.city, data.governorate])].join(", ")}\n${[...books].map(([who, titles]) => `${who && `${who} : `}${titles.join(", ")}`).join("\n")}${discount ? `\nRemise pack${storyCount > 1 ? ` (${storyCount} histoires)` : ""} : -${formatPrice(discount)}` : ""}`,
     url: `/admin/commandes/${id}`,
     tag: code,
   });
