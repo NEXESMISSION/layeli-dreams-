@@ -118,3 +118,11 @@ export function publicMediaUrl(fileName: string) {
   if (supabase()) return `${SUPABASE_URL}/storage/v1/object/public/${SUPABASE_BUCKETS.media}/${fileName}`;
   return `/media/${fileName}`;
 }
+
+/** Le dossier est-il fermé au public ? null : pas de réponse (Admin → Sécurité) */
+export async function isPrivate(bucket: Bucket): Promise<boolean | null> {
+  const sb = supabase();
+  if (!sb) return true; // dossier de l'ordinateur
+  const { data, error } = await sb.storage.getBucket(SUPABASE_BUCKETS[bucket]);
+  return error || !data ? null : !data.public;
+}

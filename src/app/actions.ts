@@ -13,6 +13,8 @@ import { sendMetaEvent } from "@/lib/meta-capi";
 import { alertTeam } from "@/lib/alerts";
 import { formatPrice } from "@/lib/format";
 import { packDiscount, type PackRates } from "@/lib/pack";
+import { note } from "@/lib/guard";
+import { watchOrder } from "@/lib/guard-orders";
 import { linkOrder } from "@/lib/visits";
 
 /**
@@ -41,10 +43,16 @@ export type OrderState = FormState & {
 
 export async function placeOrder(_prev: OrderState, formData: FormData): Promise<OrderState> {
   // piège à robots : champ invisible pour les humains
-  if (formData.get("website")) return { ok: false, message: "err.generic" };
+  if (formData.get("website")) {
+    await note("robot", { detail: "formulaire de commande" });
+    return { ok: false, message: "err.generic" };
+  }
 
   const ip = await clientIp();
-  if (!rateLimit(`order:${ip}`, 8, 15 * 60_000).ok) return { ok: false, message: "err.rate" };
+  if (!rateLimit(`order:${ip}`, 8, 15 * 60_000).ok) {
+    await note("flood", { detail: "commandes" });
+    return { ok: false, message: "err.rate" };
+  }
 
   let items: unknown = [];
   try {
@@ -197,6 +205,7 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
   });
 
   await linkOrder(code);
+  await watchOrder(code, data.phone);
 
   // « Sarra · Sakiet Ezzit, Sfax / 2 × Mon petit dragon (à colorier), Puzzle photo 120 pièces »
   // une ligne par enfant : « 👦 Youssef, 5 ans : Mon petit dragon (à colorier, en français) »
@@ -235,9 +244,15 @@ export async function placeOrder(_prev: OrderState, formData: FormData): Promise
 /* ---------------------------------- Contact ---------------------------------- */
 
 export async function sendMessage(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (formData.get("website")) return { ok: true };
+  if (formData.get("website")) {
+    await note("robot", { detail: "formulaire de contact" });
+    return { ok: true };
+  }
   const ip = await clientIp();
-  if (!rateLimit(`contact:${ip}`, 5, 15 * 60_000).ok) return { ok: false, message: "err.rate" };
+  if (!rateLimit(`contact:${ip}`, 5, 15 * 60_000).ok) {
+    await note("flood", { detail: "messages" });
+    return { ok: false, message: "err.rate" };
+  }
   const parsed = contactSchema.safeParse({
     name: formData.get("name") ?? "",
     phone: formData.get("phone") ?? "",
@@ -255,9 +270,15 @@ export async function sendMessage(_prev: FormState, formData: FormData): Promise
 export type CustomRequestState = FormState & { code?: string; channel?: "whatsapp" | "call"; phone?: string };
 
 export async function requestCustomStory(_prev: CustomRequestState, formData: FormData): Promise<CustomRequestState> {
-  if (formData.get("website")) return { ok: false, message: "err.generic" };
+  if (formData.get("website")) {
+    await note("robot", { detail: "histoire sur mesure" });
+    return { ok: false, message: "err.generic" };
+  }
   const ip = await clientIp();
-  if (!rateLimit(`custom:${ip}`, 6, 15 * 60_000).ok) return { ok: false, message: "err.rate" };
+  if (!rateLimit(`custom:${ip}`, 6, 15 * 60_000).ok) {
+    await note("flood", { detail: "demandes sur mesure" });
+    return { ok: false, message: "err.rate" };
+  }
 
   const parsed = customRequestSchema.safeParse({
     forWhom: formData.get("forWhom") ?? "",
@@ -315,7 +336,10 @@ export type TrackState = FormState & {
 
 export async function trackOrder(_prev: TrackState, formData: FormData): Promise<TrackState> {
   const ip = await clientIp();
-  if (!rateLimit(`track:${ip}`, 20, 10 * 60_000).ok) return { ok: false, message: "err.rate" };
+  if (!rateLimit(`track:${ip}`, 20, 10 * 60_000).ok) {
+    await note("track");
+    return { ok: false, message: "err.rate" };
+  }
   const parsed = trackSchema.safeParse({ code: formData.get("code") ?? "", phone: formData.get("phone") ?? "" });
   if (!parsed.success) return { ok: false, errors: firstErrors(parsed.error) };
 
@@ -328,6 +352,7 @@ export async function trackOrder(_prev: TrackState, formData: FormData): Promise
   });
   // même message si le code n'existe pas ou si le téléphone ne correspond pas
   if (!order || (order.phone !== parsed.data.phone && order.phone2 !== parsed.data.phone)) {
+    await note("track");
     return { ok: false, message: "err.track_notfound" };
   }
 

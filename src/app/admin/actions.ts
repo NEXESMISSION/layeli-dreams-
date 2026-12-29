@@ -16,6 +16,7 @@ import { COURIER_TOKEN_KEY, META_CAPI_TOKEN_KEY, saveSettings } from "@/lib/sett
 import { allPublicUrls, pingIndexNow, storyUrls } from "@/lib/indexnow";
 import { createCourierShipment, fetchCourierStatus } from "@/lib/courier";
 import { DEVICE_COOKIE, removeDevice } from "@/lib/alerts";
+import { knownDevice, note } from "@/lib/guard";
 import { tryMeta } from "@/lib/meta-capi";
 import { connectTelegram, disconnectTelegram, tell } from "@/lib/telegram";
 
@@ -34,6 +35,7 @@ export async function login(_prev: ActionState, fd: FormData): Promise<ActionSta
   const rl = rateLimit(key, 5, 15 * 60_000);
   const rlIp = rateLimit(`login-ip:${ip}`, 30, 15 * 60_000);
   if (!rl.ok || !rlIp.ok) {
+    await note("login_block");
     return { ok: false, message: `Trop de tentatives. Réessayez dans ${Math.ceil(Math.max(rl.retryAfterSec, rlIp.retryAfterSec) / 60)} min.` };
   }
   if (!email || !password) return { ok: false, message: "Email et mot de passe obligatoires." };
@@ -41,10 +43,13 @@ export async function login(_prev: ActionState, fd: FormData): Promise<ActionSta
   const user = await db.user.findUnique({ where: { email } });
   const valid = await verifyPassword(password, user?.passwordHash);
   if (!user || !valid || !user.active) {
+    // jamais ce qui a été tapé : c'est parfois un mot de passe dans la mauvaise case
+    await note("login_fail", { detail: !user ? "un compte qui n'existe pas" : user.active ? `compte de ${user.name}` : `compte désactivé de ${user.name}` });
     return { ok: false, message: "Email ou mot de passe incorrect." };
   }
 
   resetRateLimit(key);
+  await note("login_ok", { detail: user.name, fresh: !(await knownDevice(user.id)) });
   await db.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
   await createSession(user);
 
@@ -201,10 +206,11 @@ export async function syncCourierStatus(_prev: ActionState, fd: FormData): Promi
 }
 
 export async function deleteOrder(fd: FormData) {
-  await requireUser({ admin: true });
+  const me = await requireUser({ admin: true });
   const id = str(fd, "orderId");
   const photos = await db.upload.findMany({ where: { orderItem: { orderId: id } }, select: { id: true, fileName: true } });
-  const gone = await db.order.delete({ where: { id } }).then(() => true, () => false);
+  const gone = await db.order.delete({ where: { id }, select: { code: true } }).catch(() => null);
+  if (gone) await note("admin", { each: true, detail: `${me.name} a supprimé la commande ${gone.code}` });
   if (gone && photos.length) {
     // la commande part avec les photos de l'enfant
     await removeFiles("uploads", photos.map((p) => p.fileName));
@@ -356,7 +362,7 @@ export async function deleteCustomRequest(fd: FormData) {
 const passwordSchema = z.string().min(10, "10 caractères minimum").max(200);
 
 export async function createUser(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  await requireUser({ admin: true });
+  const me = await requireUser({ admin: true });
   const parsed = z
     .object({
       name: z.string().trim().min(2, "Nom obligatoire").max(60),
@@ -371,6 +377,8 @@ export async function createUser(_prev: ActionState, fd: FormData): Promise<Acti
   await db.user.create({
     data: { name: parsed.data.name, email: parsed.data.email, role: parsed.data.role, passwordHash: await hashPassword(parsed.data.password) },
   });
+  const what = `${me.name} a créé le compte de ${parsed.data.name} (${parsed.data.role === "admin" ? "administrateur" : "équipe"})`;
+  await note("admin", { each: true, detail: what, alert: ["Nouveau compte dans l'admin", what] });
   revalidatePath("/admin/equipe");
   return { ok: true, message: `Compte créé pour ${parsed.data.name}. Donnez-lui son email et son mot de passe.` };
 }
@@ -390,6 +398,7 @@ export async function toggleUserActive(fd: FormData) {
   if (!u) return;
   if (u.active && !(await assertNotLastAdmin(id))) return;
   await db.user.update({ where: { id }, data: { active: !u.active, tokenVersion: { increment: 1 } } });
+  await note("admin", { each: true, detail: `${me.name} a ${u.active ? "désactivé" : "réactivé"} le compte de ${u.name}` });
   revalidatePath("/admin/equipe");
 }
 
@@ -399,16 +408,20 @@ export async function setUserRole(fd: FormData) {
   const role = str(fd, "role") === "admin" ? "admin" : "staff";
   if (id === me.id) return;
   if (role === "staff" && !(await assertNotLastAdmin(id))) return;
-  await db.user.update({ where: { id }, data: { role, tokenVersion: { increment: 1 } } });
+  const u = await db.user.update({ where: { id }, data: { role, tokenVersion: { increment: 1 } } });
+  const what = `${me.name} a mis ${u.name} en ${role === "admin" ? "administrateur" : "équipe"}`;
+  await note("admin", { each: true, detail: what, ...(role === "admin" ? { alert: ["Un nouvel administrateur", what] } : {}) });
   revalidatePath("/admin/equipe");
 }
 
 export async function resetUserPassword(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  await requireUser({ admin: true });
+  const me = await requireUser({ admin: true });
   const id = str(fd, "id");
   const pw = passwordSchema.safeParse(String(fd.get("password") ?? ""));
   if (!pw.success) return { ok: false, message: pw.error.issues[0].message };
-  await db.user.update({ where: { id }, data: { passwordHash: await hashPassword(pw.data), tokenVersion: { increment: 1 } } });
+  const u = await db.user.update({ where: { id }, data: { passwordHash: await hashPassword(pw.data), tokenVersion: { increment: 1 } } });
+  const what = `${me.name} a changé le mot de passe de ${u.name}`;
+  await note("admin", { each: true, detail: what, alert: ["Mot de passe changé", what] });
   return { ok: true, message: "Nouveau mot de passe enregistré. Ses sessions ouvertes ont été fermées." };
 }
 
@@ -427,6 +440,7 @@ export async function changeOwnPassword(_prev: ActionState, fd: FormData): Promi
     data: { passwordHash: await hashPassword(next), tokenVersion: { increment: 1 } },
   });
   await createSession(updated);
+  await note("admin", { each: true, detail: `${me.name} a changé son mot de passe`, alert: ["Mot de passe changé", `${me.name} a changé son mot de passe`] });
   return { ok: true, message: "Mot de passe changé. Vos autres sessions ont été déconnectées." };
 }
 
@@ -467,9 +481,11 @@ export async function testMeta(_prev: ActionState): Promise<ActionState> {
 
 /** Le bot Telegram : le brancher avec sa clé, l'essayer ou le débrancher */
 export async function saveTelegram(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  await requireUser({ admin: true });
+  const me = await requireUser({ admin: true });
   const what = str(fd, "do");
   if (what === "off") {
+    await tell(["🛡️ <b>Telegram est débranché</b>", "Vous ne recevrez plus ni commandes ni alertes ici. Si ce n'est pas vous, ouvrez l'admin et changez votre mot de passe."]);
+    await note("admin", { each: true, detail: `${me.name} a débranché Telegram` });
     await disconnectTelegram();
     revalidatePath("/admin/parametres");
     return { ok: true, message: "Telegram est débranché." };
@@ -488,7 +504,7 @@ export async function saveTelegram(_prev: ActionState, fd: FormData): Promise<Ac
 }
 
 export async function saveShopSettings(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  await requireUser({ admin: true });
+  const me = await requireUser({ admin: true });
   const phoneOrEmpty = z.union([z.literal(""), tnPhone]);
   const parsed = z
     .object({
@@ -582,6 +598,7 @@ export async function saveShopSettings(_prev: ActionState, fd: FormData): Promis
     // champ laissé vide = on garde le jeton actuel ; "-" pour l'effacer
     ...(token ? { [COURIER_TOKEN_KEY]: token === "-" ? "" : token } : {}),
   });
+  await note("admin", { each: true, detail: `${me.name} a enregistré les paramètres du site` });
   revalidatePath("/", "layout");
   return { ok: true, message: "Paramètres enregistrés." };
 }

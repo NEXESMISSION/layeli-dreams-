@@ -11,6 +11,7 @@ import {
   Menu,
   MessageSquare,
   Settings,
+  ShieldCheck,
   ShoppingBag,
   UserCircle,
   Users,
@@ -41,6 +42,7 @@ export function AdminNav({ name, role, newOrders, unread, newCustom }: Props) {
     { href: "/admin/histoires", label: "Histoires", icon: BookOpen },
     ...(role === "admin"
       ? [
+          { href: "/admin/securite", label: "Sécurité", icon: ShieldCheck },
           { href: "/admin/equipe", label: "Équipe", icon: Users },
           { href: "/admin/parametres", label: "Paramètres", icon: Settings },
         ]

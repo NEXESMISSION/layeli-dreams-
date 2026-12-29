@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, ChartNoAxesColumn, Link2, ChevronRight, ExternalLink, LogOut, Settings, UserCircle, Users } from "lucide-react";
+import { BookOpen, ChartNoAxesColumn, Link2, ChevronRight, ExternalLink, LogOut, Settings, ShieldCheck, UserCircle, Users } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { PageHeader } from "@/components/admin/ui";
 import { logout } from "@/app/admin/actions";
@@ -14,6 +14,7 @@ export default async function MenuPage() {
     { href: "/admin/histoires", label: "Histoires", text: "Catalogue, prix, couvertures, version arabe", icon: BookOpen },
     ...(me.role === "admin"
       ? [
+          { href: "/admin/securite", label: "Sécurité", text: "Est-ce que tout va bien, qui a essayé d'entrer", icon: ShieldCheck },
           { href: "/admin/equipe", label: "Équipe", text: "Ajouter des accès, rôles, mots de passe", icon: Users },
           { href: "/admin/parametres", label: "Paramètres", text: "Contact, livraison, connexion livreur", icon: Settings },
         ]

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { db } from "@/lib/db";
 import { saveFile, sniffImage } from "@/lib/storage";
+import { note } from "@/lib/guard";
 import { rateLimit } from "@/lib/rate-limit";
 import { MAX_UPLOAD_BYTES } from "@/lib/constants";
 
@@ -16,7 +17,10 @@ export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   // une maman avec quatre enfants en envoie facilement cinquante ; en 4G, plusieurs clientes partagent la même adresse
   const rl = rateLimit(`upload:${ip}`, 200, 10 * 60_000);
-  if (!rl.ok) return NextResponse.json({ error: "err.too_many" }, { status: 429 });
+  if (!rl.ok) {
+    await note("upload");
+    return NextResponse.json({ error: "err.too_many" }, { status: 429 });
+  }
 
   const len = Number(req.headers.get("content-length") || 0);
   if (len > MAX_UPLOAD_BYTES + 100_000) return NextResponse.json({ error: "err.too_big" }, { status: 413 });

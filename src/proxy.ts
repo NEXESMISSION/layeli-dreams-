@@ -1,6 +1,7 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { SESSION_COOKIE, verifySession } from "@/lib/session-token";
 import { OLD_HOST, SITE_URL } from "@/lib/site";
+import { PROBE } from "@/lib/guard-paths";
 import { botName } from "@/lib/sources";
 
 /** Même nom que LANG_COOKIE (src/i18n/server.ts), recopié ici pour ne pas charger le serveur */
@@ -8,6 +9,12 @@ const LANG_COOKIE = "ld_lang";
 
 export async function proxy(request: NextRequest, event: NextFetchEvent) {
   const { pathname } = request.nextUrl;
+  // un robot cherche une faille : compté dans Admin → Sécurité, et il ne trouve rien
+  if (PROBE.test(pathname)) {
+    const headers = new Headers(request.headers);
+    headers.set("x-garde", encodeURI(pathname).slice(0, 160));
+    return NextResponse.rewrite(new URL("/api/garde", request.nextUrl), { request: { headers } });
+  }
   if (pathname === "/admin" || pathname.startsWith("/admin/") || pathname.startsWith("/api/admin/")) return adminGuard(request);
   if (/^\/(api|media)\//.test(pathname)) return NextResponse.next();
   // une seule adresse pour Google et pour les liens partagés (l'admin et les envois restent où ils sont)
@@ -78,5 +85,5 @@ async function adminGuard(request: NextRequest) {
 
 export const config = {
   // toutes les pages, sauf les fichiers (images, robots.txt, sitemap.xml…) et les ressources Next
-  matcher: ["/((?!_next/|.*\\.[a-zA-Z0-9]+$).*)", "/llms.txt", "/llms-full.txt", "/sitemap.xml", "/catalogue.xml"],
+  matcher: ["/((?!_next/|.*\\.[a-zA-Z0-9]+$).*)", "/llms.txt", "/llms-full.txt", "/sitemap.xml", "/catalogue.xml", "/(.*\\.(?:php|php5|php7|asp|aspx|jsp|cgi|sql|bak|env|ini|yml|pem))", "/(\\.(?:env|git|aws|ssh|svn|vscode|docker).*)"],
 };

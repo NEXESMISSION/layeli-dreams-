@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight, BellRing, CheckCircle2, MessageSquare, Package, Paintbrush, Truck, Wallet, WandSparkles } from "lucide-react";
 import { requireUser } from "@/lib/auth";
@@ -9,6 +10,7 @@ import { formatPrice, timeAgo } from "@/lib/format";
 import { StatusBadge, PageHeader } from "@/components/admin/ui";
 import { OrdersChart } from "@/components/admin/OrdersChart";
 import { AlertsCard } from "@/components/admin/Alerts";
+import { GuardCard } from "@/components/admin/GuardCard";
 
 export const metadata = { title: "Tableau de bord" };
 
@@ -74,6 +76,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       )}
 
       <AlertsCard siteKey={pushKey()} devices={devices} home />
+
+      {user.role === "admin" && (
+        <Suspense fallback={<div className="a-card mb-3 p-4 text-[15px] font-extrabold text-muted">Sécurité : vérification…</div>}>
+          <GuardCard />
+        </Suspense>
+      )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {tiles.map((t) => (

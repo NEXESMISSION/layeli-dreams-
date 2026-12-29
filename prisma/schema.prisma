@@ -245,3 +245,24 @@ model BotDay {
 
   @@id([day, bot])
 }
+
+/// La sécurité (Admin → Sécurité) : ce qui s'est passé, par jour et par appareil. Jamais d'adresse internet : seulement son empreinte.
+model Guard {
+  id        BigInt   @id @default(autoincrement())
+  /// 2026-12-29, à l'heure de Tunis
+  day       String
+  /// login_fail | login_block | login_ok | admin | probe | track | upload | flood | robot | alert
+  kind      String
+  /// empreinte de l'appareil, ou une clé unique quand chaque action compte
+  who       String
+  count     Int      @default(1)
+  firstAt   DateTime @default(now())
+  lastAt    DateTime @default(now())
+  /// ville, pays
+  place     String?
+  device    String?
+  detail    String?
+
+  @@unique([day, kind, who])
+  @@index([kind, lastAt])
+}
