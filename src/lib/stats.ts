@@ -1,7 +1,7 @@
 import "server-only";
 import { db } from "./db";
 import { formatPrice } from "./format";
-import type { Channel } from "./sources";
+import { NOT_OURS, REAL_VISIT, type Channel } from "./sources";
 
 /** Tout ce que montre Admin → Visiteurs, calculé d'un coup. La Tunisie ne change jamais d'heure : UTC+1. */
 const DAY = 86_400_000, TUNIS = 3_600_000;
@@ -19,17 +19,19 @@ async function compute(period: Period, source?: string) {
   const now = Date.now(), days = Number(period), since = midnight(now) - (days - 1) * DAY, before = since - days * DAY;
   // comparer à la même durée : aujourd'hui jusqu'à maintenant contre hier jusqu'à la même heure
   const beforeEnd = before + (now - since);
-  const only = source ? { source } : {};
+  // sans les contrôles automatiques de Facebook, comptés à part (checks)
+  const only = { ...REAL_VISIT, ...(source ? { source } : {}) };
   const at = { gte: new Date(since) };
 
-  const [all, orders, hits, live, bots, recent, stories] = await Promise.all([
+  const [all, orders, hits, live, bots, recent, stories, everyone] = await Promise.all([
     db.visit.findMany({ where: { startedAt: { gte: new Date(before) }, ...only }, orderBy: { startedAt: "asc" }, take: 60_000 }),
     db.order.findMany({ where: { createdAt: { gte: new Date(before) } }, select: { code: true, total: true, status: true, createdAt: true, governorate: true, items: { select: { storyTitle: true, quantity: true, audience: true, story: { select: { slug: true } } } } } }),
-    db.hit.groupBy({ by: ["type", "path", "name"], where: { at, type: { in: ["page", "leave", "product", "cart", "error", "rage", "out", "refused", "speed", "contact"] }, ...(source ? { visit: { source } } : {}) }, _count: { _all: true }, _sum: { value: true }, _avg: { value: true, scroll: true } }),
+    db.hit.groupBy({ by: ["type", "path", "name"], where: { at, type: { in: ["page", "leave", "product", "cart", "error", "rage", "out", "refused", "speed", "contact"] }, visit: only }, _count: { _all: true }, _sum: { value: true }, _avg: { value: true, scroll: true } }),
     db.visit.findMany({ where: { lastAt: { gte: new Date(now - 5 * 60_000) }, ...only }, orderBy: { lastAt: "desc" }, take: 30 }),
     db.botDay.findMany({ where: { day: { gte: dayKey(since) } } }),
     db.visit.findMany({ where: { startedAt: at, ...only }, orderBy: { lastAt: "desc" }, take: 30, include: { hits: { orderBy: { at: "asc" }, take: 80 } } }),
     db.story.findMany({ where: {}, select: { slug: true, title: true } }),
+    db.visit.count({ where: { startedAt: at, ...(source ? { source } : {}) } }),
   ]);
   const titles = new Map(stories.map((s) => [s.slug, s.title]));
   titles.set("puzzle-photo", "Puzzle photo").set("pack-stickers", "Pack de stickers");
@@ -112,7 +114,7 @@ async function compute(period: Period, source?: string) {
     else if (h.type === "cart" && h.name) product(h.name).carts += n;
     else if (h.type === "out" && h.name) out.set(h.name, (out.get(h.name) ?? 0) + n);
     else if (h.type === "contact" && h.name) contacts.set(h.name, (contacts.get(h.name) ?? 0) + n);
-    else if (h.type === "error" || h.type === "rage" || h.type === "refused") troubles.push({ type: h.type, path: h.path, name: h.name ?? "", n });
+    else if (h.type === "rage" || h.type === "refused" || (h.type === "error" && !NOT_OURS.test(h.name ?? ""))) troubles.push({ type: h.type, path: h.path, name: h.name ?? "", n });
   }
   for (const v of visits) if (v.step < 4) page(v.exit).exits++;
   if (!source) for (const o of good.values()) if (+o.createdAt >= since) for (const i of o.items) product(i.audience === "puzzle" ? "puzzle-photo" : i.audience === "stickers" ? "pack-stickers" : (i.story?.slug ?? i.storyTitle)).sold += i.quantity;
@@ -144,7 +146,7 @@ async function compute(period: Period, source?: string) {
   }
 
   return {
-    period, source, total, last, series, funnel, titles, live, recent,
+    period, source, total, last, checks: Math.max(0, everyone - visits.length), series, funnel, titles, live, recent,
     sources: table((v) => v.source),
     campaigns: table((v) => (v.campaign ? `${v.source} · ${v.campaign}` : null)),
     ads: table((v) => (v.channel === "pub" && v.content ? v.content : null)),
@@ -181,8 +183,10 @@ function advise(s: Stats): Advice[] {
   if (few) a.push({ tone: "info", title: "Encore peu de monde", text: `${total.visitors} visiteur${total.visitors > 1 ? "s" : ""} sur cette période. Les conseils arrivent à partir de 30 : avant, un hasard ressemble à une règle.` });
   else {
     const steps = funnel.slice(1).map((f, i) => ({ from: funnel[i], to: f, keep: pct(f.n, funnel[i].n) })).filter((x) => x.from.n >= 15);
-    const worst = steps.slice(1).sort((x, y) => x.keep - y.keep)[0];
+    // ouvrir un produit : beaucoup regardent seulement, c'est normal ; en dessous d'un quart, non
+    const worst = steps.filter((x, i) => i > 0 || x.keep < 25).sort((x, y) => x.keep - y.keep)[0];
     const FIX: Record<string, string> = {
+      "Ont ouvert un produit": "Elles voient la page d'arrivée et s'arrêtent là : montrez tout de suite ce que la pub promettait.",
       "L'ont mis au panier": "Regardez les produits les plus vus et peu choisis, plus bas : la couverture, le prix ou la photo demandée les arrête.",
       "Ont commencé la commande": "Elles choisissent puis s'arrêtent : souvent la livraison ou une question. Répondez vite sur WhatsApp.",
       "Ont commandé": "Elles commencent à remplir puis partent. Regardez « Le dernier champ touché », plus bas.",
@@ -192,7 +196,7 @@ function advise(s: Stats): Advice[] {
     const src = s.sources.filter((r) => r.visitors >= 15);
     const best = [...src].sort((x, y) => y.orders / y.visitors - x.orders / x.visitors)[0];
     if (best?.orders >= 2 && src.length > 1) a.push({ tone: "good", title: `${best.name} vend le mieux`, text: `${best.orders} commandes pour ${best.visitors} visiteurs (${pct(best.orders, best.visitors).toFixed(1)} %), soit ${formatPrice(best.money)}.` });
-    const empty = src.find((r) => r.orders === 0 && r.visitors >= 60);
+    const empty = src.find((r) => r.orders === 0 && r.visitors >= 150);
     if (empty) a.push({ tone: "bad", title: `${empty.name} amène du monde, mais ne vend pas`, text: `${empty.visitors} visiteurs, aucune commande sur cette période.` });
     const gem = s.products.find((p) => p.views >= 5 && p.views < 40 && p.carts / p.views > 0.25);
     if (gem) a.push({ tone: "good", title: `« ${gem.title} » plaît à ceux qui le voient`, text: `${gem.carts} mises au panier pour ${gem.views} vues. Montrez-le dans une pub ou un post.` });
@@ -205,7 +209,6 @@ function advise(s: Stats): Advice[] {
   if (slow) a.push({ tone: "bad", title: "Une page est lente à s'afficher", text: `${pageName(slow.path, s.titles)} : ${(slow.ms / 1000).toFixed(1)} s en moyenne. Au-dessus de 2,5 s, on perd du monde.` });
   const broken = s.troubles.filter((t) => t.type === "error").reduce((n, t) => n + t.n, 0);
   if (broken) a.push({ tone: "bad", title: `${broken} erreur${broken > 1 ? "s" : ""} technique${broken > 1 ? "s" : ""}`, text: "Le détail est dans « Là où ça bloque »." });
-  if (!s.source && !s.robots.some((r) => /ChatGPT|Claude|Perplexity|Gemini/.test(r.bot)) && s.period !== "1") a.push({ tone: "info", title: "Aucune IA n'est passée", text: "ChatGPT, Claude et Perplexity n'ont pas encore lu le site sur cette période. Plus on parle de vous ailleurs, plus vite elles viennent." });
   return a.slice(0, 5);
 }
 

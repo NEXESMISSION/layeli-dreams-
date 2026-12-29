@@ -71,6 +71,12 @@ export default async function VisitorsPage({ searchParams }: { searchParams: Pro
         ))}
       </div>
 
+      {s.checks > 0 && (
+        <p className="mt-3 text-[13px] text-muted">
+          {n(s.checks)} visite{s.checks > 1 ? "s" : ""} automatique{s.checks > 1 ? "s" : ""} de Facebook, qui vérifie vos pubs : laissée{s.checks > 1 ? "s" : ""} de côté. Elles ne comptent pas dans cette page.
+        </p>
+      )}
+
       {s.advice.length > 0 && (
         <Box title="Ce que les chiffres disent">
           <ul className="grid gap-2 lg:grid-cols-2">

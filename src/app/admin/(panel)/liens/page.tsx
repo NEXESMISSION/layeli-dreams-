@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { LINKS, META_AD_PARAMS, TIKTOK_AD_PARAMS } from "@/lib/links";
 import { SITE_URL, absUrl } from "@/lib/site";
+import { REAL_VISIT } from "@/lib/sources";
 import { Copy } from "@/components/admin/Copy";
 import { PageHeader } from "@/components/admin/ui";
 
@@ -10,7 +11,7 @@ export const metadata = { title: "Liens" };
 export default async function LinksPage() {
   await requireUser();
   const since = new Date(Date.now() - 30 * 86_400_000);
-  const used = await db.visit.groupBy({ by: ["source", "campaign"], where: { startedAt: { gte: since } }, _count: true });
+  const used = await db.visit.groupBy({ by: ["source", "campaign"], where: { startedAt: { gte: since }, ...REAL_VISIT }, _count: true });
   const seen = (l: (typeof LINKS)[number]) => used.filter((u) => u.campaign === l.campaign && u.source.toLowerCase().startsWith(l.source.slice(0, 5))).reduce((n, u) => n + u._count, 0);
   const short = SITE_URL.replace("https://", "");
   const files = [

@@ -28,6 +28,7 @@
 .board .tube { width: 38px; height: 38px; }
 .board small { font-size: 12px; font-weight: 800; opacity: 0.75; }
 .sign[aria-disabled] { opacity: 0.32; }
+@media (max-width: 639px) { .board { gap: 0 2px; } .board .sign { height: 60px; gap: 4px; border-radius: 18px; } .board .sign::before { border-radius: 16px; } .board .tube { width: 27px; height: 27px; } .board .word { font-size: 14px; } }
 @media (max-width: 349px) { .board .word { font-size: 13.5px; } .board small { display: none; } }
 
 /* un néon hésite avant de s'allumer */

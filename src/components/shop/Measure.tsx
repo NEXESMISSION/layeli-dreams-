@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { usePath } from "@/lib/use-path";
 import { flushLeaving, here, note } from "@/lib/measure";
+import { NOT_OURS } from "@/lib/sources";
 
 const TYPED = /^(INPUT|TEXTAREA|SELECT)$/;
 const word = (s?: string | null) => (s && /^[\w.-]{1,40}$/.test(s) ? s : null);
@@ -59,8 +60,8 @@ export function Measure() {
     let errors = 0;
     const broken = (m: unknown) => {
       const s = String((m as Error)?.message ?? m ?? "");
-      // « Script error. » : une extension du navigateur, pas nous
-      if (s && !/^Script error|ResizeObserver|extension:/i.test(s) && errors++ < 3) note("error", { name: s.slice(0, 140) });
+      // une extension du navigateur ou l'application Facebook autour de la page : pas nous
+      if (s && !NOT_OURS.test(s) && errors++ < 3) note("error", { name: s.slice(0, 140) });
     };
     const onError = (e: ErrorEvent) => broken(e.error ?? e.message), onReject = (e: PromiseRejectionEvent) => broken(e.reason);
     // le temps avant de voir la page, à l'arrivée

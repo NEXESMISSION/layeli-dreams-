@@ -74,3 +74,14 @@ export const BOTS: [RegExp, string, string][] = [
 export const botName = (ua: string) => BOTS.find(([re]) => re.test(ua))?.[1] ?? null;
 /** Tout ce qui n'est pas une personne : ne compte jamais comme une visite. (« WhatsApp/ » seul : l'aperçu ; dans un navigateur, l'agent commence par Mozilla) */
 export const isRobot = (ua: string) => !ua || /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|python|curl|wget|axios|node-fetch|monitor|vercel-screenshot/i.test(ua) || (!/^(Mozilla|Opera)/.test(ua));
+
+/**
+ * Avant et pendant une pub, Facebook ouvre la page tout seul, par groupes, avec un faux téléphone : impossible à voir dans l'agent.
+ * Mais ces visites partent des villes de ses centres de données (et de Boardman, chez Amazon), où il n'y a presque personne d'autre.
+ */
+export const CHECK_TOWNS = ["Prineville", "Forest City", "Fort Worth", "Springfield", "Gallatin", "Boardman", "Luleå", "Clonee", "Altoona", "Papillion", "Los Lunas", "New Albany", "Eagle Mountain", "DeKalb", "Odense"];
+/** Une vraie personne, pour la base. Qui met au panier ou écrit compte toujours, où qu'elle soit. */
+export const REAL_VISIT = { OR: [{ city: null }, { city: { notIn: CHECK_TOWNS } }, { country: "TN" }, { step: { gte: 2 } }, { contacted: true }] };
+
+/** Erreurs de l'application autour de la page (Facebook, Instagram, clavier…), pas du site */
+export const NOT_OURS = /^Script error|ResizeObserver|extension:|Java object is gone|invoking postMessage|webkit\.messageHandlers|_AutofillCallbackHandler/i;

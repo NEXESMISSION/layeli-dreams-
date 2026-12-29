@@ -1,6 +1,7 @@
 import type { Hit, Visit } from "@prisma/client";
 import { fieldName, pageName } from "@/lib/stats";
 import { cn, formatPrice } from "@/lib/format";
+import { NOT_OURS } from "@/lib/sources";
 
 export const spell = (s: number) => (s < 60 ? `${Math.round(s)} s` : s < 3600 ? `${Math.floor(s / 60)} min${s % 60 >= 1 ? ` ${Math.round(s % 60)} s` : ""}` : `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min`);
 const hour = (d: Date) => new Intl.DateTimeFormat("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Africa/Tunis" }).format(d);
@@ -21,7 +22,7 @@ export function Journey({ visit, titles }: { visit: Visit & { hits: Hit[] }; tit
       case "lead": return [{ at: h.at, text: `Demande sur mesure ${h.name}`, strong: true }];
       case "contact": return [{ at: h.at, text: h.name === "whatsapp" ? "Touche WhatsApp" : h.name === "phone" ? "Touche Appeler" : "Écrit un message", strong: true }];
       case "refused": return [{ at: h.at, text: `Refusé : ${fieldName(h.name ?? "")}`, bad: true }];
-      case "error": return [{ at: h.at, text: `Erreur technique : ${h.name}`, bad: true }];
+      case "error": return NOT_OURS.test(h.name ?? "") ? [] : [{ at: h.at, text: `Erreur technique : ${h.name}`, bad: true }];
       case "rage": return [{ at: h.at, text: `Appuie sans résultat (${page})`, bad: true }];
       case "out": return [{ at: h.at, text: `Sort vers ${h.name}` }];
       default: return [];
