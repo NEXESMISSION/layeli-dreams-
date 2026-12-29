@@ -17,7 +17,7 @@ const send = safe(requestCustomStory);
  * Histoire sur mesure : elle l'écrit en quelques mots (si elle veut), son prénom, son numéro, et la suite se passe sur WhatsApp.
  * La demande est gardée dans l'admin d'abord : si WhatsApp ne s'ouvre pas, rien n'est perdu, on lui écrit.
  */
-export function CustomRequestForm() {
+export function CustomRequestForm({ story }: { story: { slug: string; title: string; price: number } }) {
   const { t, settings } = useShop();
   const [state, action, pending] = useActionState<CustomRequestState, FormData>(send, {});
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -32,6 +32,14 @@ export function CustomRequestForm() {
     }
     if (state.errors) show(state.errors);
   }, [state]);
+
+  /* Suivi pub : elle commence à écrire, c'est ici l'équivalent d'une commande commencée (les pubs « couples » visent cet événement) */
+  const started = useRef(false);
+  function onStart() {
+    if (started.current) return;
+    started.current = true;
+    track({ type: "begin_checkout", items: [{ id: story.slug, name: story.title, price: story.price }], value: story.price });
+  }
 
   /** Son histoire, déjà écrite dans la conversation */
   const told = useRef({ name: "", note: "" });
@@ -91,7 +99,7 @@ export function CustomRequestForm() {
 
   return (
     // `action` : un appui avant que la page réponde n'est pas perdu, React l'envoie dès qu'il est prêt
-    <form ref={form} action={action} onSubmit={onSubmit} noValidate className="space-y-4 bas:space-y-3">
+    <form ref={form} action={action} onInput={onStart} onSubmit={onSubmit} noValidate className="space-y-4 bas:space-y-3">
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       <input type="hidden" name="forWhom" value="other" />
 

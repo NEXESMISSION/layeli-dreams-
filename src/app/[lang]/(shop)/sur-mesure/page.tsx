@@ -44,7 +44,7 @@ export default async function CustomStoryPage({ params }: LangProps) {
         text={t("cu.text")}
         price={formatPrice(story.price, lang)}
       >
-        <CustomRequestForm />
+        <CustomRequestForm story={{ slug: story.slug, title: story.title, price: story.price }} />
       </ProductLayout>
     </>
   );
