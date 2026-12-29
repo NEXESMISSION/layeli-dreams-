@@ -1286,5 +1286,69 @@
     "top": 3
    }
   }
+ },
+ "la-petite-ballerine": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-petite-ballerine/cover.webp",
+   "fr": {
+    "lines": [
+     "{name}, petite",
+     "ballerine"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} راقصة الباليه"
+    ],
+    "size": 10.1,
+    "top": 3.6
+   }
+  }
+ },
+ "la-danse-des-feuilles": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/la-danse-des-feuilles/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et les feuilles",
+     "qui dansent"
+    ],
+    "size": 7.9,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} والأوراق",
+     "الراقصة"
+    ],
+    "size": 9,
+    "top": 3
+   }
+  }
+ },
+ "le-foulard-plein-d-etoiles": {
+  "model": "girl",
+  "cover": {
+   "img": "/books-v2/le-foulard-plein-d-etoiles/cover.webp",
+   "fr": {
+    "lines": [
+     "{name} et le foulard",
+     "plein d'étoiles"
+    ],
+    "size": 8,
+    "top": 3
+   },
+   "ar": {
+    "lines": [
+     "{name} ووشاح النجوم"
+    ],
+    "size": 10.6,
+    "top": 3.6
+   }
+  }
  }
 }

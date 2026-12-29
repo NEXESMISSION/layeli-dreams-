@@ -84,9 +84,13 @@
     "la-grande-course",
     "le-petit-musicien",
     "la-jeune-artiste",
-    "l-aventure-en-skate"
+    "l-aventure-en-skate",
+    "la-petite-ballerine"
    ],
-   "aussi": []
+   "aussi": [
+    "la-danse-des-feuilles",
+    "le-foulard-plein-d-etoiles"
+   ]
   },
   {
    "id": "metiers",
@@ -140,7 +144,9 @@
     "le-prince-et-le-dragon",
     "la-mission-de-la-fee",
     "le-jeune-magicien",
-    "la-porte-du-royaume"
+    "la-porte-du-royaume",
+    "la-danse-des-feuilles",
+    "le-foulard-plein-d-etoiles"
    ],
    "aussi": [
     "mon-petit-dragon",
