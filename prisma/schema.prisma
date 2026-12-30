@@ -266,3 +266,40 @@ model Guard {
   @@unique([day, kind, who])
   @@index([kind, lastAt])
 }
+
+/// Une conversation Messenger ou Instagram avec une cliente (src/app/api/messages)
+model InboxChat {
+  /// le numéro que Meta donne à cette personne pour notre page
+  id           String    @id
+  /// messenger | instagram
+  platform     String
+  name         String?
+  /// la boutique répond elle-même : jamais de réponse automatique
+  ownerOnly    Boolean   @default(false)
+  note         String?
+  lastClientAt DateTime?
+  lastShopAt   DateTime?
+  /// lu, et rien à répondre (« merci »)
+  handledAt    DateTime?
+  alertAt      DateTime?
+  /// quelqu'un est en train de répondre, jusqu'à cette heure
+  busyUntil    DateTime?
+  tries        Int       @default(0)
+  createdAt    DateTime  @default(now())
+  messages     InboxMessage[]
+
+  @@index([lastClientAt])
+}
+
+model InboxMessage {
+  mid        String    @id
+  chatId     String
+  chat       InboxChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  fromClient Boolean
+  text       String    @default("")
+  /// [{ type, url }] : photos et messages vocaux
+  media      Json?
+  at         DateTime
+
+  @@index([chatId, at])
+}
