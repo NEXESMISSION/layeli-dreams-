@@ -3,7 +3,7 @@ import { pageMeta } from "@/lib/seo";
 import { BrandIcon } from "@/components/icons";
 import { getSettings } from "@/lib/settings";
 import { i18nFor, type LangProps } from "@/i18n/server";
-import { TrackForm } from "@/components/shop/TrackForm";
+import { Ask } from "@/components/shop/Ask";
 import { arTypo, formatPrice, frTypo } from "@/lib/format";
 
 export async function generateMetadata({ params }: LangProps): Promise<Metadata> {
@@ -11,7 +11,7 @@ export async function generateMetadata({ params }: LangProps): Promise<Metadata>
   return pageMeta({ title: t("dl.title"), description: t("seo.delivery_desc"), path: "/livraison", lang });
 }
 
-/** Livraison. Un seul but : savoir où est sa commande (le prix et le délai se lisent en deux lignes). */
+/** Livraison. Le prix et le délai en deux lignes ; le reste se demande sur WhatsApp. */
 export default async function DeliveryPage({ params }: LangProps) {
   const [s, { t, lang }] = await Promise.all([getSettings(), i18nFor(params)]);
   const fee =
@@ -27,7 +27,7 @@ export default async function DeliveryPage({ params }: LangProps) {
         <li className="flex items-center gap-2.5"><BrandIcon name="van" className="size-9" /> <span className="text-balance">{fee}</span></li>
         {delay && <li className="flex items-center gap-2.5"><BrandIcon name="clock" className="size-9" /> <span className="text-balance">{delay}</span></li>}
       </ul>
-      <div className="mt-6"><TrackForm /></div>
+      <Ask className="mt-7" title={t("dl.title")} path="/livraison" />
     </div>
   );
 }

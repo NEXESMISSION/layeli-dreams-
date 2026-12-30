@@ -11,7 +11,7 @@ import { formatPrice } from "@/lib/format";
 import { COVER_SIZES } from "@/lib/images";
 import { getSettings } from "@/lib/settings";
 import { i18nFor, localizeStory, type LangProps } from "@/i18n/server";
-import { OrderForm } from "@/components/shop/OrderForm";
+import { Ask } from "@/components/shop/Ask";
 import { Back } from "@/components/shop/Back";
 import { ProductLayout } from "@/components/shop/ProductLayout";
 import { ageLabel } from "@/components/shop/StoryCard";
@@ -115,7 +115,7 @@ export default async function StoryPage({ params }: Props) {
 
   const name = couples ? `${t("reader.default_p1")} & ${t("reader.default_p2")}` : t(gender === "girl" ? "reader.default_girl" : "reader.default_boy");
 
-  // Un seul but : un prénom, une photo, « Commander ». La couverture montre le livre, un bouton le fait lire.
+  // Un seul but : la voir, et la demander sur WhatsApp. La couverture montre le livre, un bouton le fait lire.
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(productLd)} />
@@ -155,20 +155,8 @@ export default async function StoryPage({ params }: Props) {
         price={formatPrice(story.price, lang)}
         note={`${t("story.pages", { n: story.pages })}\n${t(!couples && !book ? "story.when_new" : "story.when")}`}
       >
-        <OrderForm
-          story={{
-            id: story.id,
-            slug: story.slug,
-            titles: { fr: story.title, ar: story.titleAr || story.title },
-            coverUrl: story.coverUrl,
-            audience: couples ? "couples" : "kids",
-            price: story.price,
-            photosRequired: story.photosRequired,
-            gender,
-          }}
-          editable
-          readable={!!book}
-        />
+        <p className="mb-3 text-center text-[15.5px] leading-snug font-bold text-balance text-ink/80 md:text-start">{t("ask.choice")}</p>
+        <Ask title={title} path={`/histoires/${story.slug}`} kid={!couples} />
       </ProductLayout>
     </>
   );

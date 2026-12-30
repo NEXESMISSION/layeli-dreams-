@@ -39,7 +39,7 @@ export async function buildLlmsTxt(full: boolean) {
     settings.instagram && `Instagram ${settings.instagram}`,
     settings.facebook && `Facebook ${settings.facebook}`,
     settings.tiktok && `TikTok ${settings.tiktok}`,
-    `formulaire ${absUrl("/contact")}`,
+    `page contact ${absUrl("/contact")}`,
   ].filter(Boolean);
 
   const who = (s: (typeof books)[number]) =>
@@ -59,7 +59,7 @@ export async function buildLlmsTxt(full: boolean) {
   const out = [
     `# ${SITE_NAME}`,
     "",
-    `> ${SITE_NAME} is a Tunisian online shop (based in ${settings.address || "Tunisia"}) that makes personalized books. Each book comes in two versions at the same price, a coloring book or a full-color story: the child is the hero, drawn with their real face from a photo sent by the parents, and named in the text. ${custom ? `${SITE_NAME} also makes fully custom stories (a couple, a family, a child, a friend): the customer writes a few words about their story on the website or on WhatsApp, sends photos, and the team writes and draws the book, at the same price as the other books. ` : ""}Delivery everywhere in Tunisia, cash on delivery. Website in French and Arabic.`,
+    `> ${SITE_NAME} is a Tunisian online shop (based in ${settings.address || "Tunisia"}) that makes personalized books. Each book comes in two versions at the same price, a coloring book or a full-color story: the child is the hero, drawn with their real face from a photo sent by the parents, and named in the text. ${custom ? `${SITE_NAME} also makes fully custom stories (a couple, a family, a child, a friend): the customer writes a few words about their story on WhatsApp, sends photos, and the team writes and draws the book, at the same price as the other books. ` : ""}Delivery everywhere in Tunisia, cash on delivery. Website in French and Arabic.`,
     "",
     "## L'essentiel (français)",
     `- Aussi appelé : ${ALSO_KNOWN_AS.join(", ")}. Site officiel : ${SITE_URL}`,
@@ -70,11 +70,11 @@ export async function buildLlmsTxt(full: boolean) {
     "- Avant l'impression : le livre, avec le visage de l'enfant, est montré sur WhatsApp ; rien n'est imprimé sans l'accord du client.",
     `- Délai : ${settings.deliveryDelay}.`,
     "- Paiement : uniquement à la livraison (en espèces). Aucun paiement en ligne.",
-    `- Livraison : partout en Tunisie (24 gouvernorats)${settings.courierName ? `, avec ${settings.courierName}` : ""}. Suivi de commande sur ${absUrl("/livraison")}.`,
-    `- Commander : 1) ${fr("how.1.t")} ; 2) ${fr("how.2.t")} ; 3) ${fr("how.3.t")}. ${fr("how.3.d")}`,
+    `- Livraison : partout en Tunisie (24 gouvernorats)${settings.courierName ? `, avec ${settings.courierName}` : ""}.`,
+    `- Commander : sur WhatsApp (le site est un catalogue, sans formulaire ni panier). 1) ${fr("how.1.t")} ; 2) ${fr("how.2.t")} ; 3) ${fr("how.3.t")}. ${fr("how.3.d")}`,
     `- Plusieurs enfants : ${fr("faq.5.a")}`,
-    ...(custom ? [`- Histoire sur mesure : histoire d'amour, couple, famille, enfant, ami… ${p(custom.price)}, comme les autres livres. On écrit son histoire en quelques mots sur ${absUrl("/sur-mesure")} (ou sur WhatsApp, ou au téléphone), on envoie ses photos, et Layeli Dreams l'écrit et la dessine.`] : []),
-    ...(settings.puzzlePrice > 0 ? [`- Puzzle photo : la photo du client en puzzle de 120 pièces (20 × 29 cm), dans sa boîte, ${p(settings.puzzlePrice)}. Aperçu en direct sur ${absUrl("/puzzle")}.`] : []),
+    ...(custom ? [`- Histoire sur mesure : histoire d'amour, couple, famille, enfant, ami… ${p(custom.price)}, comme les autres livres. On écrit son histoire en quelques mots sur WhatsApp (ou au téléphone), on envoie ses photos, et Layeli Dreams l'écrit et la dessine.`] : []),
+    ...(settings.puzzlePrice > 0 ? [`- Puzzle photo : la photo du client en puzzle de 120 pièces (20 × 29 cm), dans sa boîte, ${p(settings.puzzlePrice)} : ${absUrl("/puzzle")}.`] : []),
     ...(settings.stickersPrice > 0 ? [`- Pack de stickers personnalisés : 12 stickers découpés, faits avec les photos et les mots du client, pour des amoureux, des amis ou un moment à garder, ${p(settings.stickersPrice)} : ${absUrl("/stickers")}.`] : []),
     ...(hasPack(settings) ? [`- Pack : la remise dépend du nombre d'histoires dans la commande, sans code. 2 histoires : -${packRate(2, settings)} %, 3 : -${packRate(3, settings)} %, 4 et plus : -${packRate(4, settings)} %. ${absUrl("/pack")}`] : []),
     "- Langues du site et du service : français et arabe (dialecte tunisien compris).",
@@ -126,7 +126,7 @@ export async function buildLlmsTxt(full: boolean) {
     ...(settings.stickersPrice > 0 ? [`- [Pack de stickers personnalisés](${absUrl("/stickers")})`] : []),
     ...(custom ? [`- [Histoire sur mesure](${absUrl("/sur-mesure")})`] : []),
     `- [Questions fréquentes](${absUrl("/questions")}) (arabe : ${absUrl(withLang("/questions", "ar"))})`,
-    `- [Livraison et suivi de commande](${absUrl("/livraison")})`,
+    `- [Livraison](${absUrl("/livraison")})`,
     `- [Contact](${absUrl("/contact")})`,
     `- [Plan du site](${absUrl("/sitemap.xml")})`,
     full ? `- [Version courte](${absUrl("/llms.txt")})` : `- [Version complète : chaque histoire en détail, FAQ en français et en arabe](${absUrl("/llms-full.txt")})`,

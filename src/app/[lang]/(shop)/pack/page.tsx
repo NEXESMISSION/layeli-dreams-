@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { PackBuilder } from "@/components/shop/PackBuilder";
+import { PackBand } from "@/components/shop/PackBand";
 import { i18nFor, type LangProps } from "@/i18n/server";
 import { hasPack } from "@/lib/pack";
 import { getPackStories } from "@/lib/pack-stories";
@@ -14,8 +14,12 @@ export async function generateMetadata({ params }: LangProps): Promise<Metadata>
 
 /** Plusieurs histoires d'un coup, moins cher. Remises dans Admin → Paramètres (toutes à 0 = page cachée). */
 export default async function PackPage({ params }: LangProps) {
-  await i18nFor(params);
+  const { lang } = await i18nFor(params);
   const [settings, stories] = await Promise.all([getSettings(), getPackStories()]);
   if (!hasPack(settings) || stories.length < 2) redirect("/histoires");
-  return <PackBuilder stories={stories} />;
+  return (
+    <div className="container-wide pt-4 md:pt-8">
+      <PackBand page stories={stories.map((s) => ({ slug: s.slug, title: s.titles[lang], coverUrl: s.coverUrl, gender: s.gender, price: s.price }))} />
+    </div>
+  );
 }

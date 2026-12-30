@@ -4,18 +4,14 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useShop } from "./ShopProvider";
+import { useAsk } from "./Ask";
 import { BookCover } from "./BookCover";
 import { FERME, Livre } from "./livre/livre";
-import { Lili } from "@/components/icons";
+import { Lili, WhatsAppIcon } from "@/components/icons";
 import { Pic } from "@/components/Pic";
 import { cn } from "@/lib/format";
 import { COVER_SIZES } from "@/lib/images";
 import { useOverlay } from "@/lib/use-overlay";
-
-/** Revient au formulaire de commande de la page (OrderForm l'écoute) */
-export function openOrder() {
-  window.dispatchEvent(new Event("ld:order"));
-}
 
 /** Une page du livre imprimé (design/books-v2/pages-3d.py) : son adresse sans la taille, son empreinte, et ce qui y est écrit */
 export type PageLue = { url: string; v: string; texte: string };
@@ -38,7 +34,7 @@ const preparer = (pages: PageLue[], combien: number) => {
 
 /**
  * Bouton « Voir l'histoire » : une fenêtre s'ouvre et on feuillette le vrai livre, au doigt ou à la souris (livre/livre.ts),
- * avec un seul bouton « Commander » toujours visible.
+ * avec un seul bouton, WhatsApp, toujours visible.
  */
 export function StoryPreview({ story, pages }: { story: Story; pages: PageLue[] }) {
   const { t } = useShop();
@@ -74,6 +70,7 @@ export function StoryPreview({ story, pages }: { story: Story; pages: PageLue[] 
 
 function Lecture({ story, pages, onClose }: { story: Story; pages: PageLue[]; onClose: () => void }) {
   const { t, lang, price } = useShop();
+  const ask = useAsk({ title: story.title, path: `/histoires/${story.slug}`, kid: true });
   const rtl = lang === "ar";
   const box = useOverlay(true, onClose);
   const toile = useRef<HTMLCanvasElement>(null), place = useRef<HTMLDivElement>(null), livre = useRef<Livre | null>(null);
@@ -117,12 +114,6 @@ function Lecture({ story, pages, onClose }: { story: Story; pages: PageLue[]; on
     window.addEventListener("keydown", touche);
     return () => window.removeEventListener("keydown", touche);
   }, [rtl]);
-
-  function order() {
-    onClose();
-    // on laisse la fenêtre se fermer avant de montrer le formulaire
-    setTimeout(openOrder, 60);
-  }
 
   const fleche = "flex size-12 shrink-0 items-center justify-center rounded-full transition disabled:pointer-events-none";
   const avant = { type: "button" as const, onClick: () => livre.current?.pas(-1), disabled: etat.debut, "aria-label": t("reader.prev"), children: <ChevronLeft className="size-6 rtl:rotate-180" /> };
@@ -182,10 +173,10 @@ function Lecture({ story, pages, onClose }: { story: Story; pages: PageLue[]; on
             </div>
             <button {...apres} className={cn(fleche, "bg-night-800 text-white disabled:opacity-35 sm:hidden")} />
           </div>
-          <button type="button" onClick={order} className="btn-primary w-full gap-1.5 text-[17px] sm:w-auto sm:min-w-72 couche:min-w-0 couche:px-4 couche:text-[15px]">
-            {t("pv.order")}
+          <a {...ask} className="btn min-h-14 w-full gap-1.5 bg-[#0f7a3d] text-[17px] text-white sm:w-auto sm:min-w-72 couche:min-w-0 couche:px-4 couche:text-[15px]">
+            <WhatsAppIcon className="size-5" /> {t("ask.wa")}
             <span className="couche:hidden">· {price(story.price)}</span>
-          </button>
+          </a>
         </div>
       </div>
     </div>

@@ -101,7 +101,7 @@ const fill = (l: HomeStory[]) => (l.length ? Array.from({ length: Math.max(ROW, 
  * comment commander, ce qu'il aime, et les deux autres produits. Un seul bouton : il mène à toutes les histoires.
  */
 export function Home({ stories, inside, lang, customPrice }: HomeData) {
-  const { t, price, count, ready } = useShop();
+  const { t, price } = useShop();
   const rtl = lang === "ar";
   const categories = useMemo(() => openCategories(stories.map((s) => s.slug)), [stories]);
   // deux rangées, jamais la même histoire dans les deux (sauf s'il y en a trop peu)
@@ -177,8 +177,8 @@ export function Home({ stories, inside, lang, customPrice }: HomeData) {
         <Products custom={customPrice} />
       </div>
 
-      {/* Téléphone et tablette : le bouton reste sous le pouce (au téléphone, un panier commencé a déjà sa barre au même endroit) */}
-      <div className={cn("sticky bottom-0 z-20 -mx-3 bg-gradient-to-t from-(--page) from-55% to-transparent px-3 pt-8 pb-[max(14px,env(safe-area-inset-bottom))] transition-[translate,visibility] duration-300 min-[640px]:-mx-4 min-[640px]:px-4 min-[900px]:hidden", aside && "invisible translate-y-full", ready && count > 0 && "max-md:hidden")}>{order}</div>
+      {/* Téléphone et tablette : le bouton reste sous le pouce */}
+      <div className={cn("sticky bottom-0 z-20 -mx-3 bg-gradient-to-t from-(--page) from-55% to-transparent px-3 pt-8 pb-[max(14px,env(safe-area-inset-bottom))] transition-[translate,visibility] duration-300 min-[640px]:-mx-4 min-[640px]:px-4 min-[900px]:hidden", aside && "invisible translate-y-full")}>{order}</div>
     </div>
   );
 }

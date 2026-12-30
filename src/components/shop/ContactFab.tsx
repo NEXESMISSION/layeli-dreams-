@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { MessageCircle, Phone, Mail, X, ShoppingBag, ArrowRight } from "lucide-react";
+import { MessageCircle, Phone, X } from "lucide-react";
 import { WhatsAppIcon, InstagramIcon, FacebookIcon } from "@/components/icons";
 import { useShop } from "./ShopProvider";
 import { telLink, whatsappLink, cn } from "@/lib/format";
@@ -41,12 +41,11 @@ export function useContactLinks() {
     });
   if (settings.facebook)
     links.push({ key: "fb", label: t("contact.fb"), href: settings.facebook, icon: <FacebookIcon className="size-5" />, className: "bg-[#1877F2] text-white", external: true });
-  links.push({ key: "form", label: t("contact.write"), href: "/contact", icon: <Mail className="size-5" />, className: "bg-white text-ink ring-1 ring-ink/10" });
   return links;
 }
 
-/** Pages où l'on remplit quelque chose : sur téléphone, rien ne flotte par-dessus */
-const FORMS = ["/commande", "/sur-mesure", "/pack", "/puzzle", "/stickers", "/histoires/", "/livraison"];
+/** Pages qui ont déjà leur grand bouton WhatsApp : sur téléphone, rien ne flotte par-dessus */
+const ASK = ["/sur-mesure", "/pack", "/puzzle", "/stickers", "/histoires/", "/livraison"];
 /** Là, on nous parle déjà, ou (accueil) le bouton pour commander a cette place */
 const TALK = ["/", "/contact", "/sur-mesure"];
 
@@ -54,7 +53,7 @@ export function ContactFab() {
   const [open, setOpen] = useState(false);
   const links = useContactLinks();
   const pathname = usePath();
-  const { count, total, ready, t, price } = useShop();
+  const { t } = useShop();
 
   useEffect(() => {
     if (!open) return;
@@ -63,33 +62,13 @@ export function ContactFab() {
     return () => window.removeEventListener("keydown", esc);
   }, [open]);
 
-  const onForm = FORMS.some((p) => pathname.startsWith(p));
-  const showBar = ready && count > 0 && !onForm && pathname !== "/contact";
+  const hasButton = ASK.some((p) => pathname.startsWith(p));
   // les histoires, les questions : les cartes vont d'un bord à l'autre, la bulle cacherait un titre ou un bouton
-  const noRoom = onForm || pathname === "/histoires" || pathname === "/questions";
+  const noRoom = hasButton || pathname === "/histoires" || pathname === "/questions";
 
   return (
     <>
-      {/* Commande commencée : une barre pour la terminer (téléphone), et la place pour elle tout en bas */}
-      {showBar && <div aria-hidden className="h-20 bg-white md:hidden" />}
-      {showBar && (
-        <div className="pb-safe fixed inset-x-0 bottom-0 z-30 animate-slide-up px-3 pt-2 md:hidden">
-          <Link
-            href="/commande"
-            className="mb-3 flex w-full items-center justify-between rounded-full bg-night-800 py-2 ps-5 pe-2 text-white shadow-lift"
-          >
-            <span className="flex items-center gap-2.5 text-[15px] font-bold">
-              <ShoppingBag className="size-5" />
-              {price(total)}
-            </span>
-            <span className="flex items-center gap-1 rounded-full bg-coral-600 px-4 py-2.5 text-sm font-extrabold">
-              {t("cart.checkout")} <ArrowRight className="size-4 rtl:rotate-180" />
-            </span>
-          </Link>
-        </div>
-      )}
-
-      <div className={cn("fixed end-4 z-40 mr-[var(--barre,0px)] flex flex-col-reverse items-end gap-2.5 transition-[bottom] md:end-6 md:bottom-6", showBar ? "bottom-[92px]" : "bottom-5", noRoom && "max-[1359px]:hidden", TALK.includes(pathname) && "hidden")}>
+      <div className={cn("fixed end-4 z-40 mr-[var(--barre,0px)] flex flex-col-reverse items-end gap-2.5 transition-[bottom] md:end-6 md:bottom-6", "bottom-5", noRoom && "max-[1359px]:hidden", TALK.includes(pathname) && "hidden")}>
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}

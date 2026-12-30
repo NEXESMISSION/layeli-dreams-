@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ChevronRight, Globe, X } from "lucide-react";
-import { BrandIcon, Lili, Logo, type BrandIconName } from "@/components/icons";
+import { BrandIcon, Lili, Logo, WhatsAppIcon, type BrandIconName } from "@/components/icons";
 import { trackContactClick, useContactLinks } from "./ContactFab";
 import { setLangCookie, useShop } from "./ShopProvider";
 import type { ListKey } from "@/lib/catalog";
@@ -64,7 +64,8 @@ export function LangSwitch({ className = "", bar = false }: { className?: string
 type Online = { lists: ListKey[]; custom: boolean };
 
 export function Header({ lists, custom }: Online) {
-  const { count, ready, t, settings } = useShop();
+  const { t, settings } = useShop();
+  const wa = useContactLinks().find((c) => c.key === "wa");
   const pathname = usePath();
   const [menu, setMenu] = useState(false);
   const nav = [
@@ -116,21 +117,11 @@ export function Header({ lists, custom }: Online) {
 
         <div className="flex shrink-0 items-center gap-1.5">
           <LangSwitch bar />
-          <Link
-            href="/commande"
-            className="relative flex size-11 items-center justify-center rounded-full bg-cream transition hover:bg-coral-50 active:scale-95"
-            aria-label={t("cart.open_aria", { n: count })}
-          >
-            <BrandIcon name="bag" className="size-7" />
-            {ready && count > 0 && (
-              <span
-                key={count}
-                className="absolute -end-0.5 -top-1 flex min-w-5 animate-pop items-center justify-center rounded-full bg-coral-500 px-1.5 text-[11px] leading-5 font-extrabold text-white ring-2 ring-white"
-              >
-                {count}
-              </span>
-            )}
-          </Link>
+          {wa && (
+            <a href={wa.href} target="_blank" rel="noopener noreferrer" onClick={() => trackContactClick("wa")} aria-label={wa.label} className="flex size-11 items-center justify-center rounded-full bg-[#25D366] text-white transition active:scale-95">
+              <WhatsAppIcon className="size-6" />
+            </a>
+          )}
           {/* Menu burger (téléphone et tablette) */}
           <button
             type="button"

@@ -39,7 +39,7 @@ export default async function ShopLayout({ children, params }: LangProps & { chi
   const books = stories.filter((s) => !s.custom), custom = books.length < stories.length, puzzle = settings.puzzlePrice > 0, stickers = settings.stickersPrice > 0;
   // les pages où un clic peut mener (les plus probables d'abord), et leur grande image
   const next = {
-    pages: ["/histoires", ...books.slice(0, 8).map((s) => `/histoires/${s.slug}`), ...(hasPack(settings) ? ["/pack"] : []), ...(puzzle ? ["/puzzle"] : []), ...(stickers ? ["/stickers"] : []), ...(custom ? ["/sur-mesure"] : []), "/commande", "/", "/livraison", "/contact", "/questions"],
+    pages: ["/histoires", ...books.slice(0, 8).map((s) => `/histoires/${s.slug}`), ...(hasPack(settings) ? ["/pack"] : []), ...(puzzle ? ["/puzzle"] : []), ...(stickers ? ["/stickers"] : []), ...(custom ? ["/sur-mesure"] : []), "/", "/livraison", "/contact", "/questions"],
     pictures: [
       ...books.slice(0, 4).map((s) => picture(coverV2(s.slug)?.img ?? s.coverUrl, COVER_SIZES)),
       ...(puzzle ? [picture(PUZZLE_PICTURE(lang), PRODUCT_SIZES)] : []),

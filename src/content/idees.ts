@@ -152,7 +152,7 @@ export const IDEES: Idee[] = [
       desc: "Saint-Valentin, anniversaire de mariage, fiançailles : votre histoire d'amour écrite et dessinée avec vos vrais visages. Livrée partout en Tunisie.",
       intro: "Les fleurs fanent, le parfum se termine. Votre rencontre, dessinée avec vos deux visages, elle la relira dans dix ans.",
       qa: [
-        ["Comment ça se passe ?", "Vous nous racontez votre histoire en quelques mots, sur le site ou sur WhatsApp, et vous envoyez vos photos. On l'écrit, on vous dessine, vous validez, puis on imprime."],
+        ["Comment ça se passe ?", "Vous nous racontez votre histoire en quelques mots sur WhatsApp, et vous envoyez vos photos. On l'écrit, on vous dessine, vous validez, puis on imprime."],
         ["Je n'ai pas d'idée, juste des souvenirs…", "C'est exactement ce qu'il nous faut : où vous vous êtes rencontrés, un voyage, une phrase que vous vous dites. Trois souvenirs suffisent."],
         ["Un cadeau plus petit ?", "Un pack de stickers avec vos photos et vos mots, ou un puzzle de votre plus belle photo, dans sa boîte."],
       ],
@@ -163,7 +163,7 @@ export const IDEES: Idee[] = [
       desc: "عيد الحب، عيد الزواج، الخطوبة: قصة حبّكما مكتوبة ومرسومة بوجهيكما الحقيقيين. توصيل إلى كل تونس والدفع عند الاستلام.",
       intro: "الورد يذبل والعطر ينتهي. أما لقاؤكما، مرسومًا بوجهيكما، فستعود إليه بعد عشر سنوات.",
       qa: [
-        ["كيف يتمّ ذلك؟", "تحكون لنا قصتكما ببضع كلمات، في الموقع أو على واتساب، وترسلون صوركما. نكتبها ونرسمكما، توافقون، ثم نطبع."],
+        ["كيف يتمّ ذلك؟", "تحكون لنا قصتكما ببضع كلمات على واتساب، وترسلون صوركما. نكتبها ونرسمكما، توافقون، ثم نطبع."],
         ["ليست عندي فكرة، عندي ذكريات فقط…", "هذا بالضبط ما نحتاجه: أين تعارفتما، سفرة، جملة تقولانها دائمًا. ثلاث ذكريات تكفي."],
         ["وهدية أصغر؟", "Stickers بصوركما وكلماتكما، أو Puzzle من أجمل صورة لكما في علبته."],
       ],
